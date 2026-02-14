@@ -18,7 +18,20 @@ export default defineNuxtConfig({
     },
   },
 
-  modules: ['@nuxtjs/tailwindcss', '@element-plus/nuxt', "@nuxt/image"],
+  runtimeConfig: {
+    public: {
+      apiAuthUrl: process.env.API_AUTH_URL,
+      apiUrl: process.env.API_BASE_URL,
+    }
+  },
+
+  modules: [
+    '@nuxtjs/tailwindcss',
+    '@element-plus/nuxt',
+    "@nuxt/image",
+    "@vee-validate/nuxt",
+    "vuetify-nuxt-module",
+  ],
 
   hooks: {
     "pages:extend": function (pages) {

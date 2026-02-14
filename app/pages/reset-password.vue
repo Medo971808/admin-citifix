@@ -1,0 +1,59 @@
+<template>
+    <form @submit.prevent="handleReset" class="w-full max-w-md px-10">
+
+        <div class="flex justify-center mb-8">
+            <h1 class="text-4xl font-bold text-[#FF7A00]">
+                Reset Password
+            </h1>
+        </div>
+
+        <v-text-field hide-details="auto" v-model="password" label="New Password" :type="showPassword ? 'text' : 'password'"
+            prepend-inner-icon="mdi-lock-reset" :append-inner-icon="showPassword ? 'mdi-eye-off' : 'mdi-eye'"
+            @click:append-inner="showPassword = !showPassword" variant="outlined" rounded="xl" density="comfortable"
+            color="#FF7A00" class="mb-5" required />
+
+        <v-text-field hide-details="auto" v-model="confirmPassword" label="Confirm New Password"
+            :type="showConfirmPassword ? 'text' : 'password'" prepend-inner-icon="mdi-lock-check"
+            :append-inner-icon="showConfirmPassword ? 'mdi-eye-off' : 'mdi-eye'"
+            @click:append-inner="showConfirmPassword = !showConfirmPassword" variant="outlined" rounded="xl"
+            density="comfortable" color="#FF7A00" class="mb-10" :rules="[passwordMatchRule]" required />
+
+        <v-btn block size="large" rounded="xl" color="#FF7A00" height="50" class="text-white font-semibold"
+            type="submit">
+            Set New Password
+        </v-btn>
+
+        <p class="text-center mt-6 text-sm">
+            Remember your password?
+            <NuxtLink to="/login" class="text-[#FF7A00] font-semibold">
+                Back to Login
+            </NuxtLink>
+        </p>
+
+    </form>
+</template>
+
+<script setup lang="ts">
+definePageMeta({
+    layout: 'auth'
+})
+
+const password = ref('')
+const confirmPassword = ref('')
+const showPassword = ref(false)
+const showConfirmPassword = ref(false)
+
+// Validation rule to check if passwords match
+const passwordMatchRule = computed(() => {
+    return () => (password.value === confirmPassword.value) || 'Passwords do not match'
+})
+
+const handleReset = () => {
+    if (password.value !== confirmPassword.value) return
+
+    console.log({
+        newPassword: password.value,
+        confirmPassword: confirmPassword.value
+    })
+}
+</script>
