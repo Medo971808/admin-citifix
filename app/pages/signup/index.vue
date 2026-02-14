@@ -14,7 +14,7 @@
             variant="outlined" rounded="xl" density="comfortable" color="#FF7A00" class="mb-4" />
 
         <v-text-field v-model="password" hide-details="auto" label="Password" :type="showPassword ? 'text' : 'password'"
-            prepend-inner-icon="mdi-lock" :append-inner-icon="showPassword ? 'mdi-eye-off' : 'mdi-eye'"
+            prepend-inner-icon="mdi-lock" :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
             @click:append-inner="showPassword = !showPassword" variant="outlined" rounded="xl" density="comfortable"
             color="#FF7A00" class="mb-4" required />
 
@@ -25,11 +25,12 @@
         <v-text-field v-model="phoneNumber" hide-details="auto" label="Phone Number" prepend-inner-icon="mdi-phone"
             variant="outlined" rounded="xl" density="comfortable" color="#FF7A00" class="mb-4" />
 
-        <v-select hide-details="auto" label="Select Category" :items="['Plumber', 'Electrician', 'Technician']"
+        <!-- <v-select hide-details="auto" label="Select Category" :items="['Plumber', 'Electrician', 'Technician']"
             prepend-inner-icon="mdi-format-list-bulleted" variant="outlined" rounded="xl" density="comfortable"
-            color="#FF7A00" class="mb-6" />
+            color="#FF7A00" class="mb-6" /> -->
 
-        <v-btn block size="large" color="#FF7A00" rounded="xl" class="text-wite font-semibold" height="50" type="submit">
+        <v-btn block size="large" color="#FF7A00" rounded="xl" class="text-wite font-semibold" height="50"
+            type="submit">
             Sign Up
         </v-btn>
 
@@ -44,14 +45,27 @@ definePageMeta({
     layout: 'auth',
 })
 
-const fullName = ref('')
-const email = ref('')
-const password = ref('')
-const nationalId = ref('')
-const phoneNumber = ref('')
+useSeoMeta({
+    title: 'Sign up'
+})
+
+const fullName = ref('adham')
+const email = ref('m@a.com')
+const password = ref('Medoadpodw@11')
+const nationalId = ref('30403291100173')
+const phoneNumber = ref('010694199647')
 const showPassword = ref(false)
 
-const handleSubmit = () => {
+const { signup } = useAuth()
+
+const handleSubmit = async () => {
+    await signup({
+        fullName: fullName.value,
+        email: email.value,
+        password: password.value,
+        nationalId: nationalId.value,
+        phoneNumber: phoneNumber.value
+    })
     navigateTo('/confirm-email')
 }
 </script>

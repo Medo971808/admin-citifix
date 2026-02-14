@@ -7,16 +7,16 @@
             </h1>
         </div>
 
-        <v-text-field v-model="email" hide-details="auto" label="Email" type="email" prepend-inner-icon="mdi-email" variant="outlined"
-            rounded="xl" density="comfortable" color="#FF7A00" class="mb-5" required />
+        <v-text-field v-model="email" hide-details="auto" label="Email" type="email" prepend-inner-icon="mdi-email"
+            variant="outlined" rounded="xl" density="comfortable" color="#FF7A00" class="mb-5" required />
 
-        <v-text-field v-model="password" label="Password" :type="showPassword ? 'text' : 'password'"
-            prepend-inner-icon="mdi-lock" :append-inner-icon="showPassword ? 'mdi-eye-off' : 'mdi-eye'"
-            @click:append-inner="showPassword = !showPassword" variant="outlined" rounded="xl" density="comfortable"
-            color="#FF7A00" class="mb-6" required />
+        <v-text-field v-model="password" label="New Password" :type="showPassword ? 'text' : 'password'"
+            prepend-inner-icon="mdi-lock-reset" :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
+            @click:append-inner="showPassword = !showPassword" hide-details="auto" variant="outlined" rounded="xl"
+            density="comfortable" color="#FF7A00" class="mb-5" required />
 
-        <div class="flex justify-between items-center mb-6 text-sm">
-            <v-checkbox v-model="remember" label="Remember me" color="#FF7A00" hide-details />
+        <div class="flex justify-end items-center mb-6 text-sm">
+            <!-- <v-checkbox v-model="remember" label="Remember me" color="#FF7A00" hide-details /> -->
             <NuxtLink to="/forgot-password" class="text-[#FF7A00] font-medium">
                 Forgot password?
             </NuxtLink>
@@ -39,19 +39,22 @@
 
 <script setup lang="ts">
 definePageMeta({
-    layout: 'auth'
+    layout: 'auth',
 })
 
-const email = ref('')
-const password = ref('')
-const showPassword = ref(false)
-const remember = ref(false)
+useSeoMeta({
+    title: 'Login'
+})
 
-const handleLogin = () => {
-    console.log({
-        email: email.value,
-        password: password.value,
-        remember: remember.value
-    })
+const email = ref('hdjdrtrrf@gmail.com')
+const password = ref('Medoadpodw@11')
+const showPassword = ref(false)
+// const remember = ref(false)
+
+const { login } = useAuth()
+
+const handleLogin = async () => {
+    await login({ email: email.value, password: password.value })
+    navigateTo('/')
 }
 </script>

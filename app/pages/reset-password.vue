@@ -8,13 +8,13 @@
         </div>
 
         <v-text-field hide-details="auto" v-model="password" label="New Password" :type="showPassword ? 'text' : 'password'"
-            prepend-inner-icon="mdi-lock-reset" :append-inner-icon="showPassword ? 'mdi-eye-off' : 'mdi-eye'"
+            prepend-inner-icon="mdi-lock-reset" :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
             @click:append-inner="showPassword = !showPassword" variant="outlined" rounded="xl" density="comfortable"
             color="#FF7A00" class="mb-5" required />
 
         <v-text-field hide-details="auto" v-model="confirmPassword" label="Confirm New Password"
             :type="showConfirmPassword ? 'text' : 'password'" prepend-inner-icon="mdi-lock-check"
-            :append-inner-icon="showConfirmPassword ? 'mdi-eye-off' : 'mdi-eye'"
+            :append-inner-icon="showConfirmPassword ? 'mdi-eye' : 'mdi-eye-off'"
             @click:append-inner="showConfirmPassword = !showConfirmPassword" variant="outlined" rounded="xl"
             density="comfortable" color="#FF7A00" class="mb-10" :rules="[passwordMatchRule]" required />
 
@@ -38,6 +38,10 @@ definePageMeta({
     layout: 'auth'
 })
 
+useSeoMeta({
+    title: 'Reset Password'
+})
+
 const password = ref('')
 const confirmPassword = ref('')
 const showPassword = ref(false)
@@ -48,12 +52,19 @@ const passwordMatchRule = computed(() => {
     return () => (password.value === confirmPassword.value) || 'Passwords do not match'
 })
 
-const handleReset = () => {
+const route = useRoute()
+
+const token = computed(() => route.query.token as string)
+const encoded = encodeURIComponent(token.value)
+console.log(encoded)
+const email = computed(() => route.query.email as string)
+
+const { resetPassword } = useAuth()
+
+const handleReset = async () => {
     if (password.value !== confirmPassword.value) return
 
-    console.log({
-        newPassword: password.value,
-        confirmPassword: confirmPassword.value
-    })
+    await resetPassword({email: email.value, token: encoded, newPassword: password.value})
+    navigateTo('/login')
 }
 </script>

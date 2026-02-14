@@ -1,11 +1,29 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  compatibilityDate: '2025-07-15',
+  compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
-  css: ['./app/assets/css/main.css'],
+  css: ["./app/assets/css/main.css"],
 
   elementPlus: {
     importStyle: "scss",
+  },
+
+  app: {
+    head: {
+      title: "CitiFix",
+      titleTemplate: "%s | CitiFix",
+      link: [
+        {
+          rel: "icon",
+          type: "image/svg+xml",
+          href: "/citiFixIco.svg",
+        },
+      ],
+    },
+    pageTransition: {
+      name: 'page',
+      mode: 'out-in',
+    }
   },
 
   vite: {
@@ -22,12 +40,12 @@ export default defineNuxtConfig({
     public: {
       apiAuthUrl: process.env.API_AUTH_URL,
       apiUrl: process.env.API_BASE_URL,
-    }
+    },
   },
 
   modules: [
-    '@nuxtjs/tailwindcss',
-    '@element-plus/nuxt',
+    "@nuxtjs/tailwindcss",
+    "@element-plus/nuxt",
     "@nuxt/image",
     "@vee-validate/nuxt",
     "vuetify-nuxt-module",
@@ -52,5 +70,4 @@ export default defineNuxtConfig({
       });
     },
   },
-  
-})
+});

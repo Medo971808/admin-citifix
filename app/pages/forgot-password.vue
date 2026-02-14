@@ -34,12 +34,15 @@ definePageMeta({
     layout: 'auth'
 })
 
+useSeoMeta({
+    title: 'Forgotten Password'
+})
+
 const email = ref('')
 
-const handleReset = () => {
-    console.log({
-        email: email.value
-    })
-    navigateTo('/reset-password')
+const { forgotPassword } = useAuth()
+
+const handleReset = async () => {
+    await forgotPassword({email: email.value})
 }
 </script>

@@ -57,10 +57,18 @@ definePageMeta({
     layout: 'auth'
 })
 
+useSeoMeta({
+    title: 'OTP'
+})
+
 const otp = ref('')
 const loading = ref(false)
 const timer = ref(120) // 2 minutes in seconds
 let intervalId: any = null
+
+const { confirmOTP } = useAuth()
+
+
 
 // Format seconds into MM:SS
 const formattedTime = computed(() => {
@@ -94,14 +102,8 @@ const handleVerify = async () => {
     if (otp.value.length < 6) return
 
     loading.value = true
-
-    // Simulate API verification
-    setTimeout(() => {
-        console.log("Verified OTP:", otp.value)
-        loading.value = false
-        // Navigate to dashboard or next step
-        // navigateTo('/dashboard') 
-    }, 1500)
+    await confirmOTP(otp.value)
+    loading.value = false
 }
 
 // Lifecycle hooks
