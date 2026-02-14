@@ -55,6 +55,7 @@ const passwordMatchRule = computed(() => {
 const route = useRoute()
 
 const email = route.query.email as string
+
 const tokenFromUrl = route.query.token as string
 const fixedToken = tokenFromUrl.replace(/ /g, '+')
 const encodedToken = encodeURIComponent(fixedToken)
