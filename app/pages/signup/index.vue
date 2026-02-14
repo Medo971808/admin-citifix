@@ -1,5 +1,5 @@
 <template>
-    <form @submit.prevent="handleSubmit" class="w-full max-w-md mx-auto px-8">
+    <form @submit.prevent="handleSubmit" class="w-full max-w-md mx-auto md:px-8">
 
         <div class="flex justify-center mb-5">
             <h1 class="text-4xl font-bold text-[#FF7A00]">

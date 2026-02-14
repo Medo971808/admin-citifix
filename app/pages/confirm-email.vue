@@ -1,5 +1,5 @@
 <template>
-    <div class="w-full max-w-md px-10">
+    <div class="w-full max-w-md md:px-10">
 
         <div class="text-center mb-8">
             <h1 class="text-3xl font-bold text-[#FF7A00] mb-3">
