@@ -54,17 +54,17 @@ const passwordMatchRule = computed(() => {
 
 const route = useRoute()
 
-const token = computed(() => route.query.token as string)
-const encoded = encodeURIComponent(token.value)
-console.log(encoded)
-const email = computed(() => route.query.email as string)
+const email = route.query.email as string
+const tokenFromUrl = route.query.token as string
+const fixedToken = tokenFromUrl.replace(/ /g, '+')
+const encodedToken = encodeURIComponent(fixedToken)
 
 const { resetPassword } = useAuth()
 
 const handleReset = async () => {
     if (password.value !== confirmPassword.value) return
 
-    await resetPassword({email: email.value, token: encoded, newPassword: password.value})
+    await resetPassword({email: email, token: encodedToken, newPassword: password.value})
     navigateTo('/login')
 }
 </script>

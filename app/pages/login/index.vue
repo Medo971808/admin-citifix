@@ -15,8 +15,8 @@
             @click:append-inner="showPassword = !showPassword" hide-details="auto" variant="outlined" rounded="xl"
             density="comfortable" color="#FF7A00" class="mb-5" required />
 
-        <div class="flex justify-end items-center mb-6 text-sm">
-            <!-- <v-checkbox v-model="remember" label="Remember me" color="#FF7A00" hide-details /> -->
+        <div class="flex justify-between items-center mb-6 text-sm">
+            <v-checkbox v-model="remember" label="Remember me" color="#FF7A00" hide-details />
             <NuxtLink to="/forgot-password" class="text-[#FF7A00] font-medium">
                 Forgot password?
             </NuxtLink>
@@ -49,7 +49,7 @@ useSeoMeta({
 const email = ref('hdjdrtrrf@gmail.com')
 const password = ref('Medoadpodw@11')
 const showPassword = ref(false)
-// const remember = ref(false)
+const remember = ref(false)
 
 const { login } = useAuth()
 
