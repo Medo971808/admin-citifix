@@ -13,7 +13,7 @@
                 <NuxtImg src="/citiFix.svg" alt="Logo" class="w-20 h-auto" />
             </div>
 
-            <div class="flex flex-1 items-center justify-center px-6 py-10">
+            <div class="flex md:flex-1 items-center justify-center px-6 py-10">
                 <slot />
             </div>
 
