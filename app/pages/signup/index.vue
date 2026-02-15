@@ -49,11 +49,11 @@ useSeoMeta({
     title: 'Sign up'
 })
 
-const fullName = ref('adham')
-const email = ref('m@a.com')
-const password = ref('Medoadpodw@11')
-const nationalId = ref('30403291100173')
-const phoneNumber = ref('010694199647')
+const fullName = ref('')
+const email = ref('')
+const password = ref('')
+const nationalId = ref('')
+const phoneNumber = ref('')
 const showPassword = ref(false)
 
 const { signup } = useAuth()

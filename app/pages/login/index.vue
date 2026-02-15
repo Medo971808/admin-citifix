@@ -46,8 +46,8 @@ useSeoMeta({
     title: 'Login'
 })
 
-const email = ref('hdjdrtrrf@gmail.com')
-const password = ref('Medoadpodw@11')
+const email = ref('')
+const password = ref('')
 const showPassword = ref(false)
 const remember = ref(false)
 
