@@ -1,5 +1,5 @@
 <template>
-    <section
+    <main
         class="relative min-h-screen flex flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-orange-50 via-white to-blue-50 px-6">
 
         <div class="absolute top-10 left-10 w-72 h-72 bg-orange-200 rounded-full blur-3xl opacity-30 animate-pulse">
@@ -64,7 +64,7 @@
 
         </div>
 
-    </section>
+    </main>
 </template>
 
 <script setup lang="ts">
