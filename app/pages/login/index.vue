@@ -19,19 +19,19 @@
 
         <div class="flex justify-between items-center mb-6 text-sm">
             <v-checkbox v-model="remember" label="Remember me" color="#FF7A00" hide-details />
-            <NuxtLink to="/forgot-password" class="text-[#FF7A00] font-medium">
+            <NuxtLink to="/forgot-password" class="text-[#FF7A00] font-medium transition duration-300 hover:bg-orange-500 hover:text-white hover:scale-105 px-2 py-2 rounded-full">
                 Forgot password?
             </NuxtLink>
         </div>
 
-        <v-btn block size="large" color="#FF7A00" height="50" class="text-white font-semibold" :loading="loading"
+        <v-btn block size="large" color="#FF7A00" height="50" :loading="loading"
             type="submit">
             Login
         </v-btn>
 
         <p class="text-center mt-6 text-sm">
             Don't have an account?
-            <NuxtLink to="/signup" class="text-[#FF7A00] font-semibold">Sign up</NuxtLink>
+            <NuxtLink to="/signup" class="text-[#FF7A00] font-semibold duration-300 hover:bg-orange-500 hover:text-white hover:scale-105 px-2 py-2 rounded-full">Sign up</NuxtLink>
         </p>
 
         <v-snackbar v-model="snackbar" :color="snackbarColor" location="top" timeout="3000">
@@ -40,7 +40,7 @@
                 <v-btn variant="text" icon="mdi-close" @click="snackbar = false" />
             </template>
         </v-snackbar>
-        
+
     </form>
 </template>
 
@@ -51,14 +51,13 @@ useSeoMeta({ title: 'Login' })
 const showPassword = ref(false)
 const remember = ref(false)
 const loading = ref(false)
+
 const snackbar = ref(false)
 const snackbarText = ref('')
 const snackbarColor = ref<'success' | 'error'>('success')
 
-// Get the Yup schema
 const { loginSchema } = useValidation()
 
-// Initialize Vee-Validate form
 const { handleSubmit } = useForm({
     validationSchema: loginSchema
 })
@@ -66,7 +65,6 @@ const { value: email, errorMessage: emailError } = useField<string>('email')
 const { value: password, errorMessage: passwordError } = useField<string>('password')
 const { login } = useAuth()
 
-// On form submit
 const onSubmit = handleSubmit(async () => {
     loading.value = true
 

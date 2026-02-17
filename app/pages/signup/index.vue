@@ -34,13 +34,16 @@
             prepend-inner-icon="mdi-format-list-bulleted" variant="outlined" density="comfortable"
             color="#FF7A00" class="mb-6" /> -->
 
-        <v-btn block size="large" color="#FF7A00" class="text-wite font-semibold" height="50" type="submit"
+        <v-btn block size="large" color="#FF7A00" height="50" type="submit"
             :loading="loading">
             Sign Up
         </v-btn>
 
         <p class="text-center mt-6 text-sm">Already have account?
-            <NuxtLink to="/login" class="text-[#FF7A00] font-semibold">Log in</NuxtLink>
+            <NuxtLink to="/login"
+                class="text-[#FF7A00] font-semibold duration-300 hover:bg-orange-500 hover:text-white hover:scale-105 px-2 py-2 rounded-full">
+                Log in
+            </NuxtLink>
         </p>
 
         <v-snackbar v-model="snackbar" :color="snackbarColor" location="top" timeout="3000">
@@ -49,7 +52,7 @@
                 <v-btn variant="text" icon="mdi-close" @click="snackbar = false" />
             </template>
         </v-snackbar>
-        
+
     </form>
 </template>
 
@@ -83,16 +86,16 @@ const { value: phoneNumber, errorMessage: phoneNumberError } = useField<string>(
 
 const onSubmit = handleSubmit(async () => {
     loading.value = true
-    const responce = await signup({
+    const response = await signup({
         fullName: fullName.value,
         email: email.value,
         password: password.value,
         nationalId: nationalNumber.value,
         phoneNumber: phoneNumber.value
     })
-    if (!responce?.success) {
+    if (!response?.success) {
 
-        snackbarText.value = responce?.message
+        snackbarText.value = response?.message
         snackbarColor.value = 'error'
         snackbar.value = true
 
@@ -100,6 +103,9 @@ const onSubmit = handleSubmit(async () => {
 
         return
     }
-    navigateTo('/confirm-email')
+
+    setTimeout(() => {
+        navigateTo('/confirm-email')
+    }, 1500)
 })
 </script>

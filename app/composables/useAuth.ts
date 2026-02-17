@@ -44,10 +44,10 @@ export const useAuth = () => {
       return {
         success: false,
         message: error.value.data.errors[0] || "Signup failed",
-      }
+      };
     }
 
-    verificationEmail.value = inputs.email
+    verificationEmail.value = inputs.email;
 
     return {
       success: true,
@@ -100,7 +100,7 @@ export const useAuth = () => {
       )
         verificationEmail.value = inputs.email;
 
-        return {
+      return {
         success: false,
         message: error.value.data.errors[0] || "Login failed",
       };
@@ -124,7 +124,14 @@ export const useAuth = () => {
       },
     });
 
-    if (error.value) return;
+    if (error.value) {
+      return {
+        success: false,
+        message: error.value.data.errors[0] || "Signup failed",
+      };
+    }
+
+    return { success: true, message: data.value };
   };
 
   //reset password
@@ -134,7 +141,14 @@ export const useAuth = () => {
       body: inputs,
     });
 
-    if (error.value) return;
+    if (error.value) {
+      return {
+        success: false,
+        message: error.value.data.errors[0] || "Signup failed",
+      };
+    }
+
+    return { success: true, message: data.value };
   };
 
   //logout
@@ -148,6 +162,7 @@ export const useAuth = () => {
         refreshToken: refreshToken.value,
       },
     });
+    
     accessToken.value = null;
     refreshToken.value = null;
     user.value = null;

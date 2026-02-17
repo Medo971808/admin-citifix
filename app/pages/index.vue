@@ -26,12 +26,12 @@
             <div class="flex justify-center gap-6 mb-12" v-if="!user">
 
                 <NuxtLink to="/login"
-                    class="px-8 py-3 rounded-full border-2 border-orange-500 text-orange-500 font-semibold transition duration-300 hover:bg-orange-500 hover:text-white hover:scale-105">
+                    class="px-8 py-3 rounded-[10px] border-2 border-orange-500 text-orange-500 font-semibold transition duration-300 hover:bg-orange-500 hover:text-white hover:scale-105">
                     Login
                 </NuxtLink>
 
                 <NuxtLink to="/signup"
-                    class="px-8 py-3 rounded-full bg-orange-500 text-white font-semibold shadow-lg transition duration-300 hover:bg-orange-600 hover:scale-105">
+                    class="px-8 py-3 rounded-[10px] bg-orange-500 text-white font-semibold shadow-lg transition duration-300 hover:bg-orange-600 hover:scale-105">
                     Sign Up
                 </NuxtLink>
 
@@ -39,10 +39,9 @@
 
             <div class="flex justify-center gap-6 mb-12" v-else>
 
-                <button @click="handleLogout"
-                    class="px-8 py-3 rounded-full border-2 border-orange-500 text-orange-500 font-semibold transition duration-300 hover:bg-orange-500 hover:text-white hover:scale-105">
+                <v-btn @click="handleLogout" color="#FF7A00" size="large">
                     Logout
-                </button>
+                </v-btn>
 
             </div>
 
@@ -84,8 +83,6 @@ useSeoMeta({
 const { logout } = useAuth()
 
 const user = useState<any>("user", () => null);
-
-// console.log(user.value)
 
 const handleLogout = async () => {
     await logout()
