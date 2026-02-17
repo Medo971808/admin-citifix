@@ -52,13 +52,6 @@ export const useValidation = () => {
       .matches(/^\d{11}$/, "Phone Number must be exactly 11 digits"),
   });
 
-  const otpSchema = yup.object({
-    otp: yup
-      .string()
-      .required("Code is required")
-      .min(6, "Code must be 6 digits"),
-  });
-
   const forgetPasswordSchema = yup.object({
     email: yup.string().email("Invalid email").required("Email is required"),
   });
@@ -80,7 +73,6 @@ export const useValidation = () => {
   return {
     loginSchema,
     signUpSchema,
-    otpSchema,
     forgetPasswordSchema,
     resetPasswordSchema,
   };

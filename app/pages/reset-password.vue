@@ -7,19 +7,20 @@
             </h1>
         </div>
 
-        <v-text-field hide-details="auto" v-model="password" label="New Password" :type="showPassword ? 'text' : 'password'"
-            prepend-inner-icon="mdi-lock-reset" :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
-            @click:append-inner="showPassword = !showPassword" variant="outlined" density="comfortable"
-            color="#FF7A00" class="mb-5" required />
+        <v-text-field hide-details="auto" v-model="password" label="New Password"
+            :type="showPassword ? 'text' : 'password'" :error="passwordError ? true : false"
+            :error-messages="passwordError" prepend-inner-icon="mdi-lock-reset"
+            :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
+            @click:append-inner="showPassword = !showPassword" variant="outlined" density="comfortable" color="#FF7A00"
+            class="mb-5" required />
 
         <v-text-field hide-details="auto" v-model="confirmPassword" label="Confirm New Password"
             :type="showConfirmPassword ? 'text' : 'password'" prepend-inner-icon="mdi-lock-check"
             :append-inner-icon="showConfirmPassword ? 'mdi-eye' : 'mdi-eye-off'"
-            @click:append-inner="showConfirmPassword = !showConfirmPassword" variant="outlined"
-            density="comfortable" color="#FF7A00" class="mb-10" :rules="[passwordMatchRule]" required />
+            @click:append-inner="showConfirmPassword = !showConfirmPassword" variant="outlined" density="comfortable"
+            color="#FF7A00" class="mb-10" :rules="[passwordMatchRule]" required />
 
-        <v-btn block size="large" color="#FF7A00" height="50" class="text-white font-semibold"
-            type="submit">
+        <v-btn block size="large" color="#FF7A00" height="50" class="text-white font-semibold" type="submit">
             Set New Password
         </v-btn>
 
@@ -42,15 +43,9 @@ useSeoMeta({
     title: 'Reset Password'
 })
 
-const password = ref('')
 const confirmPassword = ref('')
 const showPassword = ref(false)
 const showConfirmPassword = ref(false)
-
-// Validation rule to check if passwords match
-const passwordMatchRule = computed(() => {
-    return () => (password.value === confirmPassword.value) || 'Passwords do not match'
-})
 
 const route = useRoute()
 
@@ -61,11 +56,21 @@ const fixedToken = tokenFromUrl.replace(/ /g, '+')
 const encodedToken = encodeURIComponent(fixedToken)
 
 const { resetPassword } = useAuth()
+const { resetPasswordSchema } = useValidation()
 
-const handleReset = async () => {
+const { handleSubmit } = useForm({
+    validationSchema: resetPasswordSchema
+})
+const { value: password, errorMessage: passwordError } = useField<string>('password')
+
+const passwordMatchRule = computed(() => {
+    return () => (password.value === confirmPassword.value) || 'Passwords do not match'
+})
+
+const handleReset = handleSubmit(async () => {
     if (password.value !== confirmPassword.value) return
 
-    await resetPassword({email: email, token: encodedToken, newPassword: password.value})
+    await resetPassword({ email: email, token: encodedToken, newPassword: password.value })
     navigateTo('/login')
-}
+})
 </script>

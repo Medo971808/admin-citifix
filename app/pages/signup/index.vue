@@ -12,8 +12,8 @@
             density="comfortable" color="#FF7A00" class="mb-4" />
 
         <v-text-field v-model="email" hide-details="auto" label="Email" type="email" prepend-inner-icon="mdi-email"
-            :error="emailError ? true : false" :error-messages="emailError" variant="outlined"
-            density="comfortable" color="#FF7A00" class="mb-4" />
+            :error="emailError ? true : false" :error-messages="emailError" variant="outlined" density="comfortable"
+            color="#FF7A00" class="mb-4" />
 
         <v-text-field v-model="password" hide-details="auto" label="Password" :type="showPassword ? 'text' : 'password'"
             :error="passwordError ? true : false" :error-messages="passwordError" prepend-inner-icon="mdi-lock"
@@ -34,13 +34,22 @@
             prepend-inner-icon="mdi-format-list-bulleted" variant="outlined" density="comfortable"
             color="#FF7A00" class="mb-6" /> -->
 
-        <v-btn block size="large" color="#FF7A00" class="text-wite font-semibold" height="50" type="submit">
+        <v-btn block size="large" color="#FF7A00" class="text-wite font-semibold" height="50" type="submit"
+            :loading="loading">
             Sign Up
         </v-btn>
 
         <p class="text-center mt-6 text-sm">Already have account?
             <NuxtLink to="/login" class="text-[#FF7A00] font-semibold">Log in</NuxtLink>
         </p>
+
+        <v-snackbar v-model="snackbar" :color="snackbarColor" location="top" timeout="3000">
+            {{ snackbarText }}
+            <template #actions>
+                <v-btn variant="text" icon="mdi-close" @click="snackbar = false" />
+            </template>
+        </v-snackbar>
+        
     </form>
 </template>
 
@@ -54,6 +63,10 @@ useSeoMeta({
 })
 
 const showPassword = ref(false)
+const loading = ref(false)
+const snackbar = ref(false)
+const snackbarText = ref('')
+const snackbarColor = ref<'success' | 'error'>('success')
 
 const { signup } = useAuth()
 const { signUpSchema } = useValidation()
@@ -69,13 +82,24 @@ const { value: nationalNumber, errorMessage: nationalNumberError } = useField<st
 const { value: phoneNumber, errorMessage: phoneNumberError } = useField<string>('phoneNumber')
 
 const onSubmit = handleSubmit(async () => {
-    await signup({
+    loading.value = true
+    const responce = await signup({
         fullName: fullName.value,
         email: email.value,
         password: password.value,
         nationalId: nationalNumber.value,
         phoneNumber: phoneNumber.value
     })
+    if (!responce?.success) {
+
+        snackbarText.value = responce?.message
+        snackbarColor.value = 'error'
+        snackbar.value = true
+
+        loading.value = false
+
+        return
+    }
     navigateTo('/confirm-email')
 })
 </script>

@@ -40,6 +40,7 @@
                 <v-btn variant="text" icon="mdi-close" @click="snackbar = false" />
             </template>
         </v-snackbar>
+        
     </form>
 </template>
 
@@ -75,7 +76,7 @@ const onSubmit = handleSubmit(async () => {
     })
 
     if (!response?.success) {
-        snackbarText.value = response.message || 'Login failed'
+        snackbarText.value = response.message
         snackbarColor.value = 'error'
         snackbar.value = true
         loading.value = false

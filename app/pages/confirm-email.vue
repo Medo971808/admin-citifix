@@ -13,8 +13,8 @@
 
         <form @submit.prevent="handleVerify">
             <div class="mb-8 flex justify-center">
-                <v-otp-input v-model="otp" length="6" variant="outlined" height="60" max-width="400"
-                    class="font-bold text-2xl" base-color="#FF7A00" color="#FF7A00"></v-otp-input>
+                <v-otp-input v-model="otp" length="6"
+                    class="font-bold text-2xl"></v-otp-input>
             </div>
 
             <div class="text-center mb-8 text-sm">

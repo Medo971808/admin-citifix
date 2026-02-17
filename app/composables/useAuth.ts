@@ -39,9 +39,19 @@ export const useAuth = () => {
         address: "5555",
       },
     });
-    // console.log(data, error);
-    if (error.value) return;
-    verificationEmail.value = inputs.email;
+
+    if (error.value) {
+      return {
+        success: false,
+        message: error.value.data.errors[0] || "Signup failed",
+      }
+    }
+
+    verificationEmail.value = inputs.email
+
+    return {
+      success: true,
+    };
   };
 
   //varify
@@ -56,7 +66,7 @@ export const useAuth = () => {
         },
       },
     );
-    // console.log(error.value?.data.errors[0]);
+
     if (error.value) {
       return {
         success: false,
@@ -82,15 +92,15 @@ export const useAuth = () => {
       method: "POST",
       body: inputs,
     });
-    // console.log(error.value?.data.errors[0]);
+
     if (error.value) {
       if (
         error.value.data.errors[0] ===
         "Email not confirmed. Please check your email to confirm your account."
       )
         verificationEmail.value = inputs.email;
-      // console.log(verificationEmail.value);
-      return {
+
+        return {
         success: false,
         message: error.value.data.errors[0] || "Login failed",
       };
@@ -113,7 +123,7 @@ export const useAuth = () => {
         clientUrl: "https://citifix.netlify.app/reset-password",
       },
     });
-    // console.log(data, error);
+
     if (error.value) return;
   };
 
@@ -123,7 +133,7 @@ export const useAuth = () => {
       method: "POST",
       body: inputs,
     });
-    // console.log(data.value, error.value);
+
     if (error.value) return;
   };
 
