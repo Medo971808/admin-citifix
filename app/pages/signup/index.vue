@@ -1,5 +1,5 @@
 <template>
-    <form @submit.prevent="handleSubmit" class="w-full max-w-md mx-auto md:px-8">
+    <form @submit.prevent="onSubmit" class="w-full max-w-md mx-auto md:px-8">
 
         <div class="flex justify-center mb-5">
             <h1 class="text-4xl font-bold text-[#FF7A00]">
@@ -8,29 +8,33 @@
         </div>
 
         <v-text-field v-model="fullName" hide-details="auto" label="Full Name" prepend-inner-icon="mdi-account"
-            variant="outlined" rounded="xl" density="comfortable" color="#FF7A00" class="mb-4" />
+            :error="fullNameError ? true : false" :error-messages="fullNameError" variant="outlined"
+            density="comfortable" color="#FF7A00" class="mb-4" />
 
         <v-text-field v-model="email" hide-details="auto" label="Email" type="email" prepend-inner-icon="mdi-email"
-            variant="outlined" rounded="xl" density="comfortable" color="#FF7A00" class="mb-4" />
+            :error="emailError ? true : false" :error-messages="emailError" variant="outlined"
+            density="comfortable" color="#FF7A00" class="mb-4" />
 
         <v-text-field v-model="password" hide-details="auto" label="Password" :type="showPassword ? 'text' : 'password'"
-            prepend-inner-icon="mdi-lock" :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
-            @click:append-inner="showPassword = !showPassword" variant="outlined" rounded="xl" density="comfortable"
-            color="#FF7A00" class="mb-4" required />
+            :error="passwordError ? true : false" :error-messages="passwordError" prepend-inner-icon="mdi-lock"
+            :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
+            @click:append-inner="showPassword = !showPassword" variant="outlined" density="comfortable" color="#FF7A00"
+            class="mb-4" />
 
-        <v-text-field v-model="nationalId" hide-details="auto" label="National Number"
-            prepend-inner-icon="mdi-card-account-details" variant="outlined" rounded="xl" density="comfortable"
-            color="#FF7A00" class="mb-4" />
+        <v-text-field v-model="nationalNumber" hide-details="auto" label="National Number"
+            :error="nationalNumberError ? true : false" :error-messages="nationalNumberError"
+            prepend-inner-icon="mdi-card-account-details" variant="outlined" density="comfortable" color="#FF7A00"
+            class="mb-4" />
 
         <v-text-field v-model="phoneNumber" hide-details="auto" label="Phone Number" prepend-inner-icon="mdi-phone"
-            variant="outlined" rounded="xl" density="comfortable" color="#FF7A00" class="mb-4" />
+            :error="phoneNumberError ? true : false" :error-messages="phoneNumberError" variant="outlined"
+            density="comfortable" color="#FF7A00" class="mb-4" />
 
         <!-- <v-select hide-details="auto" label="Select Category" :items="['Plumber', 'Electrician', 'Technician']"
-            prepend-inner-icon="mdi-format-list-bulleted" variant="outlined" rounded="xl" density="comfortable"
+            prepend-inner-icon="mdi-format-list-bulleted" variant="outlined" density="comfortable"
             color="#FF7A00" class="mb-6" /> -->
 
-        <v-btn block size="large" color="#FF7A00" rounded="xl" class="text-wite font-semibold" height="50"
-            type="submit">
+        <v-btn block size="large" color="#FF7A00" class="text-wite font-semibold" height="50" type="submit">
             Sign Up
         </v-btn>
 
@@ -49,23 +53,29 @@ useSeoMeta({
     title: 'Sign up'
 })
 
-const fullName = ref('')
-const email = ref('')
-const password = ref('')
-const nationalId = ref('')
-const phoneNumber = ref('')
 const showPassword = ref(false)
 
 const { signup } = useAuth()
+const { signUpSchema } = useValidation()
 
-const handleSubmit = async () => {
+const { handleSubmit } = useForm({
+    validationSchema: signUpSchema
+})
+
+const { value: fullName, errorMessage: fullNameError } = useField<string>('fullName')
+const { value: email, errorMessage: emailError } = useField<string>('email')
+const { value: password, errorMessage: passwordError } = useField<string>('password')
+const { value: nationalNumber, errorMessage: nationalNumberError } = useField<string>('nationalNumber')
+const { value: phoneNumber, errorMessage: phoneNumberError } = useField<string>('phoneNumber')
+
+const onSubmit = handleSubmit(async () => {
     await signup({
         fullName: fullName.value,
         email: email.value,
         password: password.value,
-        nationalId: nationalId.value,
+        nationalId: nationalNumber.value,
         phoneNumber: phoneNumber.value
     })
     navigateTo('/confirm-email')
-}
+})
 </script>

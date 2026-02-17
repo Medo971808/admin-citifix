@@ -1,19 +1,21 @@
 <template>
-    <form @submit.prevent="handleLogin" class="w-full max-w-md md:px-10">
+    <form @submit.prevent="onSubmit" class="w-full max-w-md md:px-10">
 
         <div class="flex justify-center mb-8">
-            <h1 class="text-4xl font-bold text-[#FF7A00]">
-                Login
-            </h1>
+            <h1 class="text-4xl font-bold text-[#FF7A00]">Login</h1>
         </div>
 
-        <v-text-field v-model="email" hide-details="auto" label="Email" type="email" prepend-inner-icon="mdi-email"
-            variant="outlined" rounded="xl" density="comfortable" color="#FF7A00" class="mb-5" required />
+        <!-- Email Field -->
+        <v-text-field v-model="email" :error-messages="emailError" hide-details="auto"
+            label="Email" type="email" prepend-inner-icon="mdi-email" variant="outlined" density="comfortable"
+            color="#FF7A00" class="mb-5" />
 
-        <v-text-field v-model="password" label="New Password" :type="showPassword ? 'text' : 'password'"
-            prepend-inner-icon="mdi-lock-reset" :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
-            @click:append-inner="showPassword = !showPassword" hide-details="auto" variant="outlined" rounded="xl"
-            density="comfortable" color="#FF7A00" class="mb-5" required />
+        <!-- Password Field -->
+        <v-text-field v-model="password" :type="showPassword ? 'text' : 'password'" hide-details="auto"
+            :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
+            @click:append-inner="showPassword = !showPassword" :error="passwordError ? true : false"
+            :error-messages="passwordError" label="Password" prepend-inner-icon="mdi-lock-reset" variant="outlined"
+            density="comfortable" color="#FF7A00" class="mb-5" />
 
         <div class="flex justify-between items-center mb-6 text-sm">
             <v-checkbox v-model="remember" label="Remember me" color="#FF7A00" hide-details />
@@ -22,20 +24,19 @@
             </NuxtLink>
         </div>
 
-        <v-btn block size="large" rounded="xl" color="#FF7A00" height="50" class="text-white font-semibold"
+        <v-btn block size="large" color="#FF7A00" height="50" class="text-white font-semibold" :loading="loading"
             type="submit">
             Login
         </v-btn>
 
         <p class="text-center mt-6 text-sm">
             Don't have an account?
-            <NuxtLink to="/signup" class="text-[#FF7A00] font-semibold">
-                Sign up
-            </NuxtLink>
+            <NuxtLink to="/signup" class="text-[#FF7A00] font-semibold">Sign up</NuxtLink>
         </p>
 
         <v-snackbar v-model="snackbar" :color="snackbarColor" location="top" timeout="3000">
-            {{ snackbarText }}<template #actions>
+            {{ snackbarText }}
+            <template #actions>
                 <v-btn variant="text" icon="mdi-close" @click="snackbar = false" />
             </template>
         </v-snackbar>
@@ -43,27 +44,31 @@
 </template>
 
 <script setup lang="ts">
-definePageMeta({
-    layout: 'auth',
-})
+definePageMeta({ layout: 'auth' })
+useSeoMeta({ title: 'Login' })
 
-useSeoMeta({
-    title: 'Login'
-})
-
-const email = ref('')
-const password = ref('')
 const showPassword = ref(false)
 const remember = ref(false)
-
+const loading = ref(false)
 const snackbar = ref(false)
 const snackbarText = ref('')
 const snackbarColor = ref<'success' | 'error'>('success')
 
+// Get the Yup schema
+const { loginSchema } = useValidation()
 
+// Initialize Vee-Validate form
+const { handleSubmit } = useForm({
+    validationSchema: loginSchema
+})
+const { value: email, errorMessage: emailError } = useField<string>('email')
+const { value: password, errorMessage: passwordError } = useField<string>('password')
 const { login } = useAuth()
 
-const handleLogin = async () => {
+// On form submit
+const onSubmit = handleSubmit(async () => {
+    loading.value = true
+
     const response = await login({
         email: email.value,
         password: password.value
@@ -73,19 +78,26 @@ const handleLogin = async () => {
         snackbarText.value = response.message || 'Login failed'
         snackbarColor.value = 'error'
         snackbar.value = true
-        if (response.message === 'Email not confirmed. Please check your email to confirm your account.')
+        loading.value = false
+
+        if (
+            response.message ===
+            'Email not confirmed. Please check your email to confirm your account.'
+        ) {
             setTimeout(() => {
                 navigateTo('/confirm-email')
             }, 1500)
+        }
+
         return
     }
 
-    snackbarText.value = 'Logged In Successful!y'
+    snackbarText.value = 'Logged In Successfully!'
     snackbarColor.value = 'success'
     snackbar.value = true
 
     setTimeout(() => {
         navigateTo('/')
     }, 1500)
-}
+})
 </script>

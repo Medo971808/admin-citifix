@@ -9,16 +9,16 @@
 
         <v-text-field hide-details="auto" v-model="password" label="New Password" :type="showPassword ? 'text' : 'password'"
             prepend-inner-icon="mdi-lock-reset" :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
-            @click:append-inner="showPassword = !showPassword" variant="outlined" rounded="xl" density="comfortable"
+            @click:append-inner="showPassword = !showPassword" variant="outlined" density="comfortable"
             color="#FF7A00" class="mb-5" required />
 
         <v-text-field hide-details="auto" v-model="confirmPassword" label="Confirm New Password"
             :type="showConfirmPassword ? 'text' : 'password'" prepend-inner-icon="mdi-lock-check"
             :append-inner-icon="showConfirmPassword ? 'mdi-eye' : 'mdi-eye-off'"
-            @click:append-inner="showConfirmPassword = !showConfirmPassword" variant="outlined" rounded="xl"
+            @click:append-inner="showConfirmPassword = !showConfirmPassword" variant="outlined"
             density="comfortable" color="#FF7A00" class="mb-10" :rules="[passwordMatchRule]" required />
 
-        <v-btn block size="large" rounded="xl" color="#FF7A00" height="50" class="text-white font-semibold"
+        <v-btn block size="large" color="#FF7A00" height="50" class="text-white font-semibold"
             type="submit">
             Set New Password
         </v-btn>

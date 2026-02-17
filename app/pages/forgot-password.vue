@@ -6,16 +6,16 @@
                 Forgot Password
             </h1>
             <p class="text-gray-600 text-sm px-2">
-                We will send a reset code to your registered email or phone number to verify your identity and help you
+                We will send a reset code to your registered email to verify your identity and help you
                 get back into your account
             </p>
         </div>
 
         <v-text-field v-model="email" hide-details="auto" label="Email" type="email" prepend-inner-icon="mdi-email"
-            variant="outlined" rounded="xl" density="comfortable" color="#FF7A00" class="mb-8" required />
+            :error="emailError ? true : false" :error-messages="emailError" variant="outlined"
+            density="comfortable" color="#FF7A00" class="mb-8" />
 
-        <v-btn block size="large" rounded="xl" color="#FF7A00" height="50" class="text-white font-semibold"
-            type="submit">
+        <v-btn block size="large" color="#FF7A00" height="50" class="text-white font-semibold" type="submit">
             Send Reset Link
         </v-btn>
 
@@ -38,11 +38,18 @@ useSeoMeta({
     title: 'Forgotten Password'
 })
 
-const email = ref('')
+
 
 const { forgotPassword } = useAuth()
+const { forgetPasswordSchema } = useValidation()
 
-const handleReset = async () => {
-    await forgotPassword({email: email.value})
-}
+const { handleSubmit } = useForm({
+    validationSchema: forgetPasswordSchema
+})
+
+const { value: email, errorMessage: emailError } = useField<string>('email')
+
+const handleReset = handleSubmit(async () => {
+    await forgotPassword({ email: email.value })
+})
 </script>

@@ -13,7 +13,7 @@
 
         <form @submit.prevent="handleVerify">
             <div class="mb-8 flex justify-center">
-                <v-otp-input v-model="otp" length="6" variant="outlined" rounded="xl" height="60" max-width="400"
+                <v-otp-input v-model="otp" length="6" variant="outlined" height="60" max-width="400"
                     class="font-bold text-2xl" base-color="#FF7A00" color="#FF7A00"></v-otp-input>
             </div>
 
@@ -36,7 +36,7 @@
                 </template>
             </div>
 
-            <v-btn block size="large" rounded="xl" color="#FF7A00" height="50"
+            <v-btn block size="large" color="#FF7A00" height="50"
                 class="text-white font-bold tracking-wide shadow-lg shadow-orange-500/20" type="submit"
                 :loading="loading" :disabled="otp.length < 6">
                 Verify

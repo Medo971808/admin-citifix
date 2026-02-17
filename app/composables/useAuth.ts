@@ -23,7 +23,8 @@ interface ResetPasswordInputs {
 
 export const useAuth = () => {
   const user = useState<any>("user", () => null);
-  const accessToken = useState("accessToken", () => useCookie("token"));
+  const accessToken = useCookie<string | null>("accessToken");
+  const refreshToken = useCookie<string | null>("refreshToken");
   const verificationEmail = useState("varifyEmail", () => "");
 
   const { apiAuthUrl } = useRuntimeConfig().public;
@@ -67,6 +68,7 @@ export const useAuth = () => {
     }
 
     accessToken.value = data.value?.accessToken;
+    refreshToken.value = data.value?.refreshToken;
     user.value = data.value;
 
     return {
@@ -82,7 +84,10 @@ export const useAuth = () => {
     });
     // console.log(error.value?.data.errors[0]);
     if (error.value) {
-      if (error.value.data.errors[0] === 'Email not confirmed. Please check your email to confirm your account.')
+      if (
+        error.value.data.errors[0] ===
+        "Email not confirmed. Please check your email to confirm your account."
+      )
         verificationEmail.value = inputs.email;
       // console.log(verificationEmail.value);
       return {
@@ -91,6 +96,8 @@ export const useAuth = () => {
       };
     }
     accessToken.value = data.value?.accessToken;
+    refreshToken.value = data.value?.refreshToken;
+
     user.value = data.value;
     return {
       success: true,
@@ -120,6 +127,27 @@ export const useAuth = () => {
     if (error.value) return;
   };
 
+  //logout
+  const logout = async () => {
+    const { data, error } = await useFetch(`${apiAuthUrl}/logout`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken.value}`,
+      },
+      body: {
+        refreshToken: refreshToken.value,
+      },
+    });
+    accessToken.value = null;
+    refreshToken.value = null;
+    user.value = null;
+
+    if (error.value) {
+      console.log("Logout failed:", error.value);
+      return;
+    }
+  };
+
   return {
     user,
     accessToken,
@@ -128,5 +156,6 @@ export const useAuth = () => {
     login,
     forgotPassword,
     resetPassword,
+    logout,
   };
 };
