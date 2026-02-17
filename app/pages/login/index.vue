@@ -34,6 +34,11 @@
             </NuxtLink>
         </p>
 
+        <v-snackbar v-model="snackbar" :color="snackbarColor" location="top" timeout="3000">
+            {{ snackbarText }}<template #actions>
+                <v-btn variant="text" icon="mdi-close" @click="snackbar = false" />
+            </template>
+        </v-snackbar>
     </form>
 </template>
 
@@ -51,10 +56,36 @@ const password = ref('')
 const showPassword = ref(false)
 const remember = ref(false)
 
+const snackbar = ref(false)
+const snackbarText = ref('')
+const snackbarColor = ref<'success' | 'error'>('success')
+
+
 const { login } = useAuth()
 
 const handleLogin = async () => {
-    await login({ email: email.value, password: password.value })
-    navigateTo('/')
+    const response = await login({
+        email: email.value,
+        password: password.value
+    })
+
+    if (!response?.success) {
+        snackbarText.value = response.message || 'Login failed'
+        snackbarColor.value = 'error'
+        snackbar.value = true
+        if (response.message === 'Email not confirmed. Please check your email to confirm your account.')
+            setTimeout(() => {
+                navigateTo('/confirm-email')
+            }, 1500)
+        return
+    }
+
+    snackbarText.value = 'Logged In Successful!y'
+    snackbarColor.value = 'success'
+    snackbar.value = true
+
+    setTimeout(() => {
+        navigateTo('/')
+    }, 1500)
 }
 </script>

@@ -7,7 +7,7 @@
             </h1>
             <p class="text-slate-600 text-sm">
                 we have sent a 6-digit code to your registered
-             email address/phone number.
+                email address/phone number.
             </p>
         </div>
 
@@ -49,6 +49,13 @@
             </NuxtLink>
         </p>
 
+        <v-snackbar v-model="snackbar" :color="snackbarColor" location="top" timeout="4000" rounded="lg" elevation="6">
+            {{ snackbarText }}
+
+            <template #actions>
+                <v-btn icon="mdi-close" variant="text" @click="snackbar = false" />
+            </template>
+        </v-snackbar>
     </div>
 </template>
 
@@ -63,8 +70,12 @@ useSeoMeta({
 
 const otp = ref('')
 const loading = ref(false)
-const timer = ref(120) // 2 minutes in seconds
+const timer = ref(120)
 let intervalId: any = null
+
+const snackbar = ref(false)
+const snackbarText = ref('')
+const snackbarColor = ref<'success' | 'error'>('success')
 
 const { confirmOTP } = useAuth()
 
@@ -93,17 +104,7 @@ const startTimer = () => {
 }
 
 const resendCode = () => {
-    // Mock API call for resend
-    console.log("Resending OTP...")
     startTimer()
-}
-
-const handleVerify = async () => {
-    if (otp.value.length < 6) return
-
-    loading.value = true
-    await confirmOTP(otp.value)
-    loading.value = false
 }
 
 // Lifecycle hooks
@@ -114,4 +115,29 @@ onMounted(() => {
 onUnmounted(() => {
     if (intervalId) clearInterval(intervalId)
 })
+
+const handleVerify = async () => {
+    if (otp.value.length < 6) return
+
+    loading.value = true
+
+    const response = await confirmOTP(otp.value)
+
+    loading.value = false
+
+    if (!response?.success) {
+        snackbarText.value = response?.message || 'Invalid verification code'
+        snackbarColor.value = 'error'
+        snackbar.value = true
+        return
+    }
+
+    snackbarText.value = 'Account verified successfully!'
+    snackbarColor.value = 'success'
+    snackbar.value = true
+
+    setTimeout(() => {
+        navigateTo('/')
+    }, 1500)
+}
 </script>

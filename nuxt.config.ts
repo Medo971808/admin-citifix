@@ -52,7 +52,6 @@ export default defineNuxtConfig({
 
   modules: [
     "@nuxtjs/tailwindcss",
-    "@element-plus/nuxt",
     "@nuxt/image",
     "@vee-validate/nuxt",
     "vuetify-nuxt-module",
