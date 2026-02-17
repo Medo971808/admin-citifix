@@ -12,13 +12,7 @@
             :error-messages="passwordError" prepend-inner-icon="mdi-lock-reset"
             :append-inner-icon="showPassword ? 'mdi-eye' : 'mdi-eye-off'"
             @click:append-inner="showPassword = !showPassword" variant="outlined" density="comfortable" color="#FF7A00"
-            class="mb-5" required />
-
-        <v-text-field hide-details="auto" v-model="confirmPassword" label="Confirm New Password"
-            :type="showConfirmPassword ? 'text' : 'password'" prepend-inner-icon="mdi-lock-check"
-            :append-inner-icon="showConfirmPassword ? 'mdi-eye' : 'mdi-eye-off'"
-            @click:append-inner="showConfirmPassword = !showConfirmPassword" variant="outlined" density="comfortable"
-            color="#FF7A00" class="mb-10" :rules="[passwordMatchRule]" required />
+            class="mb-5" />
 
         <v-btn block size="large" color="#FF7A00" height="50" class="text-white font-semibold" type="submit">
             Set New Password
@@ -45,7 +39,6 @@ useSeoMeta({
 
 const confirmPassword = ref('')
 const showPassword = ref(false)
-const showConfirmPassword = ref(false)
 
 const route = useRoute()
 
@@ -62,10 +55,6 @@ const { handleSubmit } = useForm({
     validationSchema: resetPasswordSchema
 })
 const { value: password, errorMessage: passwordError } = useField<string>('password')
-
-const passwordMatchRule = computed(() => {
-    return () => (password.value === confirmPassword.value) || 'Passwords do not match'
-})
 
 const handleReset = handleSubmit(async () => {
     if (password.value !== confirmPassword.value) return
