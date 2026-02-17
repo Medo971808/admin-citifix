@@ -22,15 +22,15 @@ interface ResetPasswordInputs {
 }
 
 interface RefreshAndAccessToken {
-  accessToken: string
-  refreshToken: string
+  accessToken: string;
+  refreshToken: string;
 }
 
 export const useAuth = () => {
   const user = useState<any>("user", () => null);
   const accessToken = useCookie<string | undefined | null>("accessToken");
   const refreshToken = useCookie<string | undefined | null>("refreshToken");
-  const verificationEmail = useState("varifyEmail", () => "");
+  const verificationEmail = useCookie<string | null>("varifyEmail");
 
   const { apiAuthUrl } = useRuntimeConfig().public;
 
@@ -85,18 +85,43 @@ export const useAuth = () => {
     accessToken.value = data.value?.accessToken;
     refreshToken.value = data.value?.refreshToken;
     user.value = data.value;
+    
+    verificationEmail.value = null
 
     return {
       success: true,
     };
   };
 
+  // Resend OTP
+  const resendOTP = async () => {
+    const { data, error } = useFetch(`${apiAuthUrl}/send-otp`, {
+      method: "POST",
+      body: {
+        email: verificationEmail.value,
+        purpose: "Confirm Your Email",
+      },
+    });
+
+    if (error.value) {
+      return {
+        success: false,
+        message: error.value.data.errors[0],
+      };
+    }
+
+    return { success: true, message: data.value };
+  };
+
   //login
   const login = async (inputs: LoginInput) => {
-    const { data, error } = await useFetch<RefreshAndAccessToken>(`${apiAuthUrl}/login`, {
-      method: "POST",
-      body: inputs,
-    });
+    const { data, error } = await useFetch<RefreshAndAccessToken>(
+      `${apiAuthUrl}/login`,
+      {
+        method: "POST",
+        body: inputs,
+      },
+    );
 
     if (error.value) {
       if (
@@ -112,8 +137,8 @@ export const useAuth = () => {
     }
     accessToken.value = data.value?.accessToken;
     refreshToken.value = data.value?.refreshToken;
-
     user.value = data.value;
+
     return {
       success: true,
     };
@@ -208,12 +233,15 @@ export const useAuth = () => {
   };
 
   const refreshUserToken = async () => {
-    const { data, error } = await useFetch<RefreshAndAccessToken>(`${apiAuthUrl}/refresh-token`, {
-      method: "POST",
-      body: {
-        refreshToken: refreshToken.value,
+    const { data, error } = await useFetch<RefreshAndAccessToken>(
+      `${apiAuthUrl}/refresh-token`,
+      {
+        method: "POST",
+        body: {
+          refreshToken: refreshToken.value,
+        },
       },
-    });
+    );
 
     if (error.value) {
       return {
@@ -221,8 +249,8 @@ export const useAuth = () => {
         message: error.value.data.errors[0],
       };
     }
-    
-    refreshToken.value = data.value?.refreshToken
+
+    refreshToken.value = data.value?.refreshToken;
 
     return { success: true };
   };
@@ -230,6 +258,7 @@ export const useAuth = () => {
   return {
     signup,
     confirmOTP,
+    resendOTP,
     login,
     forgotPassword,
     resetPassword,

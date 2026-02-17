@@ -28,7 +28,7 @@
                 <template v-else>
                     <p class="text-slate-500">
                         Didn't receive the code?
-                        <button type="button" @click="resendCode" class="text-[#FF7A00] font-bold hover:underline">
+                        <button @click="resendCode" class="text-[#FF7A00] font-bold hover:underline">
                             Resend Now
                         </button>
                     </p>
@@ -68,16 +68,14 @@ useSeoMeta({
 
 const otp = ref('')
 const loading = ref(false)
-const timer = ref(120)
+const timer = ref(300)
 let intervalId: any = null
 
 const snackbar = ref(false)
 const snackbarText = ref('')
 const snackbarColor = ref<'success' | 'error'>('success')
 
-const { confirmOTP } = useAuth()
-
-
+const { confirmOTP, resendOTP } = useAuth()
 
 // Format seconds into MM:SS
 const formattedTime = computed(() => {
@@ -91,7 +89,7 @@ const startTimer = () => {
     // Clear existing timer if any
     if (intervalId) clearInterval(intervalId)
 
-    timer.value = 120
+    timer.value = 300
     intervalId = setInterval(() => {
         if (timer.value > 0) {
             timer.value--
@@ -101,8 +99,17 @@ const startTimer = () => {
     }, 1000)
 }
 
-const resendCode = () => {
-    startTimer()
+const resendCode = async () => {
+  if (timer.value > 0) return
+
+  const result = await resendOTP()
+
+  if (!result?.success) {
+    console.log("Resend failed")
+    return
+  }
+
+  startTimer()
 }
 
 // Lifecycle hooks
