@@ -43,6 +43,10 @@
                     Logout
                 </v-btn>
 
+                <v-btn @click="refresh" color="#FF7A00" size="large">
+                    Logout All
+                </v-btn>
+
             </div>
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-gray-600">
@@ -80,12 +84,16 @@ useSeoMeta({
     title: 'Home'
 })
 
-const { logout } = useAuth()
+const { logout, logoutAll } = useAuth()
 
 const user = useState<any>("user", () => null);
 
 const handleLogout = async () => {
     await logout()
+}
+
+const refresh = async () => {
+    await logoutAll()
 }
 </script>
 

@@ -21,10 +21,15 @@ interface ResetPasswordInputs {
   newPassword: string;
 }
 
+interface RefreshAndAccessToken {
+  accessToken: string
+  refreshToken: string
+}
+
 export const useAuth = () => {
   const user = useState<any>("user", () => null);
-  const accessToken = useCookie<string | null>("accessToken");
-  const refreshToken = useCookie<string | null>("refreshToken");
+  const accessToken = useCookie<string | undefined | null>("accessToken");
+  const refreshToken = useCookie<string | undefined | null>("refreshToken");
   const verificationEmail = useState("varifyEmail", () => "");
 
   const { apiAuthUrl } = useRuntimeConfig().public;
@@ -56,7 +61,7 @@ export const useAuth = () => {
 
   //varify
   const confirmOTP = async (otp: string) => {
-    const { data, error } = await useFetch(
+    const { data, error } = await useFetch<RefreshAndAccessToken>(
       `${apiAuthUrl}/confirm-email-login`,
       {
         method: "POST",
@@ -88,7 +93,7 @@ export const useAuth = () => {
 
   //login
   const login = async (inputs: LoginInput) => {
-    const { data, error } = await useFetch(`${apiAuthUrl}/login`, {
+    const { data, error } = await useFetch<RefreshAndAccessToken>(`${apiAuthUrl}/login`, {
       method: "POST",
       body: inputs,
     });
@@ -102,7 +107,7 @@ export const useAuth = () => {
 
       return {
         success: false,
-        message: error.value.data.errors[0] || "Login failed",
+        message: error.value.data.errors[0],
       };
     }
     accessToken.value = data.value?.accessToken;
@@ -127,7 +132,7 @@ export const useAuth = () => {
     if (error.value) {
       return {
         success: false,
-        message: error.value.data.errors[0] || "Signup failed",
+        message: error.value.data.errors[0],
       };
     }
 
@@ -144,7 +149,7 @@ export const useAuth = () => {
     if (error.value) {
       return {
         success: false,
-        message: error.value.data.errors[0] || "Signup failed",
+        message: error.value.data.errors[0],
       };
     }
 
@@ -162,25 +167,74 @@ export const useAuth = () => {
         refreshToken: refreshToken.value,
       },
     });
-    
+
     accessToken.value = null;
     refreshToken.value = null;
     user.value = null;
 
     if (error.value) {
-      console.log("Logout failed:", error.value);
-      return;
+      return {
+        success: false,
+        message: error.value.data.errors[0],
+      };
     }
+
+    return { success: true, message: data.value };
+  };
+
+  const logoutAll = async () => {
+    const { data, error } = await useFetch(`${apiAuthUrl}/logout-all`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken.value}`,
+      },
+      body: {
+        refreshToken: refreshToken.value,
+      },
+    });
+
+    accessToken.value = null;
+    refreshToken.value = null;
+    user.value = null;
+
+    if (error.value) {
+      return {
+        success: false,
+        message: error.value.data.errors[0],
+      };
+    }
+
+    return { success: true, message: data.value };
+  };
+
+  const refreshUserToken = async () => {
+    const { data, error } = await useFetch<RefreshAndAccessToken>(`${apiAuthUrl}/refresh-token`, {
+      method: "POST",
+      body: {
+        refreshToken: refreshToken.value,
+      },
+    });
+
+    if (error.value) {
+      return {
+        success: false,
+        message: error.value.data.errors[0],
+      };
+    }
+    
+    refreshToken.value = data.value?.refreshToken
+
+    return { success: true };
   };
 
   return {
-    user,
-    accessToken,
     signup,
     confirmOTP,
     login,
     forgotPassword,
     resetPassword,
     logout,
+    logoutAll,
+    refreshUserToken,
   };
 };
