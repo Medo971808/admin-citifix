@@ -1,45 +1,88 @@
-// https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
   compatibilityDate: "2025-07-15",
   devtools: { enabled: true },
-  css: ["./app/assets/css/main.css"],
 
-  elementPlus: {
-    importStyle: "scss",
-  },
+  css: ["./app/assets/css/main.css"],
 
   app: {
     head: {
       htmlAttrs: {
-        lang: 'en',
+        lang: "en",
       },
-      meta: [
-        { charset: 'utf-8' },
-        { name: 'viewport', content: 'width=device-width, initial-scale=1' }
-      ],
+
       title: "CitiFix",
       titleTemplate: "%s | CitiFix",
+
+      meta: [
+        { charset: "utf-8" },
+        { name: "viewport", content: "width=device-width, initial-scale=1" },
+
+        {
+          name: "description",
+          content:
+            "CitiFix is a smart city service platform that helps users report and manage urban issues efficiently.",
+        },
+
+        {
+          name: "robots",
+          content: "index, follow",
+        },
+
+        {
+          property: "og:type",
+          content: "website",
+        },
+        {
+          property: "og:site_name",
+          content: "CitiFix",
+        },
+        {
+          property: "og:title",
+          content: "CitiFix - Smart City Services",
+        },
+        {
+          property: "og:description",
+          content: "Manage and report city service issues easily with CitiFix.",
+        },
+        {
+          property: "og:image",
+          content: "/preview.png",
+        },
+
+        {
+          name: "twitter:card",
+          content: "summary_large_image",
+        },
+        {
+          name: "twitter:title",
+          content: "CitiFix - Smart City Services",
+        },
+        {
+          name: "twitter:description",
+          content: "Smart platform for reporting and managing city services.",
+        },
+      ],
+
       link: [
         {
           rel: "icon",
           type: "image/svg+xml",
           href: "/citiFixIco.svg",
         },
-      ],
-    },
-    // pageTransition: {
-    //   name: 'page',
-    //   mode: 'out-in',
-    // }
-  },
 
-  vite: {
-    css: {
-      preprocessorOptions: {
-        scss: {
-          additionalData: `@use "~/assets/scss/index.scss" as element;`,
+        {
+          rel: "canonical",
+          href: "https://citifix.netlify.app",
         },
-      },
+        
+        {
+          rel: "preload",
+          as: "font",
+          type: "font/woff2",
+          href: "/fonts/Poppins-Regular.woff2",
+          crossorigin: "anonymous",
+        },
+      ],
     },
   },
 
@@ -47,6 +90,7 @@ export default defineNuxtConfig({
     public: {
       apiAuthUrl: process.env.API_AUTH_URL,
       apiUrl: process.env.API_BASE_URL,
+      siteUrl: process.env.NUXT_PUBLIC_SITE_URL, // add this in .env
     },
   },
 
@@ -56,24 +100,4 @@ export default defineNuxtConfig({
     "@vee-validate/nuxt",
     "vuetify-nuxt-module",
   ],
-
-  hooks: {
-    "pages:extend": function (pages) {
-      const pagesToRemove: NuxtPage[] = [];
-      pages.forEach((page) => {
-        if (
-          page.path.includes("component") ||
-          page.path.includes("/api") ||
-          page.path.includes("composable") ||
-          page.path.includes("type")
-        ) {
-          pagesToRemove.push(page);
-        }
-      });
-
-      pagesToRemove.forEach((page: NuxtPage) => {
-        pages.splice(pages.indexOf(page), 1);
-      });
-    },
-  },
 });
