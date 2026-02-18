@@ -37,17 +37,16 @@
 
             </div>
 
-            <div class="flex justify-center gap-6 mb-12" v-else>
+            <div class="flex justify-center gap-6 my-12" v-else>
 
-                <v-btn @click="handleLogout" color="#FF7A00" size="large">
-                    Logout
-                </v-btn>
-
-                <v-btn @click="refresh" color="#FF7A00" size="large">
-                    Logout All
-                </v-btn>
+                <NuxtLink to="/profile"
+                    class="inline-flex items-center justify-center px-8 py-3 rounded-md border-2 border-[#FF7A00] text-[#FF7A00] font-semibold shadow-md transition-all duration-300 transform hover:bg-gradient-to-r hover:from-[#FF7A00] hover:to-orange-400 hover:text-white hover:scale-105 hover:shadow-xl">
+                    <v-icon size="20" class="mr-2">mdi-account-circle</v-icon>
+                    Profile
+                </NuxtLink>
 
             </div>
+
 
             <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-sm text-gray-600">
 
@@ -84,17 +83,7 @@ useSeoMeta({
     title: 'Home'
 })
 
-const { logout, logoutAll } = useAuth()
-
 const user = useState<any>("user", () => null);
-
-const handleLogout = async () => {
-    await logout()
-}
-
-const refresh = async () => {
-    await logoutAll()
-}
 </script>
 
 <style>
