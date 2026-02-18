@@ -26,6 +26,21 @@ interface RefreshAndAccessToken {
   refreshToken: string;
 }
 
+interface User {
+  id: string;
+  username: string;
+  email: string;
+  role: string;
+  fullName: string;
+  nationalId: string;
+  dateOfBirth: string;
+  age: 0;
+  phoneNumber: string;
+  address: string;
+  verified: true;
+  profileImage: string;
+}
+
 export const useAuth = () => {
   const user = useState<any>("user", () => null);
   const accessToken = useCookie<string | undefined | null>("accessToken");
@@ -85,8 +100,8 @@ export const useAuth = () => {
     accessToken.value = data.value?.accessToken;
     refreshToken.value = data.value?.refreshToken;
     user.value = data.value;
-    
-    verificationEmail.value = null
+
+    verificationEmail.value = null;
 
     return {
       success: true,
@@ -255,6 +270,21 @@ export const useAuth = () => {
     return { success: true };
   };
 
+  const getProfile = async () => {
+    const { data, error } = await useFetch<User>(`${apiAuthUrl}/profile`, {
+      headers: {
+        Authorization: `Bearer ${accessToken.value}`,
+      },
+    });
+
+    if (error.value || !data.value) {
+      return { success: false };
+    }
+
+    user.value = data.value;
+    return { success: true };
+  };
+
   return {
     signup,
     confirmOTP,
@@ -265,5 +295,6 @@ export const useAuth = () => {
     logout,
     logoutAll,
     refreshUserToken,
+    getProfile
   };
 };

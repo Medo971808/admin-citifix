@@ -23,7 +23,7 @@
                 with reliable solutions — fast, secure, and efficient.
             </p>
 
-            <div class="flex justify-center gap-6 mb-12" v-if="!refreshToken">
+            <div class="flex justify-center gap-6 mb-12" v-if="!user">
 
                 <NuxtLink to="/login"
                     class="px-8 py-3 rounded-[10px] border-2 border-orange-500 text-orange-500 font-semibold transition duration-300 hover:bg-orange-500 hover:text-white hover:scale-105">
@@ -86,7 +86,7 @@ useSeoMeta({
 
 const { logout, logoutAll } = useAuth()
 
-const refreshToken = useCookie<string | undefined | null>("refreshToken");
+const user = useState<any>("user", () => null);
 
 const handleLogout = async () => {
     await logout()

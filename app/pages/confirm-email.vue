@@ -59,7 +59,8 @@
 
 <script setup lang="ts">
 definePageMeta({
-    layout: 'auth'
+    layout: 'auth',
+    middleware: 'guest'
 })
 
 useSeoMeta({
@@ -145,4 +146,8 @@ const handleVerify = async () => {
         navigateTo('/')
     }, 1500)
 }
+
+const user = useState<any>("user", () => null);
+const verificationEmail = useCookie<string | null>("varifyEmail");
+if (!verificationEmail.value && !user.value) navigateTo('/login')
 </script>

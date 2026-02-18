@@ -59,6 +59,7 @@
 <script setup lang="ts">
 definePageMeta({
     layout: 'auth',
+    middleware: 'guest',
 })
 
 useSeoMeta({
