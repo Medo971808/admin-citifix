@@ -99,11 +99,15 @@ const onSubmit = handleSubmit(async () => {
         snackbarText.value = response?.message
         snackbarColor.value = 'error'
         snackbar.value = true
-
+        
         loading.value = false
-
+        
         return
     }
+
+    snackbarText.value = 'Signed Up successfully. Please check your email to confirm your account.'
+    snackbarColor.value = 'success'
+    snackbar.value = true
 
     setTimeout(() => {
         navigateTo('/confirm-email')

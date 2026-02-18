@@ -6,8 +6,7 @@
                 Verification Code
             </h1>
             <p class="text-slate-600 text-sm">
-                we have sent a 6-digit code to your registered
-                email address/phone number.
+                we have sent a 6-digit code to {{ verificationEmail }}.
             </p>
         </div>
 
@@ -69,7 +68,7 @@ useSeoMeta({
 
 const otp = ref('')
 const loading = ref(false)
-const timer = ref(300)
+const timer = ref(120)
 let intervalId: any = null
 
 const snackbar = ref(false)
@@ -90,7 +89,7 @@ const startTimer = () => {
     // Clear existing timer if any
     if (intervalId) clearInterval(intervalId)
 
-    timer.value = 300
+    timer.value = 120
     intervalId = setInterval(() => {
         if (timer.value > 0) {
             timer.value--
@@ -120,6 +119,12 @@ onMounted(() => {
 
 onUnmounted(() => {
     if (intervalId) clearInterval(intervalId)
+})
+
+watch(otp, (newVal) => {
+  if (newVal.length === 6) {
+    handleVerify()
+  }
 })
 
 const handleVerify = async () => {
