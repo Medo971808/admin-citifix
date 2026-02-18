@@ -31,7 +31,7 @@
                 </NuxtLink>
 
                 <NuxtLink to="/signup"
-                    class="px-8 py-3 rounded-[10px] bg-orange-500 text-white font-semibold shadow-lg transition duration-300 hover:bg-orange-600 hover:scale-105">
+                    class="px-8 py-3 rounded-[10px] bg-orange-600 text-white font-semibold shadow-lg transition duration-300 hover:bg-orange-600 hover:scale-105">
                     Sign Up
                 </NuxtLink>
 

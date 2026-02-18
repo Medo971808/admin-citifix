@@ -69,19 +69,6 @@ export default defineNuxtConfig({
           type: "image/svg+xml",
           href: "/citiFixIco.svg",
         },
-
-        {
-          rel: "canonical",
-          href: "https://citifix.netlify.app",
-        },
-        
-        {
-          rel: "preload",
-          as: "font",
-          type: "font/woff2",
-          href: "/fonts/Poppins-Regular.woff2",
-          crossorigin: "anonymous",
-        },
       ],
     },
   },
@@ -90,7 +77,6 @@ export default defineNuxtConfig({
     public: {
       apiAuthUrl: process.env.API_AUTH_URL,
       apiUrl: process.env.API_BASE_URL,
-      siteUrl: process.env.NUXT_PUBLIC_SITE_URL, // add this in .env
     },
   },
 
