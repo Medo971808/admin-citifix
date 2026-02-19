@@ -50,6 +50,11 @@ export const useValidation = () => {
       .string()
       .required("Phone Number is required")
       .matches(/^\d{11}$/, "Phone Number must be exactly 11 digits"),
+
+    dateOfBirth: yup
+      .date()
+      .required("Date of birth is required")
+      .max(new Date(), "Date cannot be in the future"),
   });
 
   const forgetPasswordSchema = yup.object({

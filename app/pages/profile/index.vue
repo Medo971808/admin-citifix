@@ -118,16 +118,6 @@
                                 </div>
                             </div>
 
-                            <div class="flex items-start gap-3">
-                                <v-icon color="#FF7A00">mdi-identifier</v-icon>
-                                <div>
-                                    <p class="text-sm text-gray-500">User ID</p>
-                                    <p class="font-mono text-xs text-gray-600 break-all">
-                                        {{ user?.id }}
-                                    </p>
-                                </div>
-                            </div>
-
                         </div>
 
                     </div>

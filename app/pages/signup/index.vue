@@ -30,12 +30,15 @@
             :error="phoneNumberError ? true : false" :error-messages="phoneNumberError" variant="outlined"
             density="comfortable" color="#FF7A00" class="mb-4" />
 
+        <v-date-input v-model="dateOfBirth"  label="Date of Birth" prepend-icon="" prepend-inner-icon="mdi-calendar" variant="outlined"
+            density="comfortable" color="#FF7A00" class="mb-4" :error="dateError ? true : false"
+            :error-messages="dateError" :max="new Date().toISOString().split('T')[0]" />
+
         <!-- <v-select hide-details="auto" label="Select Category" :items="['Plumber', 'Electrician', 'Technician']"
             prepend-inner-icon="mdi-format-list-bulleted" variant="outlined" density="comfortable"
             color="#FF7A00" class="mb-6" /> -->
 
-        <v-btn block size="large" color="#FF7A00" height="50" type="submit"
-            :loading="loading">
+        <v-btn block size="large" color="#FF7A00" height="50" type="submit" :loading="loading">
             Sign Up
         </v-btn>
 
@@ -84,6 +87,7 @@ const { value: email, errorMessage: emailError } = useField<string>('email')
 const { value: password, errorMessage: passwordError } = useField<string>('password')
 const { value: nationalNumber, errorMessage: nationalNumberError } = useField<string>('nationalNumber')
 const { value: phoneNumber, errorMessage: phoneNumberError } = useField<string>('phoneNumber')
+const { value: dateOfBirth, errorMessage: dateError } = useField<string>('dateOfBirth')
 
 const onSubmit = handleSubmit(async () => {
     loading.value = true
@@ -92,16 +96,17 @@ const onSubmit = handleSubmit(async () => {
         email: email.value,
         password: password.value,
         nationalId: nationalNumber.value,
-        phoneNumber: phoneNumber.value
+        phoneNumber: phoneNumber.value,
+        dateOfBirth: dateOfBirth.value
     })
     if (!response?.success) {
 
         snackbarText.value = response?.message
         snackbarColor.value = 'error'
         snackbar.value = true
-        
+
         loading.value = false
-        
+
         return
     }
 

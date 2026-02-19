@@ -4,6 +4,7 @@ interface SignupInput {
   password: string;
   nationalId: string;
   phoneNumber: string;
+  dateOfBirth: string;
 }
 
 interface LoginInput {
@@ -55,8 +56,8 @@ export const useAuth = () => {
       method: "POST",
       body: {
         ...inputs,
-        role: "citizen",
-        address: "5555",
+        role: "worker",
+        address: "Damietta",
       },
     });
 
@@ -99,7 +100,6 @@ export const useAuth = () => {
 
     accessToken.value = data.value?.accessToken;
     refreshToken.value = data.value?.refreshToken;
-    user.value = data.value;
 
     verificationEmail.value = null;
 
@@ -152,7 +152,6 @@ export const useAuth = () => {
     }
     accessToken.value = data.value?.accessToken;
     refreshToken.value = data.value?.refreshToken;
-    user.value = data.value;
 
     return {
       success: true,
@@ -282,7 +281,8 @@ export const useAuth = () => {
     }
 
     user.value = data.value;
-    return { success: true };
+    console.log(data.value)
+    return { success: true, user: user.value };
   };
 
   return {
