@@ -103,6 +103,7 @@ export const useAuth = () => {
 
     verificationEmail.value = null;
 
+    window.location.reload()
     return {
       success: true,
     };
@@ -153,6 +154,7 @@ export const useAuth = () => {
     accessToken.value = data.value?.accessToken;
     refreshToken.value = data.value?.refreshToken;
 
+    window.location.reload()
     return {
       success: true,
     };
@@ -281,7 +283,7 @@ export const useAuth = () => {
     }
 
     user.value = data.value;
-    console.log(data.value)
+    
     return { success: true, user: user.value };
   };
 

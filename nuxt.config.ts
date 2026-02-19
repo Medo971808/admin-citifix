@@ -85,5 +85,6 @@ export default defineNuxtConfig({
     "@nuxt/image",
     "@vee-validate/nuxt",
     "vuetify-nuxt-module",
+    "v-gsap-nuxt",
   ],
 });

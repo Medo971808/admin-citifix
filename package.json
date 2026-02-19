@@ -15,6 +15,7 @@
     "@vee-validate/nuxt": "^4.15.1",
     "@vee-validate/yup": "^4.15.1",
     "nuxt": "^4.3.0",
+    "v-gsap-nuxt": "^1.5.12",
     "vue": "^3.5.27",
     "vue-router": "^4.6.4",
     "vuetify-nuxt-module": "^0.19.5",
