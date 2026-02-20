@@ -61,7 +61,7 @@ onMounted(() => {
         y: 80,
         rotationX: 270,
         stagger: 0.04,
-        duration: 1,
+        duration: 3,
         ease: "back.out(1.7)"
     })
 
@@ -69,7 +69,7 @@ onMounted(() => {
         opacity: 0,
         y: 40,
         delay: 0.6,
-        duration: 1
+        duration: 3
     })
 
     gsap.to(bg.value, {
