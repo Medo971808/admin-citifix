@@ -18,6 +18,7 @@
     "v-gsap-nuxt": "^1.5.12",
     "vue": "^3.5.27",
     "vue-router": "^4.6.4",
+    "vuetify": "^3.11.8",
     "vuetify-nuxt-module": "^0.19.5",
     "yup": "^1.7.1"
   },

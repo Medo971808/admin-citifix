@@ -4,12 +4,10 @@
         <div
             class="hidden lg:flex lg:w-1/2 fixed left-0 top-0 h-screen items-center justify-center overflow-hidden bg-[#0f172a]">
 
-            <!-- Animated Gradient Background -->
             <div ref="bg"
                 class="absolute inset-0 bg-gradient-to-br from-orange-500 via-pink-500 to-purple-600 opacity-30 blur-3xl">
             </div>
 
-            <!-- Content -->
             <div class="relative z-10 text-center px-12">
                 <h1 ref="title" class="text-6xl font-extrabold text-white leading-tight tracking-tight">
                     Welcome to <span class="text-orange-400">CitiFix</span>
@@ -56,7 +54,7 @@ onMounted(() => {
     gsap.from(split.chars, {
         opacity: 0,
         y: 80,
-        rotationX: 90,
+        rotationX: 270,
         stagger: 0.04,
         duration: 1,
         ease: "back.out(1.7)"
