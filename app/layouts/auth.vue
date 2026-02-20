@@ -132,6 +132,7 @@ onMounted(() => {
 
     // 🌟 Soft Glow Pulse
     gsap.to(el, {
+        filter: "drop-shadow(0px 0px 15px rgba(255,122,0,0.4))",
         duration: 2,
         repeat: -1,
         yoyo: true,
@@ -159,6 +160,7 @@ const logoHoverIn = () => {
         }, "-=0.2")
 
     gsap.to(el, {
+        filter: "drop-shadow(0px 0px 40px rgba(255,122,0,0.9))",
         duration: 0.3
     })
 }
@@ -170,6 +172,7 @@ const logoHoverOut = () => {
         scale: 1.05,
         rotation: 0,
         y: 0,
+        filter: "drop-shadow(0px 0px 15px rgba(255,122,0,0.4))",
         duration: 0.6,
         ease: "power3.out",
         onComplete: () => {
