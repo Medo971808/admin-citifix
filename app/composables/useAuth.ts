@@ -288,6 +288,9 @@ export const useAuth = () => {
   };
 
   return {
+    accessToken,
+    refreshToken,
+    user,
     signup,
     confirmOTP,
     resendOTP,

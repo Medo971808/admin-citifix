@@ -17,13 +17,25 @@
                 <div class="bg-gradient-to-r from-[#FF7A00] to-orange-400 h-40 relative">
 
                     <div class="absolute -bottom-16 left-8">
-                        <v-avatar size="130" class="border-4 border-white shadow-xl">
-                            <v-img v-if="user?.profileImage" :src="user.profileImage" cover />
-                            <div v-else
-                                class="w-full h-full flex items-center justify-center text-5xl font-bold text-white bg-gray-400">
-                                {{ user?.fullName?.charAt(0).toUpperCase() }}
-                            </div>
-                        </v-avatar>
+                        <div class="relative">
+                            <v-avatar size="130" class="border-4 border-white shadow-xl">
+
+                                <!-- صورة المستخدم -->
+                                <v-img v-if="user?.profileImage" :src="user.profileImage" cover />
+
+                                <!-- أول حرف من الاسم لو مفيش صورة -->
+                                <div v-else
+                                    class="w-full h-full flex items-center justify-center text-5xl font-bold text-white bg-gray-400">
+                                    {{ user?.fullName?.charAt(0).toUpperCase() }}
+                                </div>
+
+                                <!-- زر التعديل -->
+                            </v-avatar>
+                            <button
+                                class="absolute bottom-0 right-2 w-8 h-8 rounded-full bg-black flex items-center justify-center shadow-lg">
+                                <v-icon color="#FF7A00">mdi-pencil</v-icon>
+                            </button>
+                        </div>
                     </div>
 
                 </div>
@@ -129,8 +141,7 @@
                             Account Security
                         </h3>
 
-                        <div
-                            class="md:flex justify-end w-full">
+                        <div class="md:flex justify-end w-full">
 
                             <div class="flex flex-col md:flex-row gap-4 w-full md:w-auto">
                                 <v-btn @click="handleLogout" color="error" variant="flat" size="large"
