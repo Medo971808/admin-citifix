@@ -63,6 +63,7 @@ const { handleSubmit } = useForm({
 })
 const { value: email, errorMessage: emailError } = useField<string>('email')
 const { value: password, errorMessage: passwordError } = useField<string>('password')
+
 const { login } = useAuth()
 
 const onSubmit = handleSubmit(async () => {

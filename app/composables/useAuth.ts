@@ -288,32 +288,36 @@ export const useAuth = () => {
         Authorization: `Bearer ${accessToken.value}`,
       },
       key: `profile-${accessToken.value}`,
-      cache: "no-store"
+      cache: "no-store",
     });
 
     if (error.value || !data.value) {
       return { success: false };
     }
-    user.value = data.value;
 
+    user.value = data.value;
+    
     return { success: true, user: user.value };
   };
 
   const editProfile = async (inputs: EditUserProfile) => {
-    const { data, error } = await useFetch(`${apiAuthUrl}/edit`, {
+    const { data, error, refresh } = await useFetch(`${apiAuthUrl}/edit`, {
       method: "PUT",
       headers: {
         Authorization: `Bearer ${accessToken.value}`,
       },
       body: inputs,
+      cache: "no-store",
     });
 
     if (error.value) {
       return { success: false, message: error.value.data.errors[0] };
     }
-
     user.value = data.value;
-    return { success: true };
+
+    window.location.reload()
+    
+    return { success: true, user: user.value };
   };
 
   const changePassword = async (inputs: ChangePassword) => {
@@ -332,6 +336,31 @@ export const useAuth = () => {
     return { success: true, message: data.value };
   };
 
+  const updateImage = async (file: File) => {
+    const formData = new FormData();
+    formData.append("file", file);
+
+    const { data, error } = await useFetch(`${apiAuthUrl}/update-image`, {
+      method: "PATCH",
+      headers: {
+        Authorization: `Bearer ${accessToken.value}`,
+      },
+      body: formData,
+      cache: "no-store",
+    });
+
+    if (error.value) {
+      return {
+        success: false,
+        message: error.value?.data?.errors?.[0] || "Something went wrong",
+      };
+    }
+
+    window.location.reload()
+
+    return { success: true };
+  };
+
   return {
     accessToken,
     refreshToken,
@@ -348,5 +377,6 @@ export const useAuth = () => {
     getProfile,
     editProfile,
     changePassword,
+    updateImage,
   };
 };

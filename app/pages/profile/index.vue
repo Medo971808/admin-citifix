@@ -16,22 +16,44 @@
                 <div class="bg-gradient-to-r from-[#FF7A00] to-orange-400 h-40 relative">
 
                     <div class="absolute -bottom-16 left-8">
-                        <div class="relative">
-                            <v-avatar size="130" class="border-4 border-white shadow-xl">
+                        <v-hover>
+                            <template v-slot:default="{ isHovering, props }">
+                                <v-avatar size="128" class="cursor-pointer"
+                                    :class="isHovering ? 'scale-105 transition duration-1000' : ''"
+                                    @click="triggerFile">
+                                    <v-img v-if="croppedImage || user?.profileImage"
+                                        :src="croppedImage || user?.profileImage" cover />
+                                    <div v-else
+                                        class="w-full h-full flex items-center justify-center text-5xl font-bold text-white bg-teal-700">
+                                        {{ user?.fullName?.charAt(0).toUpperCase() }}
+                                    </div>
 
-                                <v-img v-if="user?.profileImage" :src="user.profileImage" cover />
+                                    <!-- Overlay -->
+                                    <div class="absolute inset-0 bg-black rounded-full flex items-center justify-center transition-opacity"
+                                        v-bind="props" :class="isHovering ? 'opacity-50' : 'opacity-0'">
+                                        <v-icon size="28" color="white">mdi-camera</v-icon>
+                                    </div>
+                                </v-avatar>
+                            </template>
+                        </v-hover>
 
-                                <div v-else
-                                    class="w-full h-full flex items-center justify-center text-5xl font-bold text-white bg-gray-400">
-                                    {{ user?.fullName?.charAt(0).toUpperCase() }}
-                                </div>
+                        <!-- Hidden File Input -->
+                        <input ref="fileInput" type="file" accept="image/*" class="hidden" @change="handleFileChange" />
 
-                            </v-avatar>
-                            <button
-                                class="absolute bottom-0 right-2 w-8 h-8 rounded-full bg-black flex items-center justify-center shadow-lg">
-                                <v-icon color="#FF7A00">mdi-pencil</v-icon>
-                            </button>
-                        </div>
+                        <!-- Cropper Dialog -->
+                        <v-dialog v-model="cropDialog" width="500">
+                            <v-card class="rounded-xl p-4">
+                                <v-card-title class="text-lg font-bold text-[#FF7A00]">Crop Your Avatar</v-card-title>
+                                <v-card-text>
+                                    <Cropper v-if="image" ref="cropperRef" :src="image"
+                                        :stencil-props="{ aspectRatio: 1 }" class="w-full h-80" />
+                                </v-card-text>
+                                <v-card-actions class="justify-end">
+                                    <v-btn text color="#FF7A00" @click="cropDialog = false">Cancel</v-btn>
+                                    <v-btn color="primary" @click="saveCroppedImage">Save</v-btn>
+                                </v-card-actions>
+                            </v-card>
+                        </v-dialog>
                     </div>
 
                 </div>
@@ -209,7 +231,7 @@
                                     <v-text-field v-model="currentPassword" label="Current Password"
                                         :type="showCurrent ? 'text' : 'password'" variant="outlined" hide-details="auto"
                                         density="comfortable" color="#FF7A00"
-                                        :append-inner-icon="showCurrent ? 'mdi-eye-off' : 'mdi-eye'"
+                                        :append-inner-icon="showCurrent ? 'mdi-eye' : 'mdi-eye-off'"
                                         :error="currentPasswordError ? true : false"
                                         :error-messages="currentPasswordError"
                                         @click:append-inner="showCurrent = !showCurrent" />
@@ -217,14 +239,14 @@
                                     <v-text-field v-model="newPassword" label="New Password"
                                         :type="showNew ? 'text' : 'password'" variant="outlined" hide-details="auto"
                                         density="comfortable" color="#FF7A00"
-                                        :append-inner-icon="showNew ? 'mdi-eye-off' : 'mdi-eye'"
+                                        :append-inner-icon="showNew ? 'mdi-eye' : 'mdi-eye-off'"
                                         :error="newPasswordError ? true : false" :error-messages="newPasswordError"
                                         @click:append-inner="showNew = !showNew" />
 
                                     <v-text-field v-model="confirmPassword" label="Confirm New Password"
                                         :type="showConfirm ? 'text' : 'password'" variant="outlined" hide-details="auto"
                                         density="comfortable" color="#FF7A00"
-                                        :append-inner-icon="showConfirm ? 'mdi-eye-off' : 'mdi-eye'"
+                                        :append-inner-icon="showConfirm ? 'mdi-eye' : 'mdi-eye-off'"
                                         @click:append-inner="showConfirm = !showConfirm" class="mb-6 "
                                         :rules="[passwordMatchRule]" />
 
@@ -299,7 +321,7 @@ useSeoMeta({
     title: 'Profile'
 })
 
-const { logout, logoutAll, editProfile, changePassword } = useAuth()
+const { logout, logoutAll, editProfile, changePassword, updateImage } = useAuth()
 
 const { user } = useAuth()
 
@@ -434,4 +456,66 @@ const handleChangePassword = handleSubmit(async () => {
 
     passwordDialog.value = false
 })
+
+
+
+// Upload Image
+import { Cropper } from 'vue-advanced-cropper'
+import 'vue-advanced-cropper/dist/style.css'
+
+// avatar image
+const image = ref<string | null>(null)
+const croppedImage = ref<string | null>(null)
+const cropperRef = ref<any>(null)
+
+// dialog
+const cropDialog = ref(false)
+
+// file input
+const fileInput = ref<HTMLInputElement | null>(null)
+
+const triggerFile = () => fileInput.value?.click()
+
+const handleFileChange = (e: Event) => {
+    const file = (e.target as HTMLInputElement).files?.[0]
+    if (!file) return
+
+    const reader = new FileReader()
+    reader.onload = () => {
+        image.value = reader.result as string
+        cropDialog.value = true
+    }
+    reader.readAsDataURL(file)
+}
+
+function dataURLtoFile(base64: string, filename: string) {
+    const arr: string[] = base64.split(",")
+    const mimeMatch: any = arr[0]?.match(/:(.*?);/)
+    if (!mimeMatch) throw new Error("Invalid base64 string: cannot extract MIME type.")
+    const mime: string = mimeMatch[1]
+    const bstr: string = atob(arr[1] || '')
+    let n: number = bstr.length
+    const u8arr = new Uint8Array(n)
+
+    while (n--) {
+        u8arr[n] = bstr.charCodeAt(n)
+    }
+    return new File([u8arr], filename, { type: mime })
+}
+
+// crop and save
+const saveCroppedImage = async () => {
+    if (!cropperRef.value) return
+
+    const result = cropperRef.value.getResult()
+    if (result?.canvas) {
+        croppedImage.value = result.canvas.toDataURL("image/jpeg")
+
+        const file = dataURLtoFile(croppedImage.value as string, 'avatar.png')
+
+        console.log(file)
+        await updateImage(file)
+        cropDialog.value = false
+    }
+}
 </script>

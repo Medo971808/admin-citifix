@@ -72,18 +72,24 @@
                 </div>
 
             </div>
-
+            
         </div>
 
     </main>
 </template>
 
 <script setup lang="ts">
+const { getProfile } = useAuth()
+
 useSeoMeta({
     title: 'Home'
 })
 
-const user = useState<any>("user", () => null);
+onMounted( async () => {
+    await getProfile()
+})
+
+const user = useAuth()
 </script>
 
 <style>
