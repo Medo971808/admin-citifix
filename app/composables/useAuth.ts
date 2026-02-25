@@ -333,6 +333,8 @@ export const useAuth = () => {
       return { success: false, message: error.value.data.errors[0] };
     }
 
+    window.location.reload()
+
     return { success: true, message: data.value };
   };
 
