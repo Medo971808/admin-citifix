@@ -3,7 +3,6 @@
 
         <div class="max-w-4xl mx-auto">
 
-            <!-- Back To Home -->
             <div class="mb-6">
                 <NuxtLink to="/"
                     class="inline-flex items-center gap-2 text-[#FF7A00] font-semibold transition duration-300 hover:underline hover:underline-offset-8 hover:scale-105">
@@ -20,16 +19,13 @@
                         <div class="relative">
                             <v-avatar size="130" class="border-4 border-white shadow-xl">
 
-                                <!-- صورة المستخدم -->
                                 <v-img v-if="user?.profileImage" :src="user.profileImage" cover />
 
-                                <!-- أول حرف من الاسم لو مفيش صورة -->
                                 <div v-else
                                     class="w-full h-full flex items-center justify-center text-5xl font-bold text-white bg-gray-400">
                                     {{ user?.fullName?.charAt(0).toUpperCase() }}
                                 </div>
 
-                                <!-- زر التعديل -->
                             </v-avatar>
                             <button
                                 class="absolute bottom-0 right-2 w-8 h-8 rounded-full bg-black flex items-center justify-center shadow-lg">
@@ -96,16 +92,6 @@
                                 </div>
                             </div>
 
-                            <div class="flex items-start gap-3">
-                                <v-icon color="#FF7A00">mdi-map-marker</v-icon>
-                                <div>
-                                    <p class="text-sm text-gray-500">Address</p>
-                                    <p class="font-semibold text-gray-800">
-                                        {{ user?.address }}
-                                    </p>
-                                </div>
-                            </div>
-
                         </div>
 
                         <div class="space-y-6">
@@ -121,11 +107,11 @@
                             </div>
 
                             <div class="flex items-start gap-3">
-                                <v-icon color="#FF7A00">mdi-calendar</v-icon>
+                                <v-icon color="#FF7A00">mdi-map-marker</v-icon>
                                 <div>
-                                    <p class="text-sm text-gray-500">Date of Birth</p>
+                                    <p class="text-sm text-gray-500">Address</p>
                                     <p class="font-semibold text-gray-800">
-                                        {{ user?.dateOfBirth || 'Not Provided' }}
+                                        {{ user?.address }}
                                     </p>
                                 </div>
                             </div>
@@ -134,6 +120,142 @@
 
                     </div>
 
+                    <div class="mt-12">
+                        <v-divider class="mb-6" />
+
+                        <h3 class="text-lg font-semibold text-gray-700 mb-6">
+                            Account Eddition
+                        </h3>
+
+                        <div class="md:flex justify-end w-full">
+
+                            <div class="flex flex-col md:flex-row gap-4 w-full md:w-auto">
+                                <v-btn color="primary" @click="editDialog = true" variant="elevated" size="large"
+                                    prepend-icon="mdi-account-edit"
+                                    class="w-full md:w-auto px-6 font-semibold tracking-wide">
+                                    Edit Profile
+                                </v-btn>
+
+                                <v-btn color="primary" variant="outlined" size="large" prepend-icon="mdi-lock-reset"
+                                    class="w-full md:w-auto" @click="passwordDialog = true">
+                                    Change Password
+                                </v-btn>
+
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <!-- Edit Profile -->
+                    <v-dialog v-model="editDialog" width="600">
+                        <v-card>
+
+                            <v-card-title class="text-h5 font-bold text-[#FF7A00] ">
+                                Edit Profile
+                            </v-card-title>
+
+                            <v-card-text class="space-y-4">
+
+                                <v-text-field v-model="editProfileForm.fullName" hide-details="auto" label="Full Name"
+                                    prepend-inner-icon="mdi-account" variant="outlined" density="comfortable"
+                                    color="#FF7A00" class="mb-4" />
+
+                                <v-text-field v-model="editProfileForm.nationalId" hide-details="auto"
+                                    label="National Number" prepend-inner-icon="mdi-card-account-details"
+                                    variant="outlined" density="comfortable" color="#FF7A00" class="mb-4" />
+
+                                <v-text-field v-model="editProfileForm.phoneNumber" hide-details="auto"
+                                    label="Phone Number" prepend-inner-icon="mdi-phone" variant="outlined"
+                                    density="comfortable" color="#FF7A00" class="mb-4" />
+
+                                <v-text-field v-model="editProfileForm.address" hide-details="auto" label="Address"
+                                    prepend-inner-icon="mdi-map-marker" variant="outlined" density="comfortable"
+                                    color="#FF7A00" class="mb-4" />
+
+                                <v-date-input v-model="editProfileForm.dateOfBirth" label="Date of Birth"
+                                    prepend-icon="" prepend-inner-icon="mdi-calendar" variant="outlined"
+                                    density="comfortable" color="#FF7A00" class="mb-4"
+                                    :max="new Date('2018-12-31').toISOString().split('T')[0]" />
+
+                                <div v-if="fieldsRequired" class="mb-4">
+                                    <v-alert type="error" variant="tonal" border="start" color="red lighten-3" prominent
+                                        rounded>
+                                        {{ fieldsRequired }}
+                                    </v-alert>
+                                </div>
+
+                            </v-card-text>
+
+                            <v-card-actions class="justify-end">
+                                <v-btn variant="text" color="#FF7A00" @click="editDialog = false">Cancel</v-btn>
+                                <v-btn color="primary" @click="handleEditSubmit()">Save</v-btn>
+                            </v-card-actions>
+
+                        </v-card>
+                    </v-dialog>
+
+                    <!-- Change Password -->
+                    <v-dialog v-model="passwordDialog" width="600">
+                        <form @submit.prevent="handleChangePassword">
+                            <v-card>
+
+                                <v-card-title class="text-h5 font-bold text-[#FF7A00]">
+                                    Change Password
+                                </v-card-title>
+
+                                <v-card-text class="space-y-4">
+
+                                    <v-text-field v-model="currentPassword" label="Current Password"
+                                        :type="showCurrent ? 'text' : 'password'" variant="outlined" hide-details="auto"
+                                        density="comfortable" color="#FF7A00"
+                                        :append-inner-icon="showCurrent ? 'mdi-eye-off' : 'mdi-eye'"
+                                        :error="currentPasswordError ? true : false"
+                                        :error-messages="currentPasswordError"
+                                        @click:append-inner="showCurrent = !showCurrent" />
+
+                                    <v-text-field v-model="newPassword" label="New Password"
+                                        :type="showNew ? 'text' : 'password'" variant="outlined" hide-details="auto"
+                                        density="comfortable" color="#FF7A00"
+                                        :append-inner-icon="showNew ? 'mdi-eye-off' : 'mdi-eye'"
+                                        :error="newPasswordError ? true : false" :error-messages="newPasswordError"
+                                        @click:append-inner="showNew = !showNew" />
+
+                                    <v-text-field v-model="confirmPassword" label="Confirm New Password"
+                                        :type="showConfirm ? 'text' : 'password'" variant="outlined" hide-details="auto"
+                                        density="comfortable" color="#FF7A00"
+                                        :append-inner-icon="showConfirm ? 'mdi-eye-off' : 'mdi-eye'"
+                                        @click:append-inner="showConfirm = !showConfirm" class="mb-6 "
+                                        :rules="[passwordMatchRule]" />
+
+                                    <div v-if="changePasswordError" class="mb-4">
+                                        <v-alert type="error" variant="tonal" border="start" color="red lighten-3"
+                                            prominent rounded>
+                                            {{ changePasswordError }}
+                                        </v-alert>
+                                    </div>
+
+                                </v-card-text>
+
+                                <v-card-actions class="justify-end">
+                                    <v-btn variant="text" @click="passwordDialog = false">Cancel</v-btn>
+                                    <v-btn color="primary" type="submit">Save</v-btn>
+                                </v-card-actions>
+
+                            </v-card>
+                        </form>
+                    </v-dialog>
+
+                    <!-- Change Password Snackbar -->
+
+                    <v-snackbar v-model="snackbar" color="success" location="top" timeout="3000">
+                        {{ snackbarText }}
+                        <template #actions>
+                            <v-btn variant="text" icon="mdi-close" @click="snackbar = false" />
+                        </template>
+                    </v-snackbar>
+
+                    <!-- Account Security -->
                     <div class="mt-12">
                         <v-divider class="mb-6" />
 
@@ -177,9 +299,9 @@ useSeoMeta({
     title: 'Profile'
 })
 
-const { logout, logoutAll } = useAuth()
+const { logout, logoutAll, editProfile, changePassword } = useAuth()
 
-const user = useState<any>("user", () => null)
+const { user } = useAuth()
 
 const handleLogout = async () => {
     await logout()
@@ -192,4 +314,124 @@ const handleLogoutAll = async () => {
     user.value = null
     navigateTo('/login')
 }
+
+
+// Edit Profile 
+const fieldsRequired = ref("")
+const editDialog = ref(false)
+
+const editProfileForm = reactive({
+    nationalId: user.value.nationalId || '',
+    fullName: user.value.fullName || '',
+    phoneNumber: user.value.phoneNumber || '',
+    address: user.value.address || '',
+    dateOfBirth: user.value.dateOfBirth
+})
+
+const handleEditSubmit = async () => {
+    const nationalId = editProfileForm.nationalId?.trim() ?? "";
+    const fullName = editProfileForm.fullName?.trim() ?? "";
+    const phoneNumber = editProfileForm.phoneNumber?.trim() ?? "";
+    const address = editProfileForm.address?.trim() ?? "";
+    const dateOfBirth = editProfileForm.dateOfBirth ?? "";
+
+    if (!nationalId || !fullName || !phoneNumber || !address || !dateOfBirth) {
+        fieldsRequired.value = "Please fill in all required fields before saving.";
+        return;
+    }
+
+    if (!/^\d{14}$/.test(nationalId)) {
+        fieldsRequired.value = "National ID must be exactly 14 digits.";
+        return;
+    }
+
+    if (!/^\d{11}$/.test(phoneNumber)) {
+        fieldsRequired.value = "Phone number must be exactly 11 digits.";
+        return;
+    }
+
+    if (fullName.length < 5) {
+        fieldsRequired.value = "Full name must be at least 5 characters.";
+        return;
+    }
+
+    if (fullName.split(" ").filter((w: string[]) => w.length > 0).length < 2) {
+        fieldsRequired.value = "Full name must contain at least 2 words.";
+        return;
+    }
+
+    if (address.length < 5) {
+        fieldsRequired.value = "Address must be at least 5 characters.";
+        return;
+    }
+
+    const response = await editProfile({
+        nationalId,
+        fullName,
+        phoneNumber,
+        address,
+        dateOfBirth,
+    });
+
+    if (response?.success) {
+        fieldsRequired.value = "";
+        editDialog.value = false;
+        snackbarText.value = "Details updated successfully!"
+        snackbar.value = true
+
+    } else {
+        fieldsRequired.value = "Failed to update profile.";
+    }
+
+};
+
+
+// Change Password Dialog
+const snackbar = ref(false)
+const snackbarText = ref('')
+
+const changePasswordError = ref("")
+const passwordDialog = ref(false)
+
+const showCurrent = ref(false)
+const showNew = ref(false)
+const showConfirm = ref(false)
+
+const confirmPassword = ref("")
+
+const { changePasswordSchema } = useValidation()
+
+const { handleSubmit } = useForm({
+    validationSchema: changePasswordSchema
+})
+const { value: currentPassword, errorMessage: currentPasswordError } = useField<string>('currentPassword')
+const { value: newPassword, errorMessage: newPasswordError } = useField<string>('newPassword')
+
+const passwordMatchRule = computed(() => {
+    return () => (newPassword.value === confirmPassword.value) || 'Passwords do not match'
+})
+
+const handleChangePassword = handleSubmit(async () => {
+    if (newPassword.value !== confirmPassword.value) return
+
+    const response = await changePassword({
+        currentPassword: currentPassword.value,
+        newPassword: newPassword.value
+    })
+
+    if (!response.success) {
+        changePasswordError.value = response.message
+        return
+    }
+
+    snackbarText.value = response?.message
+    snackbar.value = true
+
+    currentPassword.value = ""
+    newPassword.value = ""
+    confirmPassword.value = ""
+    changePasswordError.value = ""
+
+    passwordDialog.value = false
+})
 </script>

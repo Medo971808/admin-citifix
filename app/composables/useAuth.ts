@@ -42,6 +42,19 @@ interface User {
   profileImage: string;
 }
 
+interface EditUserProfile {
+  nationalId: string;
+  fullName: string;
+  phoneNumber: string;
+  address: string;
+  dateOfBirth: string;
+}
+
+interface ChangePassword {
+  currentPassword: string;
+  newPassword: string;
+}
+
 export const useAuth = () => {
   const user = useState<any>("user", () => null);
   const accessToken = useCookie<string | undefined | null>("accessToken");
@@ -103,7 +116,6 @@ export const useAuth = () => {
 
     verificationEmail.value = null;
 
-    window.location.reload()
     return {
       success: true,
     };
@@ -154,7 +166,6 @@ export const useAuth = () => {
     accessToken.value = data.value?.accessToken;
     refreshToken.value = data.value?.refreshToken;
 
-    window.location.reload()
     return {
       success: true,
     };
@@ -276,15 +287,49 @@ export const useAuth = () => {
       headers: {
         Authorization: `Bearer ${accessToken.value}`,
       },
+      key: `profile-${accessToken.value}`,
+      cache: "no-store"
     });
 
     if (error.value || !data.value) {
       return { success: false };
     }
+    user.value = data.value;
+
+    return { success: true, user: user.value };
+  };
+
+  const editProfile = async (inputs: EditUserProfile) => {
+    const { data, error } = await useFetch(`${apiAuthUrl}/edit`, {
+      method: "PUT",
+      headers: {
+        Authorization: `Bearer ${accessToken.value}`,
+      },
+      body: inputs,
+    });
+
+    if (error.value) {
+      return { success: false, message: error.value.data.errors[0] };
+    }
 
     user.value = data.value;
-    
-    return { success: true, user: user.value };
+    return { success: true };
+  };
+
+  const changePassword = async (inputs: ChangePassword) => {
+    const { data, error } = await useFetch(`${apiAuthUrl}/change-password`, {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${accessToken.value}`,
+      },
+      body: inputs,
+    });
+
+    if (error.value) {
+      return { success: false, message: error.value.data.errors[0] };
+    }
+
+    return { success: true, message: data.value };
   };
 
   return {
@@ -300,6 +345,8 @@ export const useAuth = () => {
     logout,
     logoutAll,
     refreshUserToken,
-    getProfile
+    getProfile,
+    editProfile,
+    changePassword,
   };
 };

@@ -32,7 +32,7 @@
 
         <v-date-input v-model="dateOfBirth"  label="Date of Birth" prepend-icon="" prepend-inner-icon="mdi-calendar" variant="outlined"
             density="comfortable" color="#FF7A00" class="mb-4" :error="dateError ? true : false"
-            :error-messages="dateError" :max="new Date().toISOString().split('T')[0]" />
+            :error-messages="dateError" :max="new Date('2018-12-31').toISOString().split('T')[0]" />
 
         <!-- <v-select hide-details="auto" label="Select Category" :items="['Plumber', 'Electrician', 'Technician']"
             prepend-inner-icon="mdi-format-list-bulleted" variant="outlined" density="comfortable"
