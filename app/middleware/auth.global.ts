@@ -2,14 +2,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const { refreshUserToken, getProfile, accessToken, refreshToken } = useAuth();
 
   // 🌐 Public routes that don't require auth
-  const publicRoutes = [
-    "/login",
-    "/",
-    "/signup",
-    "/confirm-email",
-    "/forgot-password",
-    "/reset-password",
-  ];
+  const publicRoutes = ["/login"];
 
   // Helper: check if route is public
   const isPublic = publicRoutes.includes(to.path);

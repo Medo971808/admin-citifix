@@ -1,35 +1,60 @@
 <template>
-    <section class="min-h-screen lg:flex">
+    <section class="min-h-screen flex bg-[#0a0f1c]">
 
-        <div
-            class="hidden lg:flex lg:w-1/2 fixed left-0 top-0 h-screen items-center justify-center overflow-hidden bg-[#0f172a]">
+        <!-- Left Branding Section -->
+        <div class="hidden lg:flex lg:w-1/2 relative items-center justify-center overflow-hidden">
 
-            <div
-                class="absolute inset-0 bg-gradient-to-br from-orange-500 via-pink-500 to-purple-600 opacity-30 blur-3xl">
+            <!-- Soft radial lighting -->
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_30%_30%,rgba(16,185,129,0.15),transparent_40%)]">
+            </div>
+            <div class="absolute inset-0 bg-[radial-gradient(circle_at_70%_70%,rgba(34,197,94,0.15),transparent_40%)]">
             </div>
 
-            <div class="relative z-10 text-center px-12">
-                <h1
-                    class="text-6xl font-extrabold text-white leading-tight tracking-tight">
-                    Welcome to <span class="text-orange-400">CitiFix</span>
+            <!-- Subtle gradient overlay -->
+            <div class="absolute inset-0 bg-gradient-to-br from-emerald-600/10 via-transparent to-green-600/10"></div>
+
+            <div class="relative z-10 px-16 max-w-xl">
+
+                <div class="mb-6">
+                    <span class="text-emerald-400 text-sm tracking-widest uppercase font-semibold">
+                        CitiFix Administration
+                    </span>
+                </div>
+
+                <h1 class="text-5xl font-bold text-white leading-tight">
+                    Secure & Intelligent <br />
+                    <span class="text-emerald-400">City Management</span>
                 </h1>
 
-                <p class="mt-6 text-lg text-gray-300 max-w-xl mx-auto">
-                    Smart solutions for modern cities. We fix problems before they happen.
+                <p class="mt-6 text-gray-400 text-lg leading-relaxed">
+                    Access the centralized dashboard to monitor operations,
+                    manage reports, and maintain full control over system workflows.
                 </p>
-            </div>
 
+                <div class="mt-10 h-px w-24 bg-emerald-500/40"></div>
+
+            </div>
         </div>
 
         <!-- Right Section -->
-        <div class="w-full lg:w-1/2 lg:ml-[50%] flex flex-col min-h-screen">
+        <div class="w-full lg:w-1/2 flex flex-col min-h-screen bg-white">
 
-            <div class="flex justify-center pt-8" @click="navigateTo('/')">
-                <nuxt-img src="/citiFix.svg" alt="Logo" class="w-20 h-auto" />
+            <!-- Logo -->
+            <div class="flex justify-center pt-10 cursor-pointer" @click="navigateTo('/admin')">
+                <nuxt-img src="/citiFix.svg" alt="Admin Logo"
+                    class="w-16 h-auto opacity-90 hover:opacity-100 transition" />
             </div>
 
-            <div class="flex md:flex-1 items-center justify-center px-6 py-10">
-                <slot />
+            <!-- Auth Form Slot -->
+            <div class="flex flex-1 items-center justify-center px-8 py-12">
+                <div class="w-full max-w-md">
+                    <slot />
+                </div>
+            </div>
+
+            <!-- Footer -->
+            <div class="pb-6 text-center text-sm text-gray-400">
+                © {{ new Date().getFullYear() }} CitiFix Admin System
             </div>
 
         </div>

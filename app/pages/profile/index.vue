@@ -1,11 +1,11 @@
 <template>
-    <div class="min-h-screen bg-gray-100 py-12 px-4">
+    <div class="min-h-screen py-12 px-4">
 
         <div class="max-w-4xl mx-auto">
 
             <div class="mb-6">
                 <NuxtLink to="/"
-                    class="inline-flex items-center gap-2 text-[#FF7A00] font-semibold transition duration-300 hover:underline hover:underline-offset-8 hover:scale-105">
+                    class="inline-flex items-center gap-2 text-[#2d6a4f] font-semibold transition duration-300 hover:underline hover:underline-offset-8 hover:scale-105">
                     <v-icon size="18">mdi-arrow-left</v-icon>
                     Back to Home
                 </NuxtLink>
@@ -13,7 +13,7 @@
 
             <div class="bg-white shadow-2xl rounded-3xl overflow-hidden">
 
-                <div class="bg-gradient-to-r from-[#FF7A00] to-orange-400 h-40 relative">
+                <div class="bg-gradient-to-r from-[#2d6a4f] to-green-500 h-40 relative">
 
                     <div class="absolute -bottom-16 left-8">
                         <v-hover>
@@ -43,13 +43,13 @@
                         <!-- Cropper Dialog -->
                         <v-dialog v-model="cropDialog" width="500">
                             <v-card class="rounded-xl p-4">
-                                <v-card-title class="text-lg font-bold text-[#FF7A00]">Crop Your Avatar</v-card-title>
+                                <v-card-title class="text-lg font-bold text-[#2d6a4f]">Crop Your Avatar</v-card-title>
                                 <v-card-text>
                                     <Cropper v-if="image" ref="cropperRef" :src="image"
                                         :stencil-props="{ aspectRatio: 1 }" class="w-full h-80" />
                                 </v-card-text>
                                 <v-card-actions class="justify-end">
-                                    <v-btn text color="#FF7A00" @click="cropDialog = false">Cancel</v-btn>
+                                    <v-btn text color="#2d6a4f" @click="cropDialog = false">Cancel</v-btn>
                                     <v-btn color="primary" @click="saveCroppedImage">Save</v-btn>
                                 </v-card-actions>
                             </v-card>
@@ -73,15 +73,8 @@
 
                         <div class="flex gap-3 mt-4 md:mt-0">
 
-                            <v-chip color="#FF7A00" variant="flat" class="text-white font-medium">
-                                {{ user?.role }}
-                            </v-chip>
-
-                            <v-chip :color="user?.verified ? 'success' : 'error'" variant="flat" class="font-medium">
-                                <v-icon start size="16">
-                                    {{ user?.verified ? 'mdi-check-circle' : 'mdi-close-circle' }}
-                                </v-icon>
-                                {{ user?.verified ? 'Verified' : 'Not Verified' }}
+                            <v-chip color="#2d6a4f" variant="flat" class="text-white font-medium">
+                                Admin
                             </v-chip>
 
                         </div>
@@ -95,7 +88,7 @@
                         <div class="space-y-6">
 
                             <div class="flex items-start gap-3">
-                                <v-icon color="#FF7A00">mdi-card-account-details</v-icon>
+                                <v-icon color="#2d6a4f">mdi-card-account-details</v-icon>
                                 <div>
                                     <p class="text-sm text-gray-500">National ID</p>
                                     <p class="font-semibold text-gray-800">
@@ -105,7 +98,7 @@
                             </div>
 
                             <div class="flex items-start gap-3">
-                                <v-icon color="#FF7A00">mdi-phone</v-icon>
+                                <v-icon color="#2d6a4f">mdi-phone</v-icon>
                                 <div>
                                     <p class="text-sm text-gray-500">Phone Number</p>
                                     <p class="font-semibold text-gray-800">
@@ -119,7 +112,7 @@
                         <div class="space-y-6">
 
                             <div class="flex items-start gap-3">
-                                <v-icon color="#FF7A00">mdi-cake-variant</v-icon>
+                                <v-icon color="#2d6a4f">mdi-cake-variant</v-icon>
                                 <div>
                                     <p class="text-sm text-gray-500">Age</p>
                                     <p class="font-semibold text-gray-800">
@@ -129,7 +122,7 @@
                             </div>
 
                             <div class="flex items-start gap-3">
-                                <v-icon color="#FF7A00">mdi-map-marker</v-icon>
+                                <v-icon color="#2d6a4f">mdi-map-marker</v-icon>
                                 <div>
                                     <p class="text-sm text-gray-500">Address</p>
                                     <p class="font-semibold text-gray-800">
@@ -173,7 +166,7 @@
                     <v-dialog v-model="editDialog" width="600">
                         <v-card>
 
-                            <v-card-title class="text-h5 font-bold text-[#FF7A00] ">
+                            <v-card-title class="text-h5 font-bold text-[#2d6a4f] ">
                                 Edit Profile
                             </v-card-title>
 
@@ -181,23 +174,23 @@
 
                                 <v-text-field v-model="editProfileForm.fullName" hide-details="auto" label="Full Name"
                                     prepend-inner-icon="mdi-account" variant="outlined" density="comfortable"
-                                    color="#FF7A00" class="mb-4" />
+                                    color="#2d6a4f" class="mb-4" />
 
                                 <v-text-field v-model="editProfileForm.nationalId" hide-details="auto"
                                     label="National Number" prepend-inner-icon="mdi-card-account-details"
-                                    variant="outlined" density="comfortable" color="#FF7A00" class="mb-4" />
+                                    variant="outlined" density="comfortable" color="#2d6a4f" class="mb-4" />
 
                                 <v-text-field v-model="editProfileForm.phoneNumber" hide-details="auto"
                                     label="Phone Number" prepend-inner-icon="mdi-phone" variant="outlined"
-                                    density="comfortable" color="#FF7A00" class="mb-4" />
+                                    density="comfortable" color="#2d6a4f" class="mb-4" />
 
                                 <v-text-field v-model="editProfileForm.address" hide-details="auto" label="Address"
                                     prepend-inner-icon="mdi-map-marker" variant="outlined" density="comfortable"
-                                    color="#FF7A00" class="mb-4" />
+                                    color="#2d6a4f" class="mb-4" />
 
                                 <v-date-input v-model="editProfileForm.dateOfBirth" label="Date of Birth"
                                     prepend-icon="" prepend-inner-icon="mdi-calendar" variant="outlined"
-                                    density="comfortable" color="#FF7A00" class="mb-4"
+                                    density="comfortable" color="#2d6a4f" class="mb-4"
                                     :max="new Date('2018-12-31').toISOString().split('T')[0]" />
 
                                 <div v-if="fieldsRequired" class="mb-4">
@@ -210,7 +203,7 @@
                             </v-card-text>
 
                             <v-card-actions class="justify-end">
-                                <v-btn variant="text" color="#FF7A00" @click="editDialog = false">Cancel</v-btn>
+                                <v-btn variant="text" color="#2d6a4f" @click="editDialog = false">Cancel</v-btn>
                                 <v-btn color="primary" @click="handleEditSubmit()">Save</v-btn>
                             </v-card-actions>
 
@@ -222,7 +215,7 @@
                         <form @submit.prevent="handleChangePassword">
                             <v-card>
 
-                                <v-card-title class="text-h5 font-bold text-[#FF7A00]">
+                                <v-card-title class="text-h5 font-bold text-[#2d6a4f]">
                                     Change Password
                                 </v-card-title>
 
@@ -230,7 +223,7 @@
 
                                     <v-text-field v-model="currentPassword" label="Current Password"
                                         :type="showCurrent ? 'text' : 'password'" variant="outlined" hide-details="auto"
-                                        density="comfortable" color="#FF7A00"
+                                        density="comfortable" color="#2d6a4f"
                                         :append-inner-icon="showCurrent ? 'mdi-eye' : 'mdi-eye-off'"
                                         :error="currentPasswordError ? true : false"
                                         :error-messages="currentPasswordError"
@@ -238,14 +231,14 @@
 
                                     <v-text-field v-model="newPassword" label="New Password"
                                         :type="showNew ? 'text' : 'password'" variant="outlined" hide-details="auto"
-                                        density="comfortable" color="#FF7A00"
+                                        density="comfortable" color="#2d6a4f"
                                         :append-inner-icon="showNew ? 'mdi-eye' : 'mdi-eye-off'"
                                         :error="newPasswordError ? true : false" :error-messages="newPasswordError"
                                         @click:append-inner="showNew = !showNew" />
 
                                     <v-text-field v-model="confirmPassword" label="Confirm New Password"
                                         :type="showConfirm ? 'text' : 'password'" variant="outlined" hide-details="auto"
-                                        density="comfortable" color="#FF7A00"
+                                        density="comfortable" color="#2d6a4f"
                                         :append-inner-icon="showConfirm ? 'mdi-eye' : 'mdi-eye-off'"
                                         @click:append-inner="showConfirm = !showConfirm" class="mb-6 "
                                         :rules="[passwordMatchRule]" />
