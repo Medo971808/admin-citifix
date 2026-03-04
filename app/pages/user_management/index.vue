@@ -7,7 +7,7 @@
                         <span>Home</span> <span class="mx-1">></span> <span class="text-emerald-600">User
                             Management</span>
                     </div>
-                    <h1 class="text-3xl font-black tracking-tight text-gray-900">Manager & User Manager</h1>
+                    <h1 class="text-3xl font-black tracking-tight text-gray-900">User Management</h1>
                 </div>
 
                 <div class="flex items-center gap-4 w-full md:w-auto">
@@ -62,7 +62,6 @@
                         class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none">
                         <option>All Statuses</option>
                         <option class="text-emerald-700 font-bold">Active</option>
-                        <option class="text-amber-700 font-bold">Pending</option>
                         <option class="text-red-700 font-bold">Suspended</option>
                     </select>
                 </div>
@@ -109,7 +108,7 @@
                                 <th class="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">
                                     Role</th>
                                 <th class="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                                    Assigned Region / Dept</th>
+                                    Assigned Area / Dept</th>
                                 <th class="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">
                                     Status</th>
                                 <th class="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">
@@ -142,7 +141,7 @@
                                     </span>
                                 </td>
                                 <td class="px-6 py-4">
-                                    <div class="text-sm font-bold text-gray-900 leading-none mb-1">{{ user.region }}
+                                    <div class="text-sm font-bold text-gray-900 leading-none mb-1">{{ user.Area }}
                                     </div>
                                     <div class="text-xs text-gray-400 font-medium">{{ user.dept }}</div>
                                 </td>
@@ -243,7 +242,7 @@
                                     <select
                                         class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-gray-700 focus:ring-2 focus:ring-emerald-500 outline-none appearance-none cursor-pointer">
                                         <option selected disabled>Select a role...</option>
-                                        <option>Region Manager</option>
+                                        <option>Area Manager</option>
                                         <option>Department Lead</option>
                                     </select>
                                 </div>
@@ -251,7 +250,7 @@
                                 <div class="grid grid-cols-2 gap-6">
                                     <div class="space-y-2">
                                         <label class="text-sm font-black uppercase tracking-widest">Assign
-                                            Region</label>
+                                            Area</label>
                                         <input type="text" placeholder="Search city or district..."
                                             class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
                                     </div>
@@ -277,7 +276,7 @@
                                         <p class="text-xs font-medium text-emerald-700 leading-relaxed">
                                             Based on the selected role, this user will have <span
                                                 class="font-black underline">read-write access</span> to all reported
-                                            issues within their assigned region.
+                                            issues within their assigned Area.
                                         </p>
                                     </div>
                                 </div>
@@ -321,8 +320,8 @@ const isAddManagerOpen = ref(false) // Toggle state
 const instantActivation = ref(true) // Toggle switch state
 
 const filterSections = [
-    { title: 'Role', options: ['Admin', 'Manager', 'Field Worker', 'Citizen'] },
-    { title: 'Region', options: ['Downtown', 'North District', 'South District', 'West End'] },
+    { title: 'Role', options: ['Manager', 'Worker', 'Citizen'] },
+    { title: 'Area', options: ['Downtown', 'North District', 'South District', 'West End'] },
     { title: 'Department', options: ['Infrastructure', 'Sanitation', 'Parks & Rec'] }
 ]
 
@@ -335,7 +334,7 @@ const users = ref([
         role: 'Manager',
         roleColor: 'bg-purple-50 text-purple-600',
         roleIcon: false,
-        region: 'Downtown',
+        Area: 'Downtown',
         dept: 'Infrastructure',
         status: 'Active',
         statusColor: 'bg-emerald-50 text-emerald-600 border-emerald-100',
@@ -349,7 +348,7 @@ const users = ref([
         role: 'Field Worker',
         roleColor: 'bg-blue-50 text-blue-600',
         roleIcon: true,
-        region: 'North District',
+        Area: 'North District',
         dept: 'Sanitation',
         status: 'Active',
         statusColor: 'bg-emerald-50 text-emerald-600 border-emerald-100',
@@ -363,7 +362,7 @@ const users = ref([
         role: 'Citizen',
         roleColor: 'bg-gray-100 text-gray-600',
         roleIcon: false,
-        region: '-',
+        Area: '-',
         dept: 'General Public',
         status: 'Suspended',
         statusColor: 'bg-red-50 text-red-600 border-red-100',
@@ -377,10 +376,10 @@ const users = ref([
         role: 'Manager',
         roleColor: 'bg-purple-50 text-purple-600',
         roleIcon: false,
-        region: 'West End',
+        Area: 'West End',
         dept: 'Parks & Rec',
-        status: 'Pending',
-        statusColor: 'bg-amber-50 text-amber-600 border-amber-100',
+        status: 'Active',
+        statusColor: 'bg-emerald-50 text-emerald-600 border-emerald-100',
         lastActive: 'Never'
     },
     {
@@ -391,7 +390,7 @@ const users = ref([
         role: 'Field Worker',
         roleColor: 'bg-blue-50 text-blue-600',
         roleIcon: true,
-        region: 'South District',
+        Area: 'South District',
         dept: 'Roads',
         status: 'Active',
         statusColor: 'bg-emerald-50 text-emerald-600 border-emerald-100',

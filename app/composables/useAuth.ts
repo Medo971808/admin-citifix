@@ -3,19 +3,10 @@ interface LoginInput {
   password: string;
 }
 
-interface ForgottenPasswordInputs {
-  email: string;
-}
-
-interface ResetPasswordInputs {
-  email: string;
-  token: string;
-  newPassword: string;
-}
-
 interface RefreshAndAccessToken {
   accessToken: string;
   refreshToken: string;
+  role: string
 }
 
 interface User {
@@ -33,24 +24,10 @@ interface User {
   profileImage: string;
 }
 
-interface EditUserProfile {
-  nationalId: string;
-  fullName: string;
-  phoneNumber: string;
-  address: string;
-  dateOfBirth: string;
-}
-
-interface ChangePassword {
-  currentPassword: string;
-  newPassword: string;
-}
-
 export const useAuth = () => {
   const user = useState<any>("user", () => null);
   const accessToken = useCookie<string | undefined | null>("accessToken");
   const refreshToken = useCookie<string | undefined | null>("refreshToken");
-  const verificationEmail = useCookie<string | null>("varifyEmail");
 
   const { apiAuthUrl } = useRuntimeConfig().public;
 
@@ -70,6 +47,14 @@ export const useAuth = () => {
         message: error.value.data.errors[0],
       };
     }
+
+    if (data.value?.role !== 'Admin') {
+      return {
+        success: false,
+        message: 'Invalid email or password',
+      }
+    }
+    
     accessToken.value = data.value?.accessToken;
     refreshToken.value = data.value?.refreshToken;
 
@@ -78,71 +63,9 @@ export const useAuth = () => {
     };
   };
 
-  //forgot password
-  const forgotPassword = async (inputs: ForgottenPasswordInputs) => {
-    const { data, error } = await useFetch(`${apiAuthUrl}/forgot-password`, {
-      method: "POST",
-      body: {
-        ...inputs,
-        clientUrl: "https://citifix.netlify.app/reset-password",
-      },
-    });
-
-    if (error.value) {
-      return {
-        success: false,
-        message: error.value.data.errors[0],
-      };
-    }
-
-    return { success: true, message: data.value };
-  };
-
-  //reset password
-  const resetPassword = async (inputs: ResetPasswordInputs) => {
-    const { data, error } = await useFetch(`${apiAuthUrl}/reset-password`, {
-      method: "POST",
-      body: inputs,
-    });
-
-    if (error.value) {
-      return {
-        success: false,
-        message: error.value.data.errors[0],
-      };
-    }
-
-    return { success: true, message: data.value };
-  };
-
   //logout
   const logout = async () => {
     const { data, error } = await useFetch(`${apiAuthUrl}/logout`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken.value}`,
-      },
-      body: {
-        refreshToken: refreshToken.value,
-      },
-    });
-
-    accessToken.value = null;
-    refreshToken.value = null;
-    user.value = null;
-
-    if (error.value) {
-      return {
-        success: false,
-        message: error.value.data.errors[0],
-      };
-    }
-
-    return { success: true, message: data.value };
-  };
-
-  const logoutAll = async () => {
-    const { data, error } = await useFetch(`${apiAuthUrl}/logout-all`, {
       method: "POST",
       headers: {
         Authorization: `Bearer ${accessToken.value}`,
@@ -207,82 +130,13 @@ export const useAuth = () => {
     return { success: true, user: user.value };
   };
 
-  const editProfile = async (inputs: EditUserProfile) => {
-    const { data, error, refresh } = await useFetch(`${apiAuthUrl}/edit`, {
-      method: "PUT",
-      headers: {
-        Authorization: `Bearer ${accessToken.value}`,
-      },
-      body: inputs,
-      cache: "no-store",
-    });
-
-    if (error.value) {
-      return { success: false, message: error.value.data.errors[0] };
-    }
-    user.value = data.value;
-
-    window.location.reload();
-
-    return { success: true, user: user.value };
-  };
-
-  const changePassword = async (inputs: ChangePassword) => {
-    const { data, error } = await useFetch(`${apiAuthUrl}/change-password`, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken.value}`,
-      },
-      body: inputs,
-    });
-
-    if (error.value) {
-      return { success: false, message: error.value.data.errors[0] };
-    }
-
-    window.location.reload();
-
-    return { success: true, message: data.value };
-  };
-
-  const updateImage = async (file: File) => {
-    const formData = new FormData();
-    formData.append("file", file);
-
-    const { data, error } = await useFetch(`${apiAuthUrl}/update-image`, {
-      method: "PATCH",
-      headers: {
-        Authorization: `Bearer ${accessToken.value}`,
-      },
-      body: formData,
-      cache: "no-store",
-    });
-
-    if (error.value) {
-      return {
-        success: false,
-        message: error.value?.data?.errors?.[0] || "Something went wrong",
-      };
-    }
-
-    window.location.reload();
-
-    return { success: true };
-  };
-
   return {
     accessToken,
     refreshToken,
     user,
     login,
-    forgotPassword,
-    resetPassword,
     logout,
-    logoutAll,
     refreshUserToken,
     getProfile,
-    editProfile,
-    changePassword,
-    updateImage,
   };
 };

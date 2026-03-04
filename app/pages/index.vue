@@ -29,7 +29,7 @@
         </section>
 
         <!-- Stats Cards -->
-        <section class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        <section class="grid grid-cols-3 gap-6 mb-10">
 
             <div
                 class="bg-white rounded-2xl p-6 shadow hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
@@ -52,17 +52,10 @@
                 <p class="text-gray-400 text-sm mt-1">Needs attention</p>
             </div>
 
-            <div
-                class="bg-white rounded-2xl p-6 shadow hover:shadow-xl transition-all duration-300 hover:-translate-y-1">
-                <p class="text-gray-500 text-sm">Revenue</p>
-                <h2 class="text-3xl font-bold text-primary-600 mt-2">$12,480</h2>
-                <p class="text-green-500 text-sm mt-1">+18% growth</p>
-            </div>
-
         </section>
 
         <!-- Activity + Quick Actions -->
-        <section class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+        <section class="grid grid-cols-2 gap-6">
 
             <!-- Recent Activity -->
             <div class="lg:col-span-2 bg-white rounded-2xl p-6 shadow">
@@ -95,31 +88,13 @@
                 </div>
             </div>
 
-            <!-- Quick Actions -->
-            <div class="bg-white rounded-2xl p-6 shadow">
-                <h3 class="text-lg font-semibold text-gray-700 mb-4">
-                    Quick Actions
-                </h3>
-
-                <div class="space-y-4">
-
-                    <button class="w-full bg-primary-600 text-white py-3 rounded-lg hover:bg-primary-700 transition">
-                        Add New Service
-                    </button>
-
-                    <button
-                        class="w-full bg-primary-100 text-primary-700 py-3 rounded-lg hover:bg-primary-200 transition">
-                        View Reports
-                    </button>
-
-                    <button class="w-full bg-gray-100 text-gray-700 py-3 rounded-lg hover:bg-gray-200 transition">
-                        System Settings
-                    </button>
-
-                </div>
-            </div>
-
         </section>
 
     </div>
 </template>
+
+<script setup lang="ts">
+const { user } = useAuth()
+
+console.log(user.value.role)
+</script>

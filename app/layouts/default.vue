@@ -53,10 +53,10 @@
             <div class="mt-auto p-6 border-t border-[#e6f0ea] bg-[#f8fdf9]">
 
                 <div class="flex items-center gap-3 mb-5">
-                    <NuxtLink to="/profile"
+                    <div
                         class="h-11 w-11 rounded-full bg-[#d8f3dc] flex items-center justify-center text-[#2d6a4f] font-bold shadow-sm">
                         SA
-                    </NuxtLink>
+                    </div>
 
                     <div>
                         <p class="text-sm font-semibold text-[#1b4332]">
@@ -68,7 +68,7 @@
                     </div>
                 </div>
 
-                <button
+                <button @click="handleSignOut"
                     class="w-full flex items-center justify-center gap-2 py-2 rounded-lg bg-[#2d6a4f] text-white text-sm font-medium hover:bg-[#1b4332] transition">
                     <v-icon small>mdi-logout</v-icon>
                     Sign Out
@@ -88,13 +88,20 @@
 
 <script setup lang="ts">
 const route = useRoute()
+const { logout } = useAuth()
 
 const navItems = [
     { icon: 'mdi-view-dashboard', label: 'Dashboard', link: '/dashboard' },
+    { icon: 'mdi-map', label: 'Areas', link: '/areas' },
     { icon: 'mdi-domain', label: 'Departments', link: '/departments' },
+    { icon: 'mdi-shape', label: 'Categories', link: '/categories' },
     { icon: 'mdi-file-document-outline', label: 'Reports', link: '/reports' },
-    { icon: 'mdi-account-group-outline', label: 'User Managers', link: '/staff' },
-    { icon: 'mdi-account-group-outline', label: 'Users', link: '/users' },
+    { icon: 'mdi-account-group-outline', label: 'Users', link: '/user_management' },
     { icon: 'mdi-cog-outline', label: 'Settings', link: '/settings' },
 ]
+
+const handleSignOut = async () => {
+    await logout()
+    navigateTo('/login')
+}
 </script>

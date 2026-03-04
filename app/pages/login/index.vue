@@ -16,15 +16,6 @@
             :error-messages="passwordError" label="Password" prepend-inner-icon="mdi-lock-reset" variant="outlined"
             density="comfortable" color="#16A34A" class="mb-5" />
 
-        <div class="flex justify-between items-center mb-6 text-sm">
-            <v-checkbox v-model="remember" label="Remember me" color="#16A34A" hide-details />
-
-            <NuxtLink to="/forgot-password"
-                class="text-[#16A34A] font-medium transition duration-300 hover:bg-green-600 hover:text-white hover:scale-105 px-2 py-2 rounded-full">
-                Forgot password?
-            </NuxtLink>
-        </div>
-
         <v-btn block size="large" color="#16A34A" height="50" :loading="loading" type="submit">
             Login
         </v-btn>
