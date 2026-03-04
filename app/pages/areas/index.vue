@@ -1,9 +1,11 @@
 <script setup lang="ts">
+import type { an } from 'vue-router/dist/router-CWoNjPRp.mjs';
+
 // State for the Area Modal
 const isAreaModalOpen = ref(false);
 
-// Mock Data for Regions (needed for the selection dropdown in the modal)
-const availableRegions = [
+// Mock Data for areas (needed for the selection dropdown in the modal)
+const availableareas = [
     { id: 'REG-001', name: 'Downtown Core' },
     { id: 'REG-002', name: 'North Side Residential' },
     { id: 'REG-003', name: 'Industrial Zone' }
@@ -37,7 +39,7 @@ const areas = ref([
 // Logic to handle saving from the modal
 const handleSaveArea = (newAreaData: any) => {
     // Creating a new area object from modal data
-    const newEntry = {
+    const newEntry: any = {
         id: `AREA-${Math.floor(Math.random() * 900) + 100}`,
         name: newAreaData.name,
         status: 'ACTIVE', // Default for new areas
@@ -55,7 +57,7 @@ const handleSaveArea = (newAreaData: any) => {
         <header class="flex justify-between items-start mb-8">
             <div>
                 <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Areas Management</h1>
-                <p class="text-sm text-gray-500 mt-1">Configure and monitor specific zones within your active regions.
+                <p class="text-sm text-gray-500 mt-1">Configure and monitor specific zones within your active areas.
                 </p>
             </div>
             <div class="flex items-center gap-4">
@@ -103,7 +105,7 @@ const handleSaveArea = (newAreaData: any) => {
 
         </div>
 
-        <AreaModal :is-open="isAreaModalOpen" :regions="availableRegions" @close="isAreaModalOpen = false"
+        <AreaModal :is-open="isAreaModalOpen" :areas="availableareas" @close="isAreaModalOpen = false"
             @save="handleSaveArea" />
 
     </div>

@@ -1,15 +1,13 @@
 <script setup lang="ts">
 const props = defineProps<{
     isOpen: boolean;
-    regions: { id: string, name: string }[];
+    areas: { id: string, name: string }[];
 }>();
 
 const emit = defineEmits(['close', 'save']);
 
 const form = ref({
     name: '',
-    regionId: '',
-    type: 'URBAN',
     description: ''
 });
 
@@ -34,7 +32,7 @@ const handleSave = () => {
                     <div class="px-8 py-6 border-b border-gray-50 flex justify-between items-center bg-white">
                         <div>
                             <h3 class="text-xl font-bold text-slate-800">Add New Area</h3>
-                            <p class="text-xs text-gray-400 mt-0.5">Define a specific zone within a region.</p>
+                            <p class="text-xs text-gray-400 mt-0.5">Define a specific zone within a area.</p>
                         </div>
                         <button @click="closeModal"
                             class="w-10 h-10 flex items-center justify-center rounded-full hover:bg-gray-100 text-gray-400 transition-colors">
@@ -49,32 +47,6 @@ const handleSave = () => {
                                 Name</label>
                             <input v-model="form.name" type="text" placeholder="e.g. Central Park East"
                                 class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all placeholder:text-gray-300" />
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-4">
-                            <div>
-                                <label
-                                    class="block text-[10px] font-bold text-gray-400 uppercase mb-1.5 tracking-widest">Assign
-                                    to Region</label>
-                                <select v-model="form.regionId"
-                                    class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none bg-white appearance-none cursor-pointer">
-                                    <option value="" disabled>Select Region</option>
-                                    <option v-for="region in regions" :key="region.id" :value="region.id">
-                                        {{ region.name }}
-                                    </option>
-                                </select>
-                            </div>
-                            <div>
-                                <label
-                                    class="block text-[10px] font-bold text-gray-400 uppercase mb-1.5 tracking-widest">Area
-                                    Type</label>
-                                <select v-model="form.type"
-                                    class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none bg-white appearance-none">
-                                    <option value="URBAN">Urban</option>
-                                    <option value="SUBURBAN">Suburban</option>
-                                    <option value="INDUSTRIAL">Industrial</option>
-                                </select>
-                            </div>
                         </div>
 
                         <div>
