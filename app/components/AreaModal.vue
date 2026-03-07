@@ -26,7 +26,8 @@ const handleSave = () => {
         <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="opacity-0 translate-y-4"
             enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-200 ease-in"
             leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-4">
-            <div v-if="isOpen"
+
+            <div v-if="isOpen" @click.self="closeModal"
                 class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
                 <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-gray-100">
                     <div class="px-8 py-6 border-b border-gray-50 flex justify-between items-center bg-white">
@@ -70,6 +71,7 @@ const handleSave = () => {
                         </button>
                     </div>
                 </div>
+                
             </div>
         </Transition>
     </Teleport>

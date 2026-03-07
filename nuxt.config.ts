@@ -10,8 +10,8 @@ export default defineNuxtConfig({
         lang: "en",
       },
 
-      title: "CitiFix",
-      titleTemplate: "%s | CitiFix",
+      title: "Admin CitiFix",
+      titleTemplate: "Admin CitiFix",
 
       link: [
         {

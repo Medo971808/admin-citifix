@@ -1,5 +1,4 @@
 <script setup lang="ts">
-import type { an } from 'vue-router/dist/router-CWoNjPRp.mjs';
 
 // State for the Area Modal
 const isAreaModalOpen = ref(false);

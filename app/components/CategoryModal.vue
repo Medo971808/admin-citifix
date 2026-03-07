@@ -27,7 +27,7 @@ const handleSave = () => {
         <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0"
             enter-to-class="opacity-100" leave-active-class="transition duration-150 ease-in"
             leave-from-class="opacity-100" leave-to-class="opacity-0">
-            <div v-if="isOpen"
+            <div v-if="isOpen" @click.self="closeModal"
                 class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
                 <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all">
                     <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">

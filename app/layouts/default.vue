@@ -8,7 +8,7 @@
             <div class="p-6">
 
                 <!-- Brand -->
-                <div class="flex items-center gap-3 mb-10">
+                <div class="flex items-center gap-3 mb-5">
                     <NuxtImg src="/citiFixLogo.svg" class="w-11 h-11" />
                     <div>
                         <h1 class="font-extrabold text-xl text-[#1b4332] tracking-wide">
@@ -24,7 +24,7 @@
                 <div class="flex flex-col gap-2">
 
                     <NuxtLink v-for="item in navItems" :key="item.label" :to="item.link"
-                        class="group relative flex items-center gap-3 px-4 py-3 rounded-md transition-all duration-200"
+                        class="group relative flex items-center gap-3 px-4 py-2 rounded-md transition-all duration-200"
                         :class="route.path === item.link
                             ? 'bg-[#d8f3dc] text-[#1b4332] font-semibold shadow-sm'
                             : 'text-[#344e41] hover:bg-[#edf7f1]'">
@@ -50,7 +50,7 @@
             </div>
 
             <!-- Profile Section -->
-            <div class="mt-auto p-6 border-t border-[#e6f0ea] bg-[#f8fdf9]">
+            <div class="mt-auto p-3 border-t border-[#e6f0ea] bg-[#f8fdf9]">
 
                 <div class="flex items-center gap-3 mb-5">
                     <div

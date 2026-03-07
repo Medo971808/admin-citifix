@@ -32,10 +32,8 @@
 
 <script setup lang="ts">
 definePageMeta({ layout: 'auth', middleware: 'guest' })
-useSeoMeta({ title: 'Login' })
 
 const showPassword = ref(false)
-const remember = ref(false)
 const loading = ref(false)
 
 const snackbar = ref(false)
