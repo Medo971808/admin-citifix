@@ -26,7 +26,9 @@ export default defineNuxtConfig({
   runtimeConfig: {
     public: {
       apiAuthUrl: process.env.API_AUTH_URL,
-      apiUrl: process.env.API_BASE_URL,
+      apiAdminAreas: process.env.API_ADMIN_AREAS_URL,
+      apiAdminDepartments: process.env.API_ADMIN_DEPARTMENTS_URL,
+      apiAdminCategories: process.env.API_ADMIN_CATEGORIES_URL,
     },
   },
 

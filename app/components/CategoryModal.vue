@@ -7,9 +7,8 @@ const emit = defineEmits(['close', 'save']);
 
 const form = ref({
     name: '',
-    id: '',
-    icon: '📁',
-    status: 'ACTIVE'
+    describtion: '',
+    departmentId: ''
 });
 
 const closeModal = () => {
@@ -37,41 +36,43 @@ const handleSave = () => {
                         </button>
                     </div>
 
-                    <div class="p-6 space-y-4">
-                        <div>
-                            <label class="block text-xs font-bold text-gray-400 uppercase mb-1 tracking-wider">Category
-                                Name</label>
-                            <input v-model="form.name" type="text" placeholder="e.g. Graphic Design"
-                                class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all" />
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-4">
+                    <div class="space-y-4">
+                        <div class="p-8 space-y-5">
                             <div>
                                 <label
-                                    class="block text-xs font-bold text-gray-400 uppercase mb-1 tracking-wider">Reference
-                                    ID</label>
-                                <input v-model="form.id" type="text" placeholder="CAT-000"
-                                    class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all" />
+                                    class="block text-[10px] font-bold text-primary-700 uppercase mb-1.5 tracking-widest">Category
+                                    Name</label>
+                                <input v-model="form.name" type="text" placeholder="e.g. Central Park East"
+                                    class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all placeholder:text-gray-300" />
+                            </div>
+
+                            <div>
+                                <label
+                                    class="block text-[10px] font-bold text-gray-400 uppercase mb-1.5 tracking-widest">Description
+                                    (Optional)</label>
+                                <textarea v-model="form.describtion" rows="3"
+                                    placeholder="Briefly describe the area boundaries..."
+                                    class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all resize-none"></textarea>
                             </div>
                             <div>
                                 <label
-                                    class="block text-xs font-bold text-gray-400 uppercase mb-1 tracking-wider">Default
-                                    Icon</label>
-                                <select v-model="form.icon"
-                                    class="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all bg-white">
-                                    <option>📁</option>
-                                    <option>🎨</option>
-                                    <option>💻</option>
-                                    <option>🚀</option>
+                                    class="block text-[10px] font-bold text-primary-700 uppercase mb-1.5 tracking-widest">Department
+                                    Name</label>
+                                <select>
+                                    <option value="">aa</option>
                                 </select>
                             </div>
                         </div>
 
-                        <div class="bg-primary-50 p-4 rounded-xl border border-primary-100">
-                            <p class="text-xs text-primary-700 leading-relaxed">
-                                <strong>Note:</strong> New categories are set to <span class="font-bold">Active</span>
-                                by default and will be visible to all managers immediately.
-                            </p>
+
+                        <div class="p-6">
+                            <div class="bg-primary-50 p-4 rounded-xl border border-primary-100">
+                                <p class="text-xs text-primary-700 leading-relaxed">
+                                    <strong>Note:</strong> New categories are set to <span
+                                        class="font-bold">Active</span>
+                                    by default and will be visible to all managers immediately.
+                                </p>
+                            </div>
                         </div>
                     </div>
 

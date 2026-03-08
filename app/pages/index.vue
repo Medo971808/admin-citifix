@@ -92,9 +92,3 @@
 
     </div>
 </template>
-
-<script setup lang="ts">
-const { user } = useAuth()
-
-console.log(user.value.role)
-</script>

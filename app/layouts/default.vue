@@ -2,7 +2,7 @@
     <div class="flex h-screen w-full bg-[#f6faf7]">
 
         <!-- Sidebar -->
-        <aside class="w-72 flex-shrink-0 bg-white border-r border-[#e6f0ea] flex flex-col shadow-sm">
+        <aside class="w-72 flex-shrink-0 bg-white border-r border-[#e6f0ea] flex flex-col shadow-sm overflow-hidden">
 
             <!-- Top Section -->
             <div class="p-6">
@@ -55,15 +55,15 @@
                 <div class="flex items-center gap-3 mb-5">
                     <div
                         class="h-11 w-11 rounded-full bg-[#d8f3dc] flex items-center justify-center text-[#2d6a4f] font-bold shadow-sm">
-                        SA
+                        {{ user.fullName[0] + user.fullName[1] }}
                     </div>
 
                     <div>
                         <p class="text-sm font-semibold text-[#1b4332]">
-                            Super Admin
+                            {{ user.fullName }}
                         </p>
                         <p class="text-xs text-[#74c69d]">
-                            admin@cityfix.com
+                            {{ user.email }}
                         </p>
                     </div>
                 </div>
@@ -88,7 +88,7 @@
 
 <script setup lang="ts">
 const route = useRoute()
-const { logout } = useAuth()
+const { logout, user } = useAuth()
 
 const navItems = [
     { icon: 'mdi-view-dashboard', label: 'Dashboard', link: '/dashboard' },
