@@ -3,6 +3,10 @@ definePageMeta({
     middleware: 'auth-category'
 })
 
+const formatCoord = (num: number) => {
+    return Math.round(num * 100000) / 100000;
+};
+
 const categoryStore = useState<any>("currentCategory", () => null);
 
 const { editCategoryById, deleteCategoryById } = useAdminCategory()
@@ -13,7 +17,7 @@ const isCatModalOpen = ref(false)
 const handleSaveCat = async (data: { id: string | number, name: string; description: string, departmentId: number }) => {
     await editCategoryById(data)
     isCatModalOpen.value = false
-    
+
     window.location.reload()
 }
 </script>
@@ -80,7 +84,10 @@ const handleSaveCat = async (data: { id: string | number, name: string; descript
 
                 <div class="space-y-2 text-sm text-gray-500">
                     <p>{{ report.description }}</p>
-                    <p>📍 Latitude: {{ report.latitude }}, Longitude: {{ report.longitude }}</p>
+                    <p>
+                        📍 Latitude: {{ formatCoord(report.latitude) }},
+                        Longitude: {{ formatCoord(report.longitude) }}
+                    </p>
                 </div>
 
             </div>
