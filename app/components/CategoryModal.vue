@@ -1,13 +1,13 @@
 <script setup lang="ts">
-const props = defineProps<{
-    isOpen: boolean
-}>();
+const props = defineProps<{ isOpen: boolean }>();
 
 const emit = defineEmits(['close', 'save']);
 
+const departmentsStore = useState<any>("departmentsItems", () => []);
+
 const form = ref({
     name: '',
-    describtion: '',
+    description: '',
     departmentId: ''
 });
 
@@ -50,16 +50,25 @@ const handleSave = () => {
                                 <label
                                     class="block text-[10px] font-bold text-gray-400 uppercase mb-1.5 tracking-widest">Description
                                     (Optional)</label>
-                                <textarea v-model="form.describtion" rows="3"
+                                <textarea v-model="form.description" rows="3"
                                     placeholder="Briefly describe the area boundaries..."
                                     class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all resize-none"></textarea>
                             </div>
-                            <div>
+                            <div class="w-full">
                                 <label
-                                    class="block text-[10px] font-bold text-primary-700 uppercase mb-1.5 tracking-widest">Department
-                                    Name</label>
-                                <select>
-                                    <option value="">aa</option>
+                                    class="block text-[10px] font-bold text-primary-700 uppercase mb-2 tracking-widest">
+                                    Select Department
+                                </label>
+
+                                <select v-model="form.departmentId" class="w-full rounded-xl border border-gray-300 bg-white px-3 py-2 text-sm text-gray-700 shadow-sm
+    focus:border-primary-500 focus:ring-2 focus:ring-primary-200 outline-none transition">
+
+                                    <option value="" disabled>Select Department</option>
+
+                                    <option v-for="dept in departmentsStore" :key="dept.id" :value="dept.id">
+                                        {{ dept.name }}
+                                    </option>
+
                                 </select>
                             </div>
                         </div>

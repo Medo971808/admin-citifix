@@ -12,10 +12,11 @@ definePageMeta({
 })
 
 const departmentsStore = useState<any>('departmentsItems')
-    
+
 const handleSaveDept = async (data: { name: string; description: string }) => {
     await createDepartment(data)
     await loadDepartments()
+    window.location.reload()
     isDeptModalOpen.value = false
 }
 </script>
@@ -38,6 +39,18 @@ const handleSaveDept = async (data: { name: string; description: string }) => {
         <!-- Departments -->
         <div v-if="departmentsStore.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <DepartmentCard v-for="dept in departmentsStore" :key="dept.id" :Department="dept" :id="dept.id" />
+
+            <button @click="isDeptModalOpen = true"
+                class="border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center p-10 bg-white/40 hover:bg-white hover:border-primary-400 transition-all group min-h-[350px]">
+                <div
+                    class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-primary-50 transition-all shadow-sm">
+                    <span class="text-3xl text-gray-300 group-hover:text-primary-500">🏢</span>
+                </div>
+                <h3 class="font-bold text-slate-700 text-lg">Define New Department</h3>
+                <p class="text-sm text-gray-400 mt-2 max-w-[220px] text-center leading-relaxed">
+                    create your New Department.
+                </p>
+            </button>
         </div>
 
         <!-- Empty State -->

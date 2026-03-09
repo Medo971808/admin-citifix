@@ -1,19 +1,27 @@
 <script setup lang="ts">
-// State for the modal
+definePageMeta({
+    middleware: 'auth-all-categories',
+})
+
 const isModalOpen = ref(false);
 
-const categories = ref([
-    { id: 'CAT-UX', name: 'User Experience', status: 'ACTIVE', icon: '🎨', color: 'bg-primary-50 text-primary-600', stats: { items: 142, subcategories: 12, growth: '+14%' } },
-    // ... existing categories
-]);
+const { getAllCategories, createCategory } = useAdminCategory();
 
-// Handle adding new category
-const addNewCategory = (newCat: any) => {
-    categories.value.push({
-        ...newCat,
-        color: 'bg-primary-50 text-primary-600',
-        stats: { items: 0, subcategories: 0, growth: '0%' }
+const categoriesStore = useState<any>("categoriesItems", () => []);
+
+const loadCategories = async () => {
+    const res = await getAllCategories();
+    window.location.reload()
+};
+
+const addNewCategory = async (newCat: any) => {
+    await createCategory({
+        name: newCat.name,
+        description: newCat.description,
+        departmentId: newCat.departmentId
     });
+
+    await loadCategories();
 };
 </script>
 
@@ -30,8 +38,8 @@ const addNewCategory = (newCat: any) => {
             </button>
         </header>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            <CategoryCard v-for="cat in categories" :key="cat.id" :category="cat" />
+        <div v-if="categoriesStore.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
+            <CategoryCard v-for="cat in categoriesStore" :key="cat.id" :category="cat" />
 
             <button @click="isModalOpen = true"
                 class="border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center p-8 bg-white/50 hover:bg-white hover:border-primary-400 transition-all group">

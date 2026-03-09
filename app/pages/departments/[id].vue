@@ -4,6 +4,16 @@ definePageMeta({
 })
 
 const departmentStore = useState<any>("currentDepartment", () => null);
+
+const { editDepartmentById, deleteDepartmentById } = useAdminDepartment()
+const id = useRoute().params.id
+
+const isDeptModalOpen = ref(false)
+
+const handleSaveDept = async (data: {id: string | number, name: string; description: string }) => {
+    await editDepartmentById(data)
+    isDeptModalOpen.value = false
+}
 </script>
 
 <template>
@@ -11,15 +21,29 @@ const departmentStore = useState<any>("currentDepartment", () => null);
     <div class="min-h-screen bg-[#f7f9f8] p-10">
 
         <!-- Header -->
-        <div v-if="departmentStore" class="mb-10">
+        <div v-if="departmentStore" class="mb-10 flex items-start justify-between">
 
-            <h1 class="text-3xl font-bold text-slate-900">
-                {{ departmentStore.name }}
-            </h1>
+            <div>
+                <h1 class="text-3xl font-bold text-slate-900">
+                    {{ departmentStore.name }}
+                </h1>
 
-            <p class="text-gray-500 mt-2 max-w-xl">
-                {{ departmentStore.description }}
-            </p>
+                <p class="text-gray-500 mt-2 max-w-xl">
+                    {{ departmentStore.description }}
+                </p>
+            </div>
+
+            <div class="flex gap-3">
+                <button @click="isDeptModalOpen = true"
+                    class="px-4 py-2 text-sm bg-blue-600 text-white rounded-lg hover:bg-blue-700 transition">
+                    Edit
+                </button>
+
+                <button @click="deleteDepartmentById(id as string); navigateTo('/departments')"
+                    class="px-4 py-2 text-sm bg-red-500 text-white rounded-lg hover:bg-red-600 transition">
+                    Delete
+                </button>
+            </div>
 
         </div>
 
@@ -110,6 +134,8 @@ const departmentStore = useState<any>("currentDepartment", () => null);
             </p>
 
         </div>
+
+        <DepartmentModal :isOpen="isDeptModalOpen" @close="isDeptModalOpen = false" @save="handleSaveDept" />
 
     </div>
 

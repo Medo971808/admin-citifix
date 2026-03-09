@@ -43,3 +43,11 @@
 body {
   font-family: 'Poppins', sans-serif;
 }
+
+
+html, body {
+  overflow-x: hidden;
+  overflow-y: hidden;
+  height: 100%;
+  width: 100%;
+}

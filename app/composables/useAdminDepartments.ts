@@ -3,6 +3,12 @@ interface CreateDepartment {
   description: string;
 }
 
+interface EditDepartmentById {
+  id: string | number;
+  name: string;
+  description: string;
+}
+
 export const useAdminDepartment = () => {
   const accessToken = useCookie<string | undefined | null>("accessToken");
   const { apiAdminDepartments } = useRuntimeConfig().public;
@@ -72,15 +78,21 @@ export const useAdminDepartment = () => {
     return data.value;
   };
 
-  const editDepartmentById = async (id: string | number) => {
-    const { data, error } = await useFetch(`${apiAdminDepartments}/${id}`, {
+  const editDepartmentById = async ( inputs: EditDepartmentById ) => {
+    const { data, error } = await useFetch(`${apiAdminDepartments}/${inputs.id}`, {
       method: "PUT",
       headers: {
         Authorization: `Bearer ${accessToken.value}`,
       },
+      body: {
+        name: inputs.name,
+        description: inputs.description,
+      },
     });
 
     if (error.value) throw error.value;
+
+    window.location.reload()
 
     return data.value;
   };
