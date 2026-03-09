@@ -48,7 +48,7 @@ defineProps<{ category: Category }>();
                     {{ category.reports.length }} Reports
                 </div>
 
-                <button @click="navigateTo(`/departments/${category.id}`)"
+                <button @click="navigateTo(`/categories/${category.id}`); console.log(category)"
                     class="text-primary-600 font-bold text-sm flex items-center gap-1 hover:text-primary-800 transition-colors">
                     View Details <span class="text-lg">→</span>
                 </button>

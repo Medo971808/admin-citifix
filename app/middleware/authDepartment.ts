@@ -1,6 +1,6 @@
 export default defineNuxtRouteMiddleware(async (to) => {
   const { accessToken } = useAuth(); // your auth composable
-  const { getAllDepartments } = useAdminDepartment();
+  const { getDepartmentById } = useAdminDepartment(); // direct fetch
   const id = to.params.id as string;
 
   // ❌ Check if user is logged in
@@ -14,11 +14,8 @@ export default defineNuxtRouteMiddleware(async (to) => {
   }
 
   try {
-    // ✅ Fetch departments
-    const res = (await getAllDepartments()) as any;
-    const department = res.departments.items.find(
-      (d: any) => String(d.id) === String(id),
-    );
+    // ✅ Fetch the department directly
+    const department = await getDepartmentById(id);
 
     // ❌ Department not found
     if (!department) {
