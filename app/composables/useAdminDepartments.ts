@@ -9,89 +9,73 @@ interface EditDepartmentById {
   description: string;
 }
 
+interface getAllDepartments {
+  items: object;
+  totalCount: number;
+  totalPages: number;
+}
+
 export const useAdminDepartment = () => {
   const accessToken = useCookie<string | undefined | null>("accessToken");
   const { apiAdminDepartments } = useRuntimeConfig().public;
 
-  const createDepartment = async (payload: CreateDepartment) => {
-    const { data, error } = await useFetch(apiAdminDepartments, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken.value}`,
-      },
-      body: payload,
-    });
-
-    if (error.value) {
-      throw error.value;
-    }
-
-    return data.value;
+  const headers = {
+    Authorization: `Bearer ${accessToken.value}`,
   };
 
-  const getAllDepartments = async () => {
-    const { data, error } = await useFetch(apiAdminDepartments, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${accessToken.value}`,
-      },
-    });
-
-    if (error.value) {
-      return {
-        success: false,
-        err: error.value,
-      };
+  const createDepartment = async (payload: CreateDepartment) => {
+    try {
+      return await $fetch(apiAdminDepartments, {
+        method: "POST",
+        headers,
+        body: payload,
+      });
+    } catch (error) {
+      throw error;
     }
-    return {
-      success: true,
-      departments: data.value,
-    };
+  };
+
+  const getAllDepartments = async (page: number = 1, pageSize: number = 10) => {
+    try {
+      const data = await $fetch<getAllDepartments>(apiAdminDepartments, {
+        method: "GET",
+        query: {
+          page,
+          pageSize
+        },
+        headers,
+      });
+      return { success: true, departments: data.items, totalCount: data.totalCount, totalPages: data.totalPages };
+    } catch (error) {
+      return { success: false, err: error };
+    }
   };
 
   const getDepartmentById = async (id: string | number) => {
-    const { data, error } = await useFetch(`${apiAdminDepartments}/${id}`, {
+    return await $fetch(`${apiAdminDepartments}/${id}`, {
       method: "GET",
-      headers: {
-        Authorization: `Bearer ${accessToken.value}`,
-      },
+      headers,
     });
-
-    if (error.value) throw error.value;
-
-    return data.value;
   };
 
   const deleteDepartmentById = async (id: string | number) => {
-    const { data, error } = await useFetch(`${apiAdminDepartments}/${id}`, {
+    return await $fetch(`${apiAdminDepartments}/${id}`, {
       method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${accessToken.value}`,
-      },
+      headers,
     });
-
-    if (error.value) throw error.value;
-
-    return data.value;
   };
 
-  const editDepartmentById = async ( inputs: EditDepartmentById ) => {
-    const { data, error } = await useFetch(`${apiAdminDepartments}/${inputs.id}`, {
+  const editDepartmentById = async (inputs: EditDepartmentById) => {
+    const data = await $fetch(`${apiAdminDepartments}/${inputs.id}`, {
       method: "PUT",
-      headers: {
-        Authorization: `Bearer ${accessToken.value}`,
-      },
+      headers,
       body: {
         name: inputs.name,
         description: inputs.description,
       },
     });
 
-    if (error.value) throw error.value;
-
-    window.location.reload()
-
-    return data.value;
+    return data;
   };
 
   return {

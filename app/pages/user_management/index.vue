@@ -4,7 +4,8 @@
             <div class="flex justify-between items-start md:items-center gap-4">
                 <div>
                     <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
-                        <span>Home</span> <span class="mx-1">></span> <span class="text-emerald-600">User
+                        <NuxtLink to="/">Home</NuxtLink> <span class="mx-1">></span> <span
+                            class="text-emerald-600 pointer-events-none">User
                             Management</span>
                     </div>
                     <h1 class="text-3xl font-black tracking-tight text-gray-900">User Management</h1>
@@ -115,8 +116,14 @@
                                 </th>
                             </tr>
                         </thead>
+
                         <tbody class="divide-y divide-gray-100">
-                            <tr v-for="user in users" :key="user.id"
+                            <tr v-if="loading" v-for="_ in 5">
+                                <td colspan="6">
+                                    <v-skeleton-loader type="list-item-avatar"></v-skeleton-loader>
+                                </td>
+                            </tr>
+                            <tr v-for="user in users" :key="user.id" v-else
                                 class="hover:bg-gray-50/50 transition-colors group">
 
                                 <td class="px-6 py-4">
@@ -125,7 +132,7 @@
                                             class="w-10 h-10 rounded-full border border-gray-100 object-cover" />
                                         <div>
                                             <div class="text-sm font-bold text-gray-900 leading-none mb-1">{{ user.name
-                                            }}</div>
+                                                }}</div>
                                             <div class="text-xs text-gray-400 font-medium">{{ user.email }}</div>
                                         </div>
                                     </div>
@@ -438,7 +445,6 @@ const handleVerification = async (user: any) => {
 const handleDelete = async (userId: string | number) => {
     activeMenu.value = null
 
-    // 1. Call your API to delete from database
     const res = await deleteUserById(userId)
 
     if (!res.success) {
@@ -474,6 +480,7 @@ const fetchUsers = async () => {
     loading.value = true
 
     const res = await getUsers(selectedFilters.value.toLocaleLowerCase(), currentPage.value, pageSize.value)
+    console.log(res.users)
 
     if (res.success) {
         users.value = res.users?.map((u: any) => ({

@@ -1,113 +1,96 @@
 <script setup lang="ts">
 const props = defineProps<{
-    isOpen: boolean
+    isOpen: boolean;
+    initialData?: any; // Fixes the extraneous prop warning
 }>();
 
 const emit = defineEmits(['close', 'save']);
 
-const createForm = ref({
+const form = ref({
+    id: null as string | number | null,
     name: '',
     description: '',
 });
 
-const editForm = ref({
-    id: useRoute().params.id,
-    name: '',
-    description: '',
+watch(() => props.isOpen, (newVal) => {
+    if (newVal) {
+        if (props.initialData) {
+            // Edit Mode
+            form.value = {
+                id: props.initialData.id,
+                name: props.initialData.name,
+                description: props.initialData.description,
+            };
+        } else {
+            // Create Mode (Reset form)
+            form.value = { id: null, name: '', description: '' };
+        }
+    }
 });
 
 const closeModal = () => {
     emit('close');
 };
 
-const handleSaveCreation = () => {
-    emit('save', { ...createForm.value });
-    closeModal();
-};
-
-const handleSaveEdition = () => {
-    emit('save', { ...editForm.value });
+const handleSave = () => {
+    emit('save', { ...form.value });
     closeModal();
 };
 </script>
 
 <template>
     <Teleport to="body">
-        <Transition enter-active-class="transition duration-200 ease-out" enter-from-class="opacity-0"
-            enter-to-class="opacity-100" leave-active-class="transition duration-150 ease-in"
-            leave-from-class="opacity-100" leave-to-class="opacity-0">
+        <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="opacity-0 scale-95"
+            enter-to-class="opacity-100 scale-100" leave-active-class="transition duration-200 ease-in"
+            leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
+
             <div v-if="isOpen" @click.self="closeModal"
-                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/60 backdrop-blur-sm">
-                <div class="bg-white rounded-2xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all">
-                    <div class="px-6 py-4 border-b border-gray-100 flex justify-between items-center">
-                        <h3 class="text-xl font-bold text-slate-800">Add New Department</h3>
-                        <button @click="closeModal" class="text-gray-400 hover:text-gray-600 transition-colors">
-                            <span class="text-2xl">&times;</span>
+                class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+
+                <div
+                    class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all border border-slate-100">
+
+                    <div class="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
+                        <h3 class="text-xl font-bold text-slate-800 tracking-tight">
+                            {{ form.id ? 'Edit Department' : 'Add New Department' }}
+                        </h3>
+                        <button @click="closeModal"
+                            class="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition-colors">
+                            <span class="text-xl">&times;</span>
                         </button>
                     </div>
 
-                    <div class="space-y-4">
-                        <div class="p-8 space-y-5" v-if="!editForm.id">
-                            <div>
-                                <label
-                                    class="block text-[10px] font-bold text-primary-700 uppercase mb-1.5 tracking-widest">Department
-                                    Name</label>
-                                <input v-model="createForm.name" type="text" placeholder="e.g. New Damietta"
-                                    class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all placeholder:text-gray-300" />
-                            </div>
-
-                            <div>
-                                <label
-                                    class="block text-[10px] font-bold text-gray-400 uppercase mb-1.5 tracking-widest">Description
-                                    (Optional)</label>
-                                <textarea v-model="createForm.description" rows="3"
-                                    placeholder="Briefly describe the department..."
-                                    class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all resize-none"></textarea>
-                            </div>
+                    <div class="p-6 space-y-5">
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-2 tracking-widest">
+                                Department Name
+                            </label>
+                            <input v-model="form.name" type="text" placeholder="e.g. Engineering"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all placeholder:text-slate-400 font-medium text-slate-800" />
                         </div>
 
-                        <div class="p-8 space-y-5" v-else>
-                            <div>
-                                <label
-                                    class="block text-[10px] font-bold text-primary-700 uppercase mb-1.5 tracking-widest">Department
-                                    Name</label>
-                                <input v-model="editForm.name" type="text" placeholder="e.g. New Damietta"
-                                    class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all placeholder:text-gray-300" />
-                            </div>
-
-                            <div>
-                                <label
-                                    class="block text-[10px] font-bold text-gray-400 uppercase mb-1.5 tracking-widest">Description
-                                    (Optional)</label>
-                                <textarea v-model="editForm.description" rows="3"
-                                    placeholder="Briefly describe the department..."
-                                    class="w-full px-4 py-3 rounded-xl border border-gray-200 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all resize-none"></textarea>
-                            </div>
+                        <div>
+                            <label class="block text-[10px] font-bold text-slate-500 uppercase mb-2 tracking-widest">
+                                Description (Optional)
+                            </label>
+                            <textarea v-model="form.description" rows="3"
+                                placeholder="Briefly describe the department's function..."
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all resize-none placeholder:text-slate-400 text-slate-800"></textarea>
                         </div>
                     </div>
 
-                    <div class="px-6 py-4 bg-gray-50 flex justify-end gap-3" v-if="!editForm.id">
+                    <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
                         <button @click="closeModal"
-                            class="px-5 py-2 text-sm font-bold text-gray-500 hover:text-gray-700 transition-colors">
+                            class="px-5 py-2.5 text-sm font-bold text-slate-500 hover:text-slate-800 hover:bg-slate-200 rounded-xl transition-colors">
                             Discard
                         </button>
-                        <button @click="handleSaveCreation"
-                            class="bg-primary-500 hover:bg-primary-600 text-white px-6 py-2 rounded-lg font-bold shadow-md shadow-primary-500/20 transition-all">
-                            Create Department
-                        </button>
-                    </div>
-                    
-                    <div class="px-6 py-4 bg-gray-50 flex justify-end gap-3" v-else>
-                        <button @click="closeModal"
-                            class="px-5 py-2 text-sm font-bold text-gray-500 hover:text-gray-700 transition-colors">
-                            Discard
-                        </button>
-                        <button @click="handleSaveEdition"
-                            class="bg-primary-500 hover:bg-primary-600 text-white px-6 py-2 rounded-lg font-bold shadow-md shadow-primary-500/20 transition-all">
-                            Edit Department
+                        <button @click="handleSave"
+                            class="bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-md shadow-primary-500/20 transition-all flex items-center gap-2">
+                            <span>{{ form.id ? 'Save Changes' : 'Create Department' }}</span>
                         </button>
                     </div>
                 </div>
+
             </div>
         </Transition>
     </Teleport>

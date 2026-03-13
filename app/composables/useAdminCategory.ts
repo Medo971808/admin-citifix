@@ -11,76 +11,88 @@ interface EditCategoryById {
   departmentId: number;
 }
 
+interface GetAllCategories {
+  items: object;
+  totalCount: number;
+  totalPages: number
+}
+
 export const useAdminCategory = () => {
   const accessToken = useCookie<string | undefined | null>("accessToken");
   const { apiAdminCategories } = useRuntimeConfig().public;
 
   const createCategory = async (payload: CreateCategory) => {
-    const { data, error } = await useFetch(apiAdminCategories, {
-      method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken.value}`,
-      },
-      body: {
-        name: payload.name,
-        description: payload.description,
-        departmentId: payload.departmentId,
-      },
-    });
+    try {
+      const data = await $fetch(apiAdminCategories, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${accessToken.value}`,
+        },
+        body: {
+          name: payload.name,
+          description: payload.description,
+          departmentId: payload.departmentId,
+        },
+      });
 
-    if (error.value) throw error.value;
-
-    return data.value;
+      return { success: true, data };
+    } catch (err) {
+      return { success: false, err };
+    }
   };
 
-  const getAllCategories = async () => {
-    const { data, error } = await useFetch(apiAdminCategories, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${accessToken.value}`,
-      },
-    });
+  const getAllCategories = async (page: number, pageSize: number) => {
+    try {
+      const data = await $fetch<GetAllCategories>(apiAdminCategories, {
+        method: "GET",
+        query: {
+          page,
+          pageSize
+        },
+        headers: {
+          Authorization: `Bearer ${accessToken.value}`,
+        },
+      });
 
-    if (error.value) {
-      return { success: false, err: error.value };
+      return { success: true, categories: data.items, totalCount: data.totalCount, totalPages: data.totalPages };
+    } catch (err) {
+      return { success: false, err };
     }
-
-    return {
-      success: true,
-      categories: data.value,
-    };
   };
 
   const getCategoryById = async (id: string | number) => {
-    const { data, error } = await useFetch(`${apiAdminCategories}/${id}`, {
-      method: "GET",
-      headers: {
-        Authorization: `Bearer ${accessToken.value}`,
-      },
-    });
+    try {
+      const data = await $fetch(`${apiAdminCategories}/${id}`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${accessToken.value}`,
+        },
+      });
 
-    if (error.value) throw error.value;
-
-    return data.value;
+      return { success: true, category: data };
+    } catch (err) {
+      return { success: false, err };
+    }
   };
 
   const deleteCategoryById = async (id: string | number) => {
-    const { data, error } = await useFetch(`${apiAdminCategories}/${id}`, {
-      method: "DELETE",
-      headers: {
-        Authorization: `Bearer ${accessToken.value}`,
-      },
-    });
+    try {
+      const data = await $fetch(`${apiAdminCategories}/${id}`, {
+        method: "DELETE",
+        headers: {
+          Authorization: `Bearer ${accessToken.value}`,
+        },
+      });
 
-    if (error.value) throw error.value;
-
-    return data.value;
+      return { success: true, data };
+    } catch (err) {
+      return { success: false, err };
+    }
   };
 
   const editCategoryById = async (inputs: EditCategoryById) => {
-    const { data, error } = await useFetch(
-      `${apiAdminCategories}/${inputs.id}`,
-      {
+    try {
+      const data = await $fetch(`${apiAdminCategories}/${inputs.id}`, {
         method: "PUT",
         headers: {
           Authorization: `Bearer ${accessToken.value}`,
@@ -90,12 +102,12 @@ export const useAdminCategory = () => {
           description: inputs.description,
           departmentId: inputs.departmentId,
         },
-      },
-    );
+      });
 
-    if (error.value) throw error.value;
-
-    return data.value;
+      return { success: true, data };
+    } catch (err) {
+      return { success: false, err };
+    }
   };
 
   return {
