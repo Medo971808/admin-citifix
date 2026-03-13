@@ -42,16 +42,17 @@
                 </div>
 
                 <div v-for="section in filterSections" :key="section.title" class="mb-8">
-                    <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">{{ section.title }}
+                    <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">
+                        {{ section.title }}
                     </h3>
                     <div class="space-y-3">
                         <label v-for="option in section.options" :key="option"
                             class="flex items-center gap-3 cursor-pointer group">
-                            <input type="checkbox"
-                                class="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500"
-                                :checked="option === 'Manager'">
-                            <span class="text-sm font-medium text-gray-600 group-hover:text-gray-900">{{ option
-                                }}</span>
+                            <input type="radio" v-model="selectedFilters" :value="option"
+                                class="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
+                            <span class="text-sm font-medium text-gray-600 group-hover:text-gray-900">
+                                {{ option }}
+                            </span>
                         </label>
                     </div>
                 </div>
@@ -101,9 +102,6 @@
                         <thead>
                             <tr class="bg-gray-50/50 border-b border-gray-200">
                                 <th class="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                                    <input type="checkbox" class="rounded border-gray-300">
-                                </th>
-                                <th class="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">
                                     User</th>
                                 <th class="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">
                                     Role</th>
@@ -120,19 +118,19 @@
                         <tbody class="divide-y divide-gray-100">
                             <tr v-for="user in users" :key="user.id"
                                 class="hover:bg-gray-50/50 transition-colors group">
-                                <td class="px-6 py-4">
-                                    <input type="checkbox" class="rounded border-gray-300">
-                                </td>
+
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
-                                        <img :src="user.avatar" class="w-10 h-10 rounded-full border border-gray-100" />
+                                        <img :src="user.avatar"
+                                            class="w-10 h-10 rounded-full border border-gray-100 object-cover" />
                                         <div>
                                             <div class="text-sm font-bold text-gray-900 leading-none mb-1">{{ user.name
-                                                }}</div>
+                                            }}</div>
                                             <div class="text-xs text-gray-400 font-medium">{{ user.email }}</div>
                                         </div>
                                     </div>
                                 </td>
+
                                 <td class="px-6 py-4">
                                     <span
                                         :class="['px-2.5 py-1 rounded-md text-[10px] font-bold flex items-center w-max gap-1.5', user.roleColor]">
@@ -140,53 +138,87 @@
                                         {{ user.role }}
                                     </span>
                                 </td>
+
                                 <td class="px-6 py-4">
-                                    <div class="text-sm font-bold text-gray-900 leading-none mb-1">{{ user.Area }}
-                                    </div>
+                                    <div class="text-sm font-bold text-gray-900 leading-none mb-1">{{ user.Area }}</div>
                                     <div class="text-xs text-gray-400 font-medium">{{ user.dept }}</div>
                                 </td>
+
                                 <td class="px-6 py-4">
                                     <span
                                         :class="['px-2.5 py-1 rounded-full text-[10px] font-bold border', user.statusColor]">
                                         {{ user.status }}
                                     </span>
                                 </td>
+
                                 <td class="px-6 py-4 text-xs font-bold text-gray-500">
                                     {{ user.lastActive }}
                                 </td>
-                                <td class="px-6 py-4 text-right">
-                                    <button class="text-gray-300 hover:text-gray-600 transition-colors">
+
+                                <td class="px-6 py-4 text-right relative">
+
+                                    <button @click.stop="toggleMenu(user.id)"
+                                        class="text-gray-300 hover:text-gray-600 transition-colors focus:outline-none">
                                         <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
                                             <path
                                                 d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
                                         </svg>
                                     </button>
+
+                                    <div v-if="activeMenu === user.id" @click.stop
+                                        class="absolute right-8 top-10 w-32 bg-white rounded-lg shadow-lg border border-gray-100 z-50 overflow-hidden">
+
+                                        <button @click="handleVerification(user)"
+                                            class="w-full text-left px-4 py-2.5 text-sm font-medium transition-colors hover:bg-gray-50 text-gray-700">
+                                            {{ user.status === 'Verified' ? 'Unverify' : 'Verify' }}
+                                        </button>
+
+                                        <button @click="handleDelete(user.id)"
+                                            class="w-full text-left px-4 py-2.5 text-sm font-medium transition-colors hover:bg-red-50 text-red-600 border-t border-gray-100">
+                                            Delete
+                                        </button>
+                                    </div>
+
                                 </td>
                             </tr>
                         </tbody>
+
                     </table>
+
 
                     <div class="px-6 py-4 border-t border-gray-200 bg-gray-50/50 flex justify-between items-center">
                         <span class="text-xs font-bold text-gray-400">Showing 1 to 5 of 142 results</span>
                         <div class="flex gap-1">
-                            <button
-                                class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 bg-white text-gray-400 hover:bg-gray-50 cursor-not-allowed">
+                            <button @click="goToPage(currentPage - 1)" :disabled="currentPage === 1" :class="[
+                                'w-8 h-8 flex items-center justify-center rounded border border-gray-200 bg-white transition-colors',
+                                currentPage === 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-50'
+                            ]">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M15 19l-7-7 7-7" />
                                 </svg>
                             </button>
-                            <button
-                                class="w-8 h-8 flex items-center justify-center rounded bg-emerald-600 text-white text-xs font-bold shadow-sm shadow-emerald-200">1</button>
-                            <button
-                                class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 bg-white text-gray-600 text-xs font-bold hover:bg-gray-50">2</button>
-                            <button
-                                class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 bg-white text-gray-600 text-xs font-bold hover:bg-gray-50">3</button>
-                            <span class="px-1 text-gray-400">...</span>
-                            <button
-                                class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 bg-white text-gray-600 text-xs font-bold hover:bg-gray-50">29</button>
-                            <button
-                                class="w-8 h-8 flex items-center justify-center rounded border border-gray-200 bg-white text-gray-600 hover:bg-gray-50">
+
+                            <template v-for="(page, index) in visiblePages" :key="index">
+                                <span v-if="page === '...'"
+                                    class="px-1 flex items-end justify-center text-gray-400 pb-1">
+                                    ...
+                                </span>
+
+                                <button v-else @click="goToPage(page)" :class="[
+                                    'w-8 h-8 flex items-center justify-center rounded text-xs font-bold transition-all',
+                                    currentPage === page
+                                        ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-200 border border-emerald-600'
+                                        : 'border border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
+                                ]">
+                                    {{ page }}
+                                </button>
+                            </template>
+
+                            <button @click="goToPage(currentPage + 1)" :disabled="currentPage === totalPages" :class="[
+                                'w-8 h-8 flex items-center justify-center rounded border border-gray-200 bg-white transition-colors',
+                                currentPage === totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-50'
+                            ]">
                                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                         d="M9 5l7 7-7 7" />
@@ -237,8 +269,7 @@
                                 </div>
 
                                 <div class="space-y-2">
-                                    <label
-                                        class="text-sm font-black uppercase tracking-widest">Role</label>
+                                    <label class="text-sm font-black uppercase tracking-widest">Role</label>
                                     <select
                                         class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-gray-700 focus:ring-2 focus:ring-emerald-500 outline-none appearance-none cursor-pointer">
                                         <option selected disabled>Select a role...</option>
@@ -281,8 +312,7 @@
                                     </div>
                                 </div>
 
-                                <div
-                                    class="pt-6 border-t border-gray-100 flex items-center justify-between gap-6">
+                                <div class="pt-6 border-t border-gray-100 flex items-center justify-between gap-6">
                                     <label class="flex items-center gap-4 cursor-pointer">
                                         <div @click="instantActivation = !instantActivation"
                                             class="w-12 h-6 rounded-full transition-colors duration-200 relative p-1"
@@ -311,90 +341,165 @@
                 </div>
             </Transition>
         </Teleport>
+
+        <v-snackbar v-model="snackbar" :color="snackbarColor" location="top" timeout="3000">
+            {{ snackbarText }}
+            <template #actions>
+                <v-btn variant="text" icon="mdi-close" @click="snackbar = false" />
+            </template>
+        </v-snackbar>
     </div>
 </template>
 
 <script setup lang="ts">
+definePageMeta({
+    ssr: false
+})
+
+const { getUsers, deactivateUser, reactivateUser, deleteUserById } = useAdminUsers()
 
 const isAddManagerOpen = ref(false) // Toggle state
 const instantActivation = ref(true) // Toggle switch state
+const selectedFilters = ref('Citizens')
+
+const snackbar = ref(false)
+const snackbarText = ref('')
+const snackbarColor = ref<'success' | 'error'>('success')
 
 const filterSections = [
-    { title: 'Role', options: ['Manager', 'Worker', 'Citizen'] },
+    { title: 'Role', options: ['Citizens', 'Workers', 'Managers'] },
     { title: 'Area', options: ['Downtown', 'North District', 'South District', 'West End'] },
     { title: 'Department', options: ['Infrastructure', 'Sanitation', 'Parks & Rec'] }
 ]
 
-const users = ref([
-    {
-        id: 1,
-        name: 'Julian Marcus',
-        email: 'julian.m@cityfix.com',
-        avatar: 'https://i.pravatar.cc/150?u=1',
-        role: 'Manager',
-        roleColor: 'bg-purple-50 text-purple-600',
-        roleIcon: false,
-        Area: 'Downtown',
-        dept: 'Infrastructure',
-        status: 'Active',
-        statusColor: 'bg-emerald-50 text-emerald-600 border-emerald-100',
-        lastActive: '2 mins ago'
-    },
-    {
-        id: 2,
-        name: 'Sarah Connor',
-        email: 'sarah.c@cityfix.com',
-        avatar: 'https://i.pravatar.cc/150?u=2',
-        role: 'Field Worker',
-        roleColor: 'bg-blue-50 text-blue-600',
-        roleIcon: true,
-        Area: 'North District',
-        dept: 'Sanitation',
-        status: 'Active',
-        statusColor: 'bg-emerald-50 text-emerald-600 border-emerald-100',
-        lastActive: '1 hour ago'
-    },
-    {
-        id: 3,
-        name: 'David Chen',
-        email: 'david.chen@gmail.com',
-        avatar: 'https://i.pravatar.cc/150?u=3',
-        role: 'Citizen',
-        roleColor: 'bg-gray-100 text-gray-600',
-        roleIcon: false,
-        Area: '-',
-        dept: 'General Public',
-        status: 'Suspended',
-        statusColor: 'bg-red-50 text-red-600 border-red-100',
-        lastActive: '3 days ago'
-    },
-    {
-        id: 4,
-        name: 'Emily Davis',
-        email: 'emily.d@cityfix.com',
-        avatar: 'https://i.pravatar.cc/150?u=4',
-        role: 'Manager',
-        roleColor: 'bg-purple-50 text-purple-600',
-        roleIcon: false,
-        Area: 'West End',
-        dept: 'Parks & Rec',
-        status: 'Active',
-        statusColor: 'bg-emerald-50 text-emerald-600 border-emerald-100',
-        lastActive: 'Never'
-    },
-    {
-        id: 5,
-        name: 'Mark Wilson',
-        email: 'mark.w@cityfix.com',
-        avatar: 'https://i.pravatar.cc/150?u=5',
-        role: 'Field Worker',
-        roleColor: 'bg-blue-50 text-blue-600',
-        roleIcon: true,
-        Area: 'South District',
-        dept: 'Roads',
-        status: 'Active',
-        statusColor: 'bg-emerald-50 text-emerald-600 border-emerald-100',
-        lastActive: '5 hours ago'
+const users = ref<any[]>([])
+const loading = ref(false)
+
+// Pagenation
+const currentPage = ref(1)
+const pageSize = ref(5)
+const totalPages = ref(7)
+
+const visiblePages = computed(() => {
+    const current = currentPage.value;
+    const total = totalPages.value;
+
+    if (total <= 7) {
+        return Array.from({ length: total }, (_, i) => i + 1);
     }
-])
+
+    if (current <= 3) {
+        return [1, 2, 3, 4, '...', total];
+    }
+
+    if (current >= total - 2) {
+        return [1, '...', total - 3, total - 2, total - 1, total];
+    }
+
+    return [1, '...', current - 1, current, current + 1, '...', total];
+})
+
+const goToPage = (page: any) => {
+    if (page !== '...' && page >= 1 && page <= totalPages.value) {
+        currentPage.value = page
+
+        fetchUsers()
+    }
+}
+////////////////////
+
+// Active Menu
+const activeMenu = ref<string | number | null>(null)
+
+const toggleMenu = (userId: string | number) => {
+    activeMenu.value = activeMenu.value === userId ? null : userId
+}
+
+const closeMenu = () => {
+    activeMenu.value = null
+}
+
+const handleVerification = async (user: any) => {
+    activeMenu.value = null
+
+    const isCurrentlyVerified = user.status === "Verified"
+
+    const deactivate = await deactivateUser(user.id)
+    const reactivate = await reactivateUser(user.id)
+
+    isCurrentlyVerified ? deactivate : reactivate
+
+    user.status = isCurrentlyVerified ? "Unverified" : "Verified"
+    user.statusColor = isCurrentlyVerified
+        ? "border-yellow-200 text-yellow-700 bg-yellow-50"
+        : "border-emerald-200 text-emerald-700 bg-emerald-50"
+}
+
+const handleDelete = async (userId: string | number) => {
+    activeMenu.value = null
+
+    // 1. Call your API to delete from database
+    const res = await deleteUserById(userId)
+
+    if (!res.success) {
+        snackbarText.value = 'Faild to delete user'
+        snackbarColor.value = 'error'
+        snackbar.value = true
+
+        return
+    }
+
+    snackbarText.value = 'User deleted successfully'
+    snackbarColor.value = 'success'
+    snackbar.value = true
+    users.value = users.value.filter((u: any) => u.id !== userId)
+}
+
+// Get Users
+onMounted(async () => {
+    document.addEventListener('click', closeMenu)
+    await fetchUsers()
+})
+
+onUnmounted(() => {
+    document.removeEventListener('click', closeMenu)
+})
+
+watch(selectedFilters, async () => {
+    currentPage.value = 1
+    await fetchUsers()
+})
+
+const fetchUsers = async () => {
+    loading.value = true
+
+    const res = await getUsers(selectedFilters.value.toLocaleLowerCase(), currentPage.value, pageSize.value)
+
+    if (res.success) {
+        users.value = res.users?.map((u: any) => ({
+            id: u.userId,
+            name: u.fullName,
+            email: u.email,
+            avatar: u.profileImage || `/images/users.png`,
+            role: u.role,
+            roleColor: "bg-gray-100 text-gray-700",
+            roleIcon: false,
+
+            Area: u.address || "-",
+            dept: "-",
+
+            status: u.verified ? "Verified" : "Unverified",
+            statusColor: u.verified
+                ? "border-emerald-200 text-emerald-700 bg-emerald-50"
+                : "border-yellow-200 text-yellow-700 bg-yellow-50",
+
+            lastActive: u.reports?.length
+                ? new Date(u.reports[0].createdAt).toLocaleDateString()
+                : "No activity"
+        }))
+    }
+
+    loading.value = false
+}
+
 </script>

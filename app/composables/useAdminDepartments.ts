@@ -30,7 +30,7 @@ export const useAdminDepartment = () => {
   };
 
   const getAllDepartments = async () => {
-    const { data, error, refresh } = await useFetch(apiAdminDepartments, {
+    const { data, error } = await useFetch(apiAdminDepartments, {
       method: "GET",
       headers: {
         Authorization: `Bearer ${accessToken.value}`,
@@ -43,9 +43,6 @@ export const useAdminDepartment = () => {
         err: error.value,
       };
     }
-
-    // console.log(data.value);
-    await refresh();
     return {
       success: true,
       departments: data.value,

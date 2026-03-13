@@ -29,6 +29,7 @@ export default defineNuxtConfig({
       apiAdminAreas: process.env.API_ADMIN_AREAS_URL,
       apiAdminDepartments: process.env.API_ADMIN_DEPARTMENTS_URL,
       apiAdminCategories: process.env.API_ADMIN_CATEGORIES_URL,
+      apiAdminUsers: process.env.API_ADMIN_USERS_URL,
     },
   },
 
