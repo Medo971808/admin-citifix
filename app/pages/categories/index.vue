@@ -93,10 +93,11 @@ onMounted(() => {
             <div>
                 <div class="flex items-center gap-3">
                     <h1 class="text-3xl font-bold text-slate-900">Department Management</h1>
-                    <span v-if="totalCount > 0 && !loading"
-                        class="px-3 py-1 bg-slate-200 text-slate-600 rounded-full text-xs font-bold">
-                        {{ totalCount }} Total
-                    </span>
+                    <div
+                        class="bg-slate-800 text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                        {{ totalCount }} Categories
+                    </div>
                 </div>
                 <p class="text-sm text-gray-500 mt-1">Classify resources and manage taxonomies.</p>
             </div>
@@ -106,9 +107,9 @@ onMounted(() => {
             </button>
         </header>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-10">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10">
             <div v-if="loading" v-for="_ in 5">
-                <v-skeleton-loader type="card"></v-skeleton-loader>
+                <v-skeleton-loader type="card" style="background: transparent;"></v-skeleton-loader>
             </div>
 
             <CategoryCard v-for="cat in categories" :key="cat.id" :category="cat" v-else />

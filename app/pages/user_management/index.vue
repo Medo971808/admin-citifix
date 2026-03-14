@@ -36,36 +36,50 @@
         </header>
 
         <div class="flex flex-1 overflow-hidden">
-            <aside class="w-64 bg-white border-r border-gray-200 p-6 block overflow-y-auto">
-                <div class="flex justify-between items-center mb-8">
-                    <h2 class="font-bold text-gray-900">Filters</h2>
-                    <button class="text-xs font-bold text-emerald-600 hover:underline">Clear All</button>
+            <aside :class="[
+                'bg-white border-r border-gray-200 transition-all duration-300 flex flex-col overflow-y-auto overflow-x-hidden',
+                isSidebarOpen ? 'w-64 p-6' : 'w-16 p-4 items-center'
+            ]">
+
+                <div
+                    :class="['flex items-center mb-8', isSidebarOpen ? 'justify-between w-full' : 'justify-center mt-2']">
+                    <h2 v-if="isSidebarOpen" class="font-bold text-gray-900 whitespace-nowrap">Filters</h2>
+                    <button @click="isSidebarOpen = !isSidebarOpen"
+                        class="hover:bg-gray-100 p-1 rounded-lg transition-colors">
+                        <v-icon color="green-darken-2" :icon="isSidebarOpen ? 'mdi-chevron-left' : 'mdi-chevron-right'"
+                            size="large"></v-icon>
+                    </button>
                 </div>
 
-                <div v-for="section in filterSections" :key="section.title" class="mb-8">
-                    <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">
-                        {{ section.title }}
-                    </h3>
-                    <div class="space-y-3">
-                        <label v-for="option in section.options" :key="option"
-                            class="flex items-center gap-3 cursor-pointer group">
-                            <input type="radio" v-model="selectedFilters" :value="option"
-                                class="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
-                            <span class="text-sm font-medium text-gray-600 group-hover:text-gray-900">
-                                {{ option }}
-                            </span>
-                        </label>
+                <div v-show="isSidebarOpen" class="w-full transition-opacity duration-300"
+                    :class="{ 'opacity-0': !isSidebarOpen }">
+
+                    <div v-for="section in filterSections" :key="section.title" class="mb-8">
+                        <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">
+                            {{ section.title }}
+                        </h3>
+                        <div class="space-y-3">
+                            <label v-for="option in section.options" :key="option"
+                                class="flex items-center gap-3 cursor-pointer group">
+                                <input type="radio" v-model="selectedFilters" :value="option"
+                                    class="w-4 h-4 rounded border-gray-300 text-emerald-600 focus:ring-emerald-500">
+                                <span class="text-sm font-medium text-gray-600 group-hover:text-gray-900">
+                                    {{ option }}
+                                </span>
+                            </label>
+                        </div>
                     </div>
-                </div>
 
-                <div class="mb-8">
-                    <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Status</h3>
-                    <select
-                        class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none">
-                        <option>All Statuses</option>
-                        <option class="text-emerald-700 font-bold">Active</option>
-                        <option class="text-red-700 font-bold">Suspended</option>
-                    </select>
+                    <div class="mb-8">
+                        <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">Status</h3>
+                        <select
+                            class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <option>All Statuses</option>
+                            <option class="text-emerald-700 font-bold">Active</option>
+                            <option class="text-red-700 font-bold">Suspended</option>
+                        </select>
+                    </div>
+
                 </div>
             </aside>
 
@@ -112,19 +126,20 @@
                                     Status</th>
                                 <th class="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">
                                     Last Active</th>
-                                <th class="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                                </th>
                             </tr>
                         </thead>
 
                         <tbody class="divide-y divide-gray-100">
                             <tr v-if="loading" v-for="_ in 5">
                                 <td colspan="6">
-                                    <v-skeleton-loader type="list-item-avatar"></v-skeleton-loader>
+                                    <v-skeleton-loader type="list-item-avatar"
+                                        style="background: transparent;"></v-skeleton-loader>
                                 </td>
                             </tr>
+
                             <tr v-for="user in users" :key="user.id" v-else
-                                class="hover:bg-gray-50/50 transition-colors group">
+                                @click="navigateTo(`/user_management/${user.id}`)"
+                                class="hover:bg-gray-50/50 transition-colors group cursor-pointer">
 
                                 <td class="px-6 py-4">
                                     <div class="flex items-center gap-3">
@@ -160,32 +175,6 @@
 
                                 <td class="px-6 py-4 text-xs font-bold text-gray-500">
                                     {{ user.lastActive }}
-                                </td>
-
-                                <td class="px-6 py-4 text-right relative">
-
-                                    <button @click.stop="toggleMenu(user.id)"
-                                        class="text-gray-300 hover:text-gray-600 transition-colors focus:outline-none">
-                                        <svg class="w-5 h-5" fill="currentColor" viewBox="0 0 20 20">
-                                            <path
-                                                d="M10 6a2 2 0 110-4 2 2 0 010 4zM10 12a2 2 0 110-4 2 2 0 010 4zM10 18a2 2 0 110-4 2 2 0 010 4z" />
-                                        </svg>
-                                    </button>
-
-                                    <div v-if="activeMenu === user.id" @click.stop
-                                        class="absolute right-8 top-10 w-32 bg-white rounded-lg shadow-lg border border-gray-100 z-50 overflow-hidden">
-
-                                        <button @click="handleVerification(user)"
-                                            class="w-full text-left px-4 py-2.5 text-sm font-medium transition-colors hover:bg-gray-50 text-gray-700">
-                                            {{ user.status === 'Verified' ? 'Unverify' : 'Verify' }}
-                                        </button>
-
-                                        <button @click="handleDelete(user.id)"
-                                            class="w-full text-left px-4 py-2.5 text-sm font-medium transition-colors hover:bg-red-50 text-red-600 border-t border-gray-100">
-                                            Delete
-                                        </button>
-                                    </div>
-
                                 </td>
                             </tr>
                         </tbody>
@@ -349,12 +338,6 @@
             </Transition>
         </Teleport>
 
-        <v-snackbar v-model="snackbar" :color="snackbarColor" location="top" timeout="3000">
-            {{ snackbarText }}
-            <template #actions>
-                <v-btn variant="text" icon="mdi-close" @click="snackbar = false" />
-            </template>
-        </v-snackbar>
     </div>
 </template>
 
@@ -363,21 +346,16 @@ definePageMeta({
     ssr: false
 })
 
-const { getUsers, deactivateUser, reactivateUser, deleteUserById } = useAdminUsers()
+const { getUsers } = useAdminUsers()
 
 const isAddManagerOpen = ref(false) // Toggle state
 const instantActivation = ref(true) // Toggle switch state
 const selectedFilters = ref('Citizens')
 
-const snackbar = ref(false)
-const snackbarText = ref('')
-const snackbarColor = ref<'success' | 'error'>('success')
-
 const filterSections = [
     { title: 'Role', options: ['Citizens', 'Workers', 'Managers'] },
-    { title: 'Area', options: ['Downtown', 'North District', 'South District', 'West End'] },
-    { title: 'Department', options: ['Infrastructure', 'Sanitation', 'Parks & Rec'] }
 ]
+const isSidebarOpen = ref(true)
 
 const users = ref<any[]>([])
 const loading = ref(false)
@@ -415,60 +393,9 @@ const goToPage = (page: any) => {
 }
 ////////////////////
 
-// Active Menu
-const activeMenu = ref<string | number | null>(null)
-
-const toggleMenu = (userId: string | number) => {
-    activeMenu.value = activeMenu.value === userId ? null : userId
-}
-
-const closeMenu = () => {
-    activeMenu.value = null
-}
-
-const handleVerification = async (user: any) => {
-    activeMenu.value = null
-
-    const isCurrentlyVerified = user.status === "Verified"
-
-    const deactivate = await deactivateUser(user.id)
-    const reactivate = await reactivateUser(user.id)
-
-    isCurrentlyVerified ? deactivate : reactivate
-
-    user.status = isCurrentlyVerified ? "Unverified" : "Verified"
-    user.statusColor = isCurrentlyVerified
-        ? "border-yellow-200 text-yellow-700 bg-yellow-50"
-        : "border-emerald-200 text-emerald-700 bg-emerald-50"
-}
-
-const handleDelete = async (userId: string | number) => {
-    activeMenu.value = null
-
-    const res = await deleteUserById(userId)
-
-    if (!res.success) {
-        snackbarText.value = 'Faild to delete user'
-        snackbarColor.value = 'error'
-        snackbar.value = true
-
-        return
-    }
-
-    snackbarText.value = 'User deleted successfully'
-    snackbarColor.value = 'success'
-    snackbar.value = true
-    users.value = users.value.filter((u: any) => u.id !== userId)
-}
-
 // Get Users
 onMounted(async () => {
-    document.addEventListener('click', closeMenu)
     await fetchUsers()
-})
-
-onUnmounted(() => {
-    document.removeEventListener('click', closeMenu)
 })
 
 watch(selectedFilters, async () => {

@@ -21,17 +21,16 @@ defineProps<{ category: Category }>();
             class="absolute top-0 left-0 w-full h-1 bg-gradient-to-r from-primary-400 to-primary-600 opacity-0 group-hover:opacity-100 transition-opacity">
         </div>
 
-        <div class="p-6">
-            <div class="flex justify-between items-start mb-4">
+        <div class="p-6" style="background-color: #1e293b">
+            <div class="flex justify-between items-start mb-4 text-white">
                 <div class="space-y-1">
-                    <h3
-                        class="text-lg font-bold text-slate-900 tracking-tight group-hover:text-primary-600 transition-colors">
-                        {{ category.name }}
-                    </h3>
                     <span
-                        class="inline-flex items-center px-2 py-0.5 rounded text-[10px] font-bold bg-slate-100 text-slate-500 uppercase tracking-wider">
+                        class="text-[10px] text-slate-300 uppercase font-bold tracking-widest mb-1 font-mono">
                         ID: {{ category.id }}
                     </span>
+                    <h3 class="text-lg font-bold tracking-tight group-hover:text-blue-200 transition-colors">
+                        {{ category.name }}
+                    </h3>
                 </div>
 
                 <div
@@ -69,7 +68,7 @@ defineProps<{ category: Category }>();
             </div>
 
             <NuxtLink :to="`/categories/${category.id}`"
-                class="inline-flex items-center gap-1 text-xs font-black text-primary-600 uppercase tracking-widest hover:text-primary-700">
+                class="inline-flex items-center gap-1.5 text-[11px] font-black text-blue-600 uppercase tracking-widest hover:text-blue-800 transition-colors">
                 Details
                 <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 transition-transform group-hover:translate-x-1"
                     viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"

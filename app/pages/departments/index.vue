@@ -78,10 +78,11 @@ onMounted(() => {
             <div>
                 <div class="flex items-center gap-3">
                     <h1 class="text-3xl font-bold text-slate-900">Department Management</h1>
-                    <span v-if="totalCount > 0 && !loading"
-                        class="px-3 py-1 bg-slate-200 text-slate-600 rounded-full text-xs font-bold">
-                        {{ totalCount }} Total
-                    </span>
+                    <div
+                        class="bg-slate-800 text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                        {{ totalCount }} Departments
+                    </div>
                 </div>
                 <p class="text-slate-500 text-sm mt-1">Manage and monitor all administrative departments.</p>
             </div>
@@ -92,7 +93,7 @@ onMounted(() => {
         </header>
 
         <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" v-if="loading">
-            <v-skeleton-loader type="card" v-for="_ in 6" :key="_" class="rounded-3xl"></v-skeleton-loader>
+            <v-skeleton-loader type="card" v-for="_ in 6" :key="_" class="rounded-3xl" style="background: transparent;"></v-skeleton-loader>
         </div>
 
         <template v-else-if="departments?.length">

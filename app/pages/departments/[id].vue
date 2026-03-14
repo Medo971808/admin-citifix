@@ -33,20 +33,17 @@ onMounted(() => {
     <div class="min-h-screen bg-[#f8fafc] p-6 lg:p-10 font-sans">
         <div class="max-w-7xl mx-auto space-y-8">
 
-            <div v-if="department || loading"
-                class="bg-white rounded-3xl p-8 border border-slate-200/60 shadow-sm relative overflow-hidden">
-                <div
-                    class="absolute top-0 right-0 w-64 h-64 bg-blue-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/3">
-                </div>
+            <div v-if="department || loading" style="background-color: #1e293b"
+                class="rounded-3xl p-8 shadow-sm relative overflow-hidden text-white">
 
                 <div class="relative flex flex-col md:flex-row md:items-start justify-between gap-6">
                     <div v-if="loading" class="w-full md:w-2/3">
-                        <v-skeleton-loader boilerplate type="heading, paragraph"></v-skeleton-loader>
+                        <v-skeleton-loader type="heading, paragraph" style="background: transparent;"></v-skeleton-loader>
                     </div>
 
                     <div v-else class="space-y-4 max-w-2xl">
                         <div class="flex items-center gap-3">
-                            <h1 class="text-3xl lg:text-4xl font-black text-slate-900 tracking-tight">
+                            <h1 class="text-3xl lg:text-4xl font-black tracking-tight">
                                 {{ department.name }}
                             </h1>
                             <span
@@ -55,7 +52,7 @@ onMounted(() => {
                             </span>
                         </div>
 
-                        <p class="text-slate-500 text-lg leading-relaxed">
+                        <p class="text-lg leading-relaxed">
                             {{ department.description }}
                         </p>
                     </div>
@@ -90,7 +87,7 @@ onMounted(() => {
             </div>
 
             <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <v-skeleton-loader type="card" v-for="_ in 6" :key="_" class="rounded-2xl"></v-skeleton-loader>
+                <v-skeleton-loader type="card" v-for="_ in 6" :key="_" class="rounded-2xl" style="background: transparent;"></v-skeleton-loader>
             </div>
 
             <div v-else-if="department?.workers?.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -147,13 +144,13 @@ onMounted(() => {
                 </div>
             </div>
 
-            <div v-else
-                class="flex flex-col items-center justify-center py-24 text-center bg-white rounded-3xl border-2 border-dashed border-slate-200">
+            <div v-else style="background-color: #1e293b"
+                class="flex flex-col items-center text-white justify-center py-24 text-center rounded-3xl">
                 <div class="w-20 h-20 bg-slate-50 rounded-2xl flex items-center justify-center shadow-inner mb-5">
                     <span class="text-4xl opacity-80">👷</span>
                 </div>
-                <h3 class="text-xl font-bold text-slate-800">No Workers Assigned</h3>
-                <p class="text-slate-400 text-sm mt-2 max-w-sm">
+                <h3 class="text-xl font-bold">No Workers Assigned</h3>
+                <p class="text-sm mt-2 max-w-sm">
                     This department currently has no personnel. Add workers to start managing this team.
                 </p>
             </div>

@@ -59,20 +59,18 @@ onMounted(() => {
     <div class="min-h-screen p-6 lg:p-10 font-sans">
         <div class="max-w-7xl mx-auto space-y-8">
 
-            <div v-if="categoryStore"
-                class="bg-white rounded-3xl p-8 border border-slate-200/60 shadow-sm relative overflow-hidden">
-                <div
-                    class="absolute top-0 right-0 w-64 h-64 bg-blue-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/3">
-                </div>
+            <div v-if="categoryStore" style="background-color: #1e293b"
+                class="rounded-3xl p-8 border border-slate-200/60 shadow-sm relative overflow-hidden text-white">
 
                 <div class="relative flex flex-col md:flex-row md:items-start justify-between gap-6">
                     <div v-if="loading" class="w-full md:w-2/3">
-                        <v-skeleton-loader boilerplate type="heading, paragraph"></v-skeleton-loader>
+                        <v-skeleton-loader boilerplate type="heading, paragraph"
+                            style="background: transparent;"></v-skeleton-loader>
                     </div>
 
                     <div v-else class="space-y-4 max-w-2xl">
                         <div class="flex items-center gap-3">
-                            <h1 class="text-3xl lg:text-4xl font-black text-slate-900 tracking-tight">
+                            <h1 class="text-3xl lg:text-4xl font-black tracking-tight">
                                 {{ categoryStore.name }}
                             </h1>
                             <span
@@ -122,30 +120,30 @@ onMounted(() => {
             </div>
 
             <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <v-skeleton-loader type="card" v-for="_ in 6" :key="_" class="rounded-2xl"></v-skeleton-loader>
+                <v-skeleton-loader type="card" v-for="_ in 6" :key="_" class="rounded-2xl"
+                    style="background: transparent;"></v-skeleton-loader>
             </div>
 
             <div v-else-if="categoryStore?.reports?.length"
                 class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div v-for="report in categoryStore.reports" :key="report.id"
-                    class="group flex flex-col bg-white p-6 rounded-2xl border border-slate-200/60 shadow-sm hover:shadow-xl hover:border-blue-200 transition-all duration-300 h-full">
+                <div v-for="report in categoryStore.reports" :key="report.id" style="background-color: #1e293b"
+                    class="group flex flex-col text-white p-6 rounded-2xl border border-slate-200/60 shadow-sm hover:shadow-xl hover:border-blue-200 transition-all duration-300 h-full">
 
                     <div class="flex items-start gap-4 mb-5">
                         <img :src="report.imagesUrls?.[0] || '/images/img-1.jpg'"
                             class="w-16 h-16 rounded-2xl object-cover shadow-sm group-hover:scale-105 transition-transform duration-300 shrink-0 border border-slate-100" />
 
                         <div class="flex-1 min-w-0">
-                            <h3
-                                class="font-bold text-slate-900 text-lg truncate group-hover:text-blue-600 transition-colors">
+                            <h3 class="font-bold text-lg truncate group-hover:text-blue-600 transition-colors">
                                 {{ report.title }}
                             </h3>
-                            <p class="text-[11px] text-slate-400 uppercase font-bold tracking-wider mt-1 truncate">
+                            <p class="text-[11px] uppercase font-bold tracking-wider mt-1 truncate">
                                 {{ report.areaName }} • {{ report.location }}
                             </p>
                         </div>
                     </div>
 
-                    <p class="text-sm text-slate-500 leading-relaxed line-clamp-3 mb-6 flex-grow">
+                    <p class="text-sm leading-relaxed line-clamp-3 mb-6 flex-grow">
                         {{ report.description }}
                     </p>
 
@@ -166,13 +164,13 @@ onMounted(() => {
                 </div>
             </div>
 
-            <div v-else
-                class="flex flex-col items-center justify-center py-24 text-center bg-white rounded-3xl border-2 border-dashed border-slate-200">
+            <div v-else style="background-color: #1e293b"
+                class="flex flex-col items-center text-white justify-center py-24 text-center rounded-3xl">
                 <div class="w-20 h-20 bg-slate-50 rounded-2xl flex items-center justify-center shadow-inner mb-5">
                     <span class="text-4xl">📝</span>
                 </div>
-                <h3 class="text-xl font-bold text-slate-800">No Reports Found</h3>
-                <p class="text-slate-400 text-sm mt-2 max-w-sm">
+                <h3 class="text-xl font-bold">No Reports Found</h3>
+                <p class="text-sm mt-2 max-w-sm">
                     This category is currently empty. Any newly filed reports under this category will appear here.
                 </p>
             </div>
