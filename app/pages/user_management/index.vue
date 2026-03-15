@@ -87,8 +87,11 @@
                 <div class="flex justify-between items-start md:items-center mb-6 gap-4">
                     <div class="flex items-center gap-3">
                         <h2 class="text-xl font-bold text-gray-900">All Users</h2>
-                        <span class="px-2 py-0.5 bg-gray-100 text-gray-500 text-[10px] font-bold rounded uppercase">142
-                            Total</span>
+                        <div
+                            class="bg-slate-800 text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
+                            <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                            {{ (totalCount > 1) ? `${totalCount} users` : `${totalCount} user` }}
+                        </div>
                     </div>
                     <div class="flex gap-3">
                         <button
@@ -112,116 +115,89 @@
                     </div>
                 </div>
 
-                <div class="bg-white border border-gray-200 rounded-2xl overflow-hidden shadow-sm">
-                    <table class="w-full text-left border-collapse">
-                        <thead>
-                            <tr class="bg-gray-50/50 border-b border-gray-200">
-                                <th class="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                                    User</th>
-                                <th class="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                                    Role</th>
-                                <th class="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                                    Assigned Area / Dept</th>
-                                <th class="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                                    Status</th>
-                                <th class="px-6 py-4 text-[10px] font-black text-gray-400 uppercase tracking-widest">
-                                    Last Active</th>
-                            </tr>
-                        </thead>
+                <div
+                    class="bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col">
 
-                        <tbody class="divide-y divide-gray-100">
-                            <tr v-if="loading" v-for="_ in 5">
-                                <td colspan="6">
-                                    <v-skeleton-loader type="list-item-avatar"
-                                        style="background: transparent;"></v-skeleton-loader>
-                                </td>
-                            </tr>
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse whitespace-nowrap">
+                            <thead>
+                                <tr class="bg-slate-50/80 border-b border-gray-200">
+                                    <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                        User</th>
+                                    <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                        Role</th>
+                                    <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                        Assigned Area / Dept</th>
+                                    <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                        Status</th>
+                                    <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
+                                        Last Active</th>
+                                </tr>
+                            </thead>
 
-                            <tr v-for="user in users" :key="user.id" v-else
-                                @click="navigateTo(`/user_management/${user.id}`)"
-                                class="hover:bg-gray-50/50 transition-colors group cursor-pointer">
+                            <tbody class="divide-y divide-gray-100/80">
+                                <tr v-if="loading" v-for="_ in 5" :key="`skeleton-${_}`">
+                                    <td colspan="5" class="px-6 py-2">
+                                        <v-skeleton-loader type="list-item-avatar"
+                                            style="background: transparent;"></v-skeleton-loader>
+                                    </td>
+                                </tr>
 
-                                <td class="px-6 py-4">
-                                    <div class="flex items-center gap-3">
-                                        <img :src="user.avatar"
-                                            class="w-10 h-10 rounded-full border border-gray-100 object-cover" />
-                                        <div>
-                                            <div class="text-sm font-bold text-gray-900 leading-none mb-1">{{ user.name
-                                                }}</div>
-                                            <div class="text-xs text-gray-400 font-medium">{{ user.email }}</div>
+                                <tr v-else v-for="user in users" :key="user.id"
+                                    @click="navigateTo(`/user_management/${user.id}`)"
+                                    class="hover:bg-slate-50/60 transition-all duration-200 group cursor-pointer">
+
+                                    <td class="px-6 py-4">
+                                        <div class="flex items-center gap-3.5">
+                                            <div class="relative">
+                                                <img :src="user.avatar"
+                                                    class="w-10 h-10 rounded-full border border-gray-200 object-cover group-hover:border-emerald-300 group-hover:ring-2 group-hover:ring-emerald-50 transition-all duration-300" />
+                                            </div>
+                                            <div>
+                                                <div
+                                                    class="text-sm font-bold text-slate-900 leading-none mb-1.5 group-hover:text-emerald-600 transition-colors">
+                                                    {{ user.name }}
+                                                </div>
+                                                <div class="text-xs text-slate-500 font-medium">{{ user.email }}</div>
+                                            </div>
                                         </div>
-                                    </div>
-                                </td>
+                                    </td>
 
-                                <td class="px-6 py-4">
-                                    <span
-                                        :class="['px-2.5 py-1 rounded-md text-[10px] font-bold flex items-center w-max gap-1.5', user.roleColor]">
-                                        <span v-if="user.roleIcon" class="w-1.5 h-1.5 rounded-full bg-current"></span>
-                                        {{ user.role }}
-                                    </span>
-                                </td>
+                                    <td class="px-6 py-4">
+                                        <span
+                                            :class="['px-3 py-1 rounded-full text-[10px] font-bold flex items-center w-max gap-1.5 border', user.roleColor]">
+                                            <span v-if="user.roleIcon"
+                                                class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                                            {{ user.role }}
+                                        </span>
+                                    </td>
 
-                                <td class="px-6 py-4">
-                                    <div class="text-sm font-bold text-gray-900 leading-none mb-1">{{ user.Area }}</div>
-                                    <div class="text-xs text-gray-400 font-medium">{{ user.dept }}</div>
-                                </td>
+                                    <td class="px-6 py-4">
+                                        <div class="text-sm font-bold text-slate-900 leading-none mb-1.5">{{ user.Area
+                                        }}</div>
+                                        <div class="text-xs text-slate-500 font-medium">{{ user.dept }}</div>
+                                    </td>
 
-                                <td class="px-6 py-4">
-                                    <span
-                                        :class="['px-2.5 py-1 rounded-full text-[10px] font-bold border', user.statusColor]">
-                                        {{ user.status }}
-                                    </span>
-                                </td>
+                                    <td class="px-6 py-4">
+                                        <span
+                                            :class="['px-3 py-1 rounded-full text-[10px] font-bold border', user.statusColor]">
+                                            {{ user.status }}
+                                        </span>
+                                    </td>
 
-                                <td class="px-6 py-4 text-xs font-bold text-gray-500">
-                                    {{ user.lastActive }}
-                                </td>
-                            </tr>
-                        </tbody>
-
-                    </table>
-
-
-                    <div class="px-6 py-4 border-t border-gray-200 bg-gray-50/50 flex justify-between items-center">
-                        <span class="text-xs font-bold text-gray-400">Showing 1 to 5 of 142 results</span>
-                        <div class="flex gap-1">
-                            <button @click="goToPage(currentPage - 1)" :disabled="currentPage === 1" :class="[
-                                'w-8 h-8 flex items-center justify-center rounded border border-gray-200 bg-white transition-colors',
-                                currentPage === 1 ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-50'
-                            ]">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M15 19l-7-7 7-7" />
-                                </svg>
-                            </button>
-
-                            <template v-for="(page, index) in visiblePages" :key="index">
-                                <span v-if="page === '...'"
-                                    class="px-1 flex items-end justify-center text-gray-400 pb-1">
-                                    ...
-                                </span>
-
-                                <button v-else @click="goToPage(page)" :class="[
-                                    'w-8 h-8 flex items-center justify-center rounded text-xs font-bold transition-all',
-                                    currentPage === page
-                                        ? 'bg-emerald-600 text-white shadow-sm shadow-emerald-200 border border-emerald-600'
-                                        : 'border border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
-                                ]">
-                                    {{ page }}
-                                </button>
-                            </template>
-
-                            <button @click="goToPage(currentPage + 1)" :disabled="currentPage === totalPages" :class="[
-                                'w-8 h-8 flex items-center justify-center rounded border border-gray-200 bg-white transition-colors',
-                                currentPage === totalPages ? 'text-gray-300 cursor-not-allowed' : 'text-gray-600 hover:bg-gray-50'
-                            ]">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                        d="M9 5l7 7-7 7" />
-                                </svg>
-                            </button>
-                        </div>
+                                    <td class="px-6 py-4 text-xs font-bold text-slate-500">
+                                        {{ user.lastActive }}
+                                    </td>
+                                </tr>
+                            </tbody>
+                        </table>
                     </div>
+
+                    <div class="px-6 py-3 border-t border-gray-100 bg-slate-50/50 mt-auto">
+                        <v-pagination v-model="currentPage" :length="totalPages" @update:modelValue="fetchUsers"
+                            active-color="primary" density="comfortable"></v-pagination>
+                    </div>
+
                 </div>
             </main>
         </div>
@@ -363,53 +339,30 @@ const loading = ref(false)
 // Pagenation
 const currentPage = ref(1)
 const pageSize = ref(5)
-const totalPages = ref(7)
-
-const visiblePages = computed(() => {
-    const current = currentPage.value;
-    const total = totalPages.value;
-
-    if (total <= 7) {
-        return Array.from({ length: total }, (_, i) => i + 1);
-    }
-
-    if (current <= 3) {
-        return [1, 2, 3, 4, '...', total];
-    }
-
-    if (current >= total - 2) {
-        return [1, '...', total - 3, total - 2, total - 1, total];
-    }
-
-    return [1, '...', current - 1, current, current + 1, '...', total];
-})
-
-const goToPage = (page: any) => {
-    if (page !== '...' && page >= 1 && page <= totalPages.value) {
-        currentPage.value = page
-
-        fetchUsers()
-    }
-}
-////////////////////
+const totalPages = ref(0)
+const paginationStart = computed(() => (currentPage.value - 1) * pageSize.value + 1)
+const paginationEnd = computed(() => Math.min(currentPage.value * pageSize.value, totalCount.value))
 
 // Get Users
-onMounted(async () => {
-    await fetchUsers()
+onMounted(() => {
+    fetchUsers()
 })
 
-watch(selectedFilters, async () => {
+watch(selectedFilters, () => {
     currentPage.value = 1
-    await fetchUsers()
+    fetchUsers()
 })
 
+const totalCount = ref(0)
 const fetchUsers = async () => {
     loading.value = true
 
     const res = await getUsers(selectedFilters.value.toLocaleLowerCase(), currentPage.value, pageSize.value)
-    console.log(res.users)
 
     if (res.success) {
+        totalPages.value = res.totalPages || 0
+        totalCount.value = res.totalCount || 0
+
         users.value = res.users?.map((u: any) => ({
             id: u.userId,
             name: u.fullName,
@@ -418,15 +371,12 @@ const fetchUsers = async () => {
             role: u.role,
             roleColor: "bg-gray-100 text-gray-700",
             roleIcon: false,
-
             Area: u.address || "-",
             dept: "-",
-
             status: u.verified ? "Verified" : "Unverified",
             statusColor: u.verified
                 ? "border-emerald-200 text-emerald-700 bg-emerald-50"
                 : "border-yellow-200 text-yellow-700 bg-yellow-50",
-
             lastActive: u.reports?.length
                 ? new Date(u.reports[0].createdAt).toLocaleDateString()
                 : "No activity"

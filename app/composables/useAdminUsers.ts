@@ -15,7 +15,7 @@ export const useAdminUsers = () => {
         },
       });
 
-      return { success: true, users: data };
+      return { success: true, users: data.items, totalCount: data.totalCount, totalPages: data.totalPages };
     } catch (err) {
       return { success: false, err };
     }

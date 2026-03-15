@@ -1,57 +1,79 @@
 <script setup lang="ts">
 
-// State for the Area Modal
-const isAreaModalOpen = ref(false);
+const { getAllAreas, createArea } = useAdminArea()
 
-// Mock Data for areas (needed for the selection dropdown in the modal)
-const availableareas = [
-    { id: 'REG-001', name: 'Downtown Core' },
-    { id: 'REG-002', name: 'North Side Residential' },
-    { id: 'REG-003', name: 'Industrial Zone' }
-];
+const filters = ['All Areas', 'Active', 'Inactive', 'Planned', 'Maintenance']
+const currentFilter = ref('All Areas')
 
-// Areas List State
-const areas = ref([
-    {
-        id: 'AREA-101',
-        name: 'Central Business District',
-        status: 'ACTIVE',
-        image: 'https://images.unsplash.com/photo-1477959858617-67f85cf4f1df?w=600',
-        stats: { depts: 5, managers: 12, issues: 42 }
-    },
-    {
-        id: 'AREA-102',
-        name: 'Greenview Park',
-        status: 'MAINTENANCE',
-        image: 'https://images.unsplash.com/photo-1585829365235-ce302bb2b19e?w=600',
-        stats: { depts: 3, managers: 6, issues: 89 }
-    },
-    {
-        id: 'AREA-103',
-        name: 'East Pier Extension',
-        status: 'PLANNED',
-        image: 'https://images.unsplash.com/photo-1531415074968-036ba1b575da?w=600',
-        stats: { depts: 0, managers: 0, issues: 0 }
+// Computed property that automatically filters the areas based on the selected tab
+const filteredAreas = computed(() => {
+    if (currentFilter.value === 'All Areas') {
+        return areas.value
     }
-]);
+
+    return areas.value.filter((area: any) =>
+        area.status?.toLowerCase() === currentFilter.value.toLowerCase()
+    )
+})
+
+watch(currentFilter, () => {
+    currentPage.value = 1
+    fetchAreas()
+})
+
+// State for the Area Modal
+const isAreaModalOpen = ref(false)
+
+// State for API Data
+const areas = ref<any>([])
+const currentPage = ref(1)
+const pageSize = ref(5)
+const totalAreas = ref<number | undefined>(0)
+const totalPages = ref<any>(0)
+const loading = ref(true)
+
+// Fetch areas from the backend
+const fetchAreas = async () => {
+    loading.value = true
+    const response = await getAllAreas(currentPage.value, pageSize.value)
+
+    if (response.success) {
+        areas.value = response.areas
+        totalAreas.value = response.totalCount
+        totalPages.value = response.totalPages
+    } else {
+        console.error('Failed to load areas:', response.err)
+        // TODO: Add a toast notification here to alert the user of the error
+    }
+    loading.value = false
+}
+
+// Initial Fetch
+onMounted(() => {
+    fetchAreas()
+})
 
 // Logic to handle saving from the modal
-const handleSaveArea = (newAreaData: any) => {
-    // Creating a new area object from modal data
-    const newEntry: any = {
-        id: `AREA-${Math.floor(Math.random() * 900) + 100}`,
+const handleSaveArea = async (newAreaData: any) => {
+    const payload = {
         name: newAreaData.name,
-        status: 'ACTIVE', // Default for new areas
-        stats: { depts: 0, managers: 0, issues: 0 }
-    };
+        description: newAreaData.description
+    }
 
-    areas.value.push(newEntry);
-    isAreaModalOpen.value = false;
-};
+    const response = await createArea(payload)
+
+    if (response.success) {
+        isAreaModalOpen.value = false
+        await fetchAreas() // Re-fetch the list to show the newly added area
+    } else {
+        console.error('Failed to create area:', response.err)
+        // TODO: Handle error state (e.g., show an error message in the modal)
+    }
+}
 </script>
 
 <template>
-    <div class="min-h-screen bg-[#fcfcfc] p-10 font-sans">
+    <div class="min-h-screen bg-white p-10 font-sans">
 
         <header class="flex justify-between items-start mb-8">
             <div>
@@ -73,22 +95,30 @@ const handleSaveArea = (newAreaData: any) => {
         </header>
 
         <div class="flex items-center justify-between mb-10">
-            <div class="flex bg-white p-1 rounded-xl border border-gray-100 shadow-sm">
-                <button class="px-5 py-2 rounded-lg bg-primary-50 text-primary-700 font-bold text-sm">All Areas</button>
-                <button
-                    class="px-5 py-2 rounded-lg text-gray-400 text-sm font-medium hover:text-gray-600">Active</button>
-                <button
-                    class="px-5 py-2 rounded-lg text-gray-400 text-sm font-medium hover:text-gray-600">Maintenance</button>
+            <div class="flex bg-white p-1 rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
+                <button v-for="filter in filters" :key="filter" @click="currentFilter = filter" :class="[
+                    'px-5 py-2 rounded-lg text-sm transition-all whitespace-nowrap',
+                    currentFilter === filter
+                        ? 'bg-primary-50 text-primary-700 font-bold'
+                        : 'text-gray-400 font-medium hover:text-gray-600'
+                ]">
+                    {{ filter }}
+                </button>
             </div>
 
-            <div class="text-sm text-gray-400 font-medium">
-                Showing <span class="text-slate-800">{{ areas.length }}</span> zones
+            <div
+                class="bg-slate-800 text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2 shrink-0">
+                <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                {{ filteredAreas.length }} {{ filteredAreas.length === 1 ? 'Area' : 'Areas' }}
             </div>
         </div>
+        <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <v-skeleton-loader type="card" v-for="_ in 6" :key="_" class="rounded-2xl"
+                style="background: transparent"></v-skeleton-loader>
+        </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-
-            <AreaCard v-for="area in areas" :key="area.id" :Area="area" />
+        <div v-if="!loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-10">
+            <AreaCard v-for="area in filteredAreas" :key="area.id" :Area="area" />
 
             <button @click="isAreaModalOpen = true"
                 class="border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center p-10 bg-white/40 hover:bg-white hover:border-primary-400 transition-all group min-h-[350px]">
@@ -101,19 +131,19 @@ const handleSaveArea = (newAreaData: any) => {
                     Create a sub-zone to assign specialized management teams and track localized issues.
                 </p>
             </button>
-
         </div>
 
-        <AreaModal :is-open="isAreaModalOpen" :areas="availableareas" @close="isAreaModalOpen = false"
-            @save="handleSaveArea" />
+        <v-pagination v-model="currentPage" :length="totalPages" @update:modelValue="fetchAreas" active-color="primary"
+            density="comfortable"></v-pagination>
+
+        <AreaModal :is-open="isAreaModalOpen" @close="isAreaModalOpen = false" @save="handleSaveArea" />
 
     </div>
 </template>
 
 <style scoped>
-/* Optional: Smooth entry for the grid */
 .grid>* {
-    animation: slideUp 0.4s ease-out forwards;
+    animation: slideUp 0.4s ease-out forwards
 }
 
 @keyframes slideUp {

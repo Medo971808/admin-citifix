@@ -30,7 +30,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-[#f8fafc] p-6 lg:p-10 font-sans">
+    <div class="min-h-screen bg-white p-6 lg:p-10 font-sans">
         <div class="max-w-7xl mx-auto space-y-8">
 
             <div v-if="department || loading" style="background-color: #1e293b"

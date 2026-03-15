@@ -56,7 +56,7 @@ onMounted(() => {
 </script>
 
 <template>
-    <div class="min-h-screen p-6 lg:p-10 font-sans">
+    <div class="min-h-screen bg-white p-6 lg:p-10 font-sans">
         <div class="max-w-7xl mx-auto space-y-8">
 
             <div v-if="categoryStore" style="background-color: #1e293b"

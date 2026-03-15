@@ -35,16 +35,17 @@ const toggleStatus = async () => {
     if (!user.value) return;
 
     isUpdating.value = true;
-    const isCurrentlyVerified = user.value.verified;
+    const isCurrentlyActive = user.value.isActive;
 
-    // Call the correct API based on current status
-    const res = isCurrentlyVerified
+    console.log(user.value)
+
+    const res = isCurrentlyActive
         ? await deactivateUser(user.value.userId)
         : await reactivateUser(user.value.userId);
 
     if (res.success) {
         // Update the UI immediately without reloading
-        user.value.verified = !isCurrentlyVerified;
+        user.value.isActive = !isCurrentlyActive;
     } else {
         console.error("Failed to update status", res.err);
         alert("Failed to update user status.");
@@ -62,12 +63,12 @@ const deleteUser = async () => {
         const res = await deleteUserById(user.value.userId);
 
         if (res.success) {
-            // Redirect back to the users list after successful deletion
-            router.push('/users'); // Change this to your actual users list route if different
+            
+            router.push('/users');
         } else {
             console.error("Failed to delete user", res.err);
             alert("Cannot delete this user because they have linked data (like reports) in the system. Please deactivate them instead.");
-            isUpdating.value = false; // Only stop loading if it failed
+            isUpdating.value = false;
         }
     }
 };
@@ -151,8 +152,8 @@ onMounted(() => {
                     <div class="w-full grid grid-cols-2 gap-3 pt-6 border-t border-slate-700">
                         <button @click="toggleStatus" :disabled="isUpdating"
                             class="w-full py-2 px-3 rounded-lg text-sm font-bold transition-all disabled:opacity-50"
-                            :class="user.verified ? 'bg-slate-700 hover:bg-slate-600 text-white' : 'bg-emerald-600 hover:bg-emerald-500 text-white'">
-                            {{ user.verified ? 'Deactivate' : 'Reactivate' }}
+                            :class="user.isActive ? 'bg-red-600 hover:bg-red-500 text-white' : 'bg-emerald-600 hover:bg-emerald-500 text-white'">
+                            {{ user.isActive ? 'Deactivate' : 'Reactivate' }}
                         </button>
 
                         <button @click="deleteUser" :disabled="isUpdating"

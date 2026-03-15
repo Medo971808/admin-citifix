@@ -1,0 +1,217 @@
+<script setup lang="ts">
+const route = useRoute();
+const router = useRouter();
+const areaId = route.params.id as string;
+
+const { editAreaBoundaries, getAreaById } = useAdminArea();
+
+// Map configuration
+const zoom = ref(13);
+const center = ref<any>([31.4550, 31.6900]); // Default center
+const polygonPoints = ref<[number, number][]>([]);
+
+// Loading states
+const isLoadingData = ref(true);
+const isSaving = ref(false);
+
+// Fetch existing coordinates when the page loads
+onMounted(async () => {
+    isLoadingData.value = true;
+
+    const response = await getAreaById(areaId);
+
+    if (response.success && response.area?.coordinates?.length > 0) {
+        // Sort coordinates by 'order' just to be safe, then map to [lat, lng] array
+        const sortedCoords = [...response.area.coordinates].sort((a, b) => a.order - b.order);
+        polygonPoints.value = sortedCoords.map(coord => [coord.latitude, coord.longitude]);
+
+        // Dynamically update the map center to the first point of the polygon
+        if (polygonPoints.value.length > 0) {
+            const totalPoints = polygonPoints.value.length;
+
+            const sumLat = polygonPoints.value.reduce((sum, point) => sum + point[0], 0);
+            const sumLng = polygonPoints.value.reduce((sum, point) => sum + point[1], 0);
+
+            center.value = [sumLat / totalPoints, sumLng / totalPoints];
+        }
+    }
+
+    isLoadingData.value = false;
+});
+
+const onMapClick = (event: any) => {
+    const newPoint: [number, number] = [event.latlng.lat, event.latlng.lng];
+    polygonPoints.value = [...polygonPoints.value, newPoint];
+};
+
+const removePoint = (index: number) => {
+    polygonPoints.value = polygonPoints.value.filter((_, i) => i !== index);
+};
+
+// Format payload and send to backend
+const saveBoundaries = async () => {
+    if (polygonPoints.value.length < 3) return;
+
+    isSaving.value = true;
+
+    // Format to match your API DTO
+    const payload = polygonPoints.value.map((point, index) => ({
+        order: index,
+        latitude: point[0],
+        longitude: point[1]
+    }));
+
+    // Call API
+    const response = await editAreaBoundaries({
+        areaId: areaId,
+        boundaries: payload
+    });
+
+    if (response.success) {
+        // Navigate back to the area details page on success
+        router.push(`/areas/${areaId}`);
+    } else {
+        console.error('Failed to save boundaries:', response.err);
+        alert('Failed to save boundaries. Please check your connection and try again.');
+    }
+
+    isSaving.value = false;
+};
+</script>
+
+<template>
+    <div class="min-h-screen bg-white p-6 lg:p-10 font-sans flex flex-col gap-6">
+
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
+            <div class="flex items-center gap-4">
+                <button @click="$router.back()"
+                    class="w-10 h-10 flex items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-slate-800 transition-all shadow-sm active:scale-95"
+                    title="Go Back">
+                    <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
+                        stroke="currentColor" class="w-5 h-5">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
+                    </svg>
+                </button>
+
+                <div>
+                    <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Edit Area Boundaries</h1>
+                    <p class="text-sm text-gray-500 mt-1">
+                        Editing geographic boundaries for Area ID: <span class="font-mono font-bold">{{ areaId }}</span>
+                    </p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-3">
+                <button @click="polygonPoints = []" :disabled="isSaving"
+                    class="px-5 py-2.5 rounded-xl border border-gray-200 text-gray-600 font-bold hover:bg-gray-50 transition-all disabled:opacity-50">
+                    Clear Polygon
+                </button>
+
+                <button @click="saveBoundaries" :disabled="polygonPoints.length < 3 || isSaving"
+                    :class="['px-6 py-2.5 rounded-xl font-bold shadow-lg transition-all active:scale-95 flex items-center gap-2',
+                        polygonPoints.length < 3 || isSaving ? 'bg-gray-300 text-gray-500 cursor-not-allowed shadow-none' : 'bg-primary-500 hover:bg-primary-600 text-white shadow-primary-500/30']">
+
+                    <span v-if="isSaving"
+                        class="w-4 h-4 border-2 border-gray-400 border-t-white rounded-full animate-spin"></span>
+                    {{ isSaving ? 'Saving...' : 'Save Boundaries' }}
+                </button>
+            </div>
+        </header>
+
+        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 flex-grow h-[calc(100vh-180px)]">
+
+            <div
+                class="lg:col-span-3 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden relative z-0">
+                <ClientOnly fallback="Loading map...">
+                    <LMap v-model:zoom="zoom" v-model:center="center" :use-global-leaflet="false" @click="onMapClick">
+                        <LTileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" layer-type="base"
+                            name="OpenStreetMap" />
+
+                        <LPolyline v-if="polygonPoints.length === 2" :lat-lngs="polygonPoints" color="#3b82f6"
+                            :weight="3" />
+
+                        <LPolygon v-if="polygonPoints.length >= 3" :lat-lngs="polygonPoints" color="#3b82f6"
+                            fill-color="#3b82f6" :fill-opacity="0.3" :weight="3" />
+
+                        <LCircleMarker v-for="(point, index) in polygonPoints" :key="index" :lat-lng="point" :radius="6"
+                            color="#ffffff" :weight="2" fill-color="#3b82f6" :fill-opacity="1">
+                            <LTooltip>Point {{ index + 1 }}</LTooltip>
+                        </LCircleMarker>
+                    </LMap>
+                </ClientOnly>
+
+                <div
+                    class="absolute top-4 left-1/2 -translate-x-1/2 z-[1000] bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-md border border-gray-100 text-sm font-medium text-slate-700 pointer-events-none flex items-center gap-2">
+                    <span v-if="polygonPoints.length === 0">👆 Click map to set starting point</span>
+                    <span v-else-if="polygonPoints.length === 1">📏 Click again to draw a line</span>
+                    <span v-else-if="polygonPoints.length === 2">📐 Click a third time to close the shape</span>
+                    <span v-else class="text-emerald-600">✅ Polygon established. Keep clicking to refine shape.</span>
+                </div>
+            </div>
+
+            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col h-full overflow-hidden">
+                <div class="flex items-center justify-between mb-4">
+                    <h3 class="font-bold text-slate-800 text-lg">Coordinates</h3>
+                    <span
+                        :class="['text-[10px] font-bold px-2 py-1 rounded-md', polygonPoints.length >= 3 ? 'bg-primary-50 text-primary-600' : 'bg-amber-50 text-amber-600']">
+                        {{ polygonPoints.length }} Points
+                    </span>
+                </div>
+
+                <p v-if="polygonPoints.length < 3"
+                    class="text-xs text-amber-500 font-medium mb-4 bg-amber-50 p-3 rounded-lg border border-amber-100">
+                    ⚠️ A valid polygon requires at least 3 points.
+                </p>
+
+                <div class="flex-grow overflow-y-auto pr-2 space-y-2 custom-scrollbar">
+
+                    <div v-if="polygonPoints.length === 0" class="text-center p-4 text-gray-400 text-sm mt-10">
+                        No coordinates set yet. Start clicking on the map!
+                    </div>
+
+                    <div v-for="(point, index) in polygonPoints" :key="index"
+                        class="flex items-center justify-between p-3 rounded-xl border border-gray-100 bg-gray-50/50 hover:border-gray-200 transition-colors group">
+
+                        <div class="flex items-center gap-3">
+                            <span
+                                class="w-6 h-6 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-[10px] font-bold text-slate-500">
+                                {{ index + 1 }}
+                            </span>
+                            <div class="flex flex-col">
+                                <span class="text-[10px] font-mono text-slate-600">Lat: {{ point[0].toFixed(5) }}</span>
+                                <span class="text-[10px] font-mono text-slate-600">Lng: {{ point[1].toFixed(5) }}</span>
+                            </div>
+                        </div>
+
+                        <button @click="removePoint(index)"
+                            class="text-gray-300 hover:text-red-500 transition-colors p-1" title="Remove point">
+                            ✕
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+        </div>
+    </div>
+</template>
+
+<style scoped>
+.leaflet-container {
+    height: 100%;
+    width: 100%;
+    z-index: 10;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+    width: 4px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #e2e8f0;
+    border-radius: 4px;
+}
+</style>

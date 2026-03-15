@@ -1,43 +1,107 @@
 <script setup lang="ts">
-interface Area {
-    id: string;
-    name: string;
-    status: 'ACTIVE' | 'MAINTENANCE' | 'PLANNED';
-    image?: string;
-    stats: { depts: number; managers: number; issues: number };
+interface Coordinate {
+    order: number;
+    latitude: number;
+    longitude: number;
 }
 
-defineProps<{ Area: Area }>();
+interface Area {
+    id: number;
+    name: string;
+    description: string;
+    managerId: number;
+    managerName: string;
+    status: string;
+    coordinates: Coordinate[];
+}
 
-const statusMap = {
+const props = defineProps<{ Area: Area }>();
+
+const { getAreaDepartments } = useAdminArea();
+
+// Local State for fetched stats
+const isFetchingStats = ref(true);
+const departmentCount = ref(0);
+const workersList = ref<any[]>([]); // To power the avatars
+
+onMounted(async () => {
+    isFetchingStats.value = true;
+
+    // Fetch departments for this specific area
+    const response = await getAreaDepartments(props.Area.id, 1, 100);
+
+    if (response.success && response.departments) {
+        departmentCount.value = response.totalCount || response.departments.length;
+
+        // Flatten all workers from all departments into a single array for the count & avatars
+        workersList.value = response.departments.reduce((acc: any[], dept: any) => {
+            return acc.concat(dept.workers || []);
+        }, []);
+    }
+
+    isFetchingStats.value = false;
+});
+
+const statusMap: Record<string, string> = {
     ACTIVE: 'bg-primary-500 text-white',
+    INACTIVE: 'bg-red-500 text-white',
     MAINTENANCE: 'bg-amber-500 text-white',
     PLANNED: 'bg-sky-500 text-white'
 };
+
+const currentStatus = computed(() => props.Area.status?.toUpperCase() || 'PLANNED');
 </script>
 
 <template>
-    <div
-        class="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 flex flex-col h-full transition-all hover:shadow-md">
-        <div class="h-40 bg-cover bg-center relative flex items-end p-4"
-            :style="Area.image ? `background-image: url(${Area.image})` : 'background-color: #f3f4f6'">
-            <div v-if="Area.image" class="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent"></div>
+    <div @click="navigateTo(`/areas/${Area.id}`)"
+        class="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 flex flex-col h-full transition-all hover:shadow-md cursor-pointer">
+        <div class="h-40 bg-cover bg-center relative flex items-end p-4 bg-[#1e293b] text-white">
+
             <span
-                :class="['absolute top-3 right-3 text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider', statusMap[Area.status]]">
-                {{ Area.status }}
+                :class="['absolute top-3 right-3 text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider', statusMap[currentStatus] || 'bg-gray-500 text-white']">
+                {{ currentStatus }}
             </span>
-            <div class="relative z-10 text-white">
-                <h3 class="text-lg font-bold">{{ Area.name }}</h3>
-                <p class="text-[10px] opacity-80 uppercase font-mono">ID: {{ Area.id }}</p>
+
+            <div class="relative z-10 flex flex-col gap-1.5 w-full">
+                <div class="flex items-center">
+                    <span
+                        class="text-[10px] font-mono font-bold tracking-widest uppercase opacity-75 flex items-center gap-1.5">
+                        ID: {{ Area.id }}
+                    </span>
+                </div>
+
+                <div>
+                    <h3 class="text-xl font-extrabold tracking-tight leading-tight mb-1">
+                        {{ Area.name }}
+                    </h3>
+                    <p class="text-sm font-medium opacity-85 line-clamp-2 leading-relaxed max-w-[95%]">
+                        {{ Area.description }}
+                    </p>
+                </div>
             </div>
         </div>
 
         <div class="p-5 flex flex-col flex-grow">
-            <div v-if="Area.status !== 'PLANNED'" class="grid grid-cols-3 gap-2 mb-6 text-center">
-                <div v-for="(val, key) in Area.stats" :key="key" class="bg-gray-50 p-2 rounded-xl">
-                    <p class="text-lg font-bold" :class="key === 'issues' ? 'text-red-500' : 'text-slate-800'">{{ val }}
+            <div v-if="currentStatus !== 'PLANNED'" class="grid grid-cols-3 gap-2 mb-6 text-center">
+
+                <div class="bg-gray-50 p-2 rounded-xl flex flex-col justify-center min-h-[64px]">
+                    <div v-if="isFetchingStats" class="w-6 h-6 bg-gray-200 animate-pulse rounded mx-auto mb-1"></div>
+                    <p v-else class="text-lg font-bold text-slate-800">{{ departmentCount }}</p>
+                    <p class="text-[9px] text-gray-400 font-bold uppercase">Depts</p>
+                </div>
+
+                <div class="bg-gray-50 p-2 rounded-xl flex flex-col justify-center min-h-[64px]">
+                    <div v-if="isFetchingStats" class="w-6 h-6 bg-gray-200 animate-pulse rounded mx-auto mb-1"></div>
+                    <p v-else class="text-lg font-bold text-slate-800">{{ workersList.length }}</p>
+                    <p class="text-[9px] text-gray-400 font-bold uppercase">Workers</p>
+                </div>
+
+                <div
+                    class="bg-gray-50 p-2 rounded-xl flex flex-col justify-center items-center overflow-hidden min-h-[64px]">
+                    <p class="text-xs font-bold text-slate-800 truncate w-full" :title="Area.managerName">
+                        {{ Area.managerName?.split(' ')[0] || 'N/A' }}
                     </p>
-                    <p class="text-[9px] text-gray-400 font-bold uppercase">{{ key }}</p>
+                    <p class="text-[9px] text-gray-400 font-bold uppercase">Manager</p>
                 </div>
             </div>
 
@@ -50,15 +114,23 @@ const statusMap = {
                 </div>
             </div>
 
-            <div v-if="Area.status !== 'PLANNED'" class="mt-auto flex justify-between items-center">
+            <div v-if="currentStatus !== 'PLANNED'" class="mt-auto flex justify-between items-center">
                 <div class="flex -space-x-2">
-                    <div v-for="i in 2" :key="i"
-                        class="w-8 h-8 rounded-full border-2 border-white bg-gray-200 overflow-hidden">
-                        <img :src="`https://i.pravatar.cc/100?u=${Area.id}${i}`" alt="user" />
-                    </div>
-                    <div
-                        class="w-8 h-8 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center text-[10px] font-bold text-gray-500">
-                        +4</div>
+                    <div v-if="isFetchingStats"
+                        class="w-8 h-8 rounded-full border-2 border-white bg-gray-200 animate-pulse"></div>
+                    <template v-else>
+                        <div v-for="worker in workersList.slice(0, 3)" :key="worker.workerId"
+                            class="w-8 h-8 rounded-full border-2 border-white bg-gray-200 overflow-hidden"
+                            :title="worker.fullName">
+                            <img :src="`https://ui-avatars.com/api/?name=${worker.fullName}&background=random`"
+                                alt="worker avatar" />
+                        </div>
+
+                        <div v-if="workersList.length > 3"
+                            class="w-8 h-8 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center text-[10px] font-bold text-gray-500">
+                            +{{ workersList.length - 3 }}
+                        </div>
+                    </template>
                 </div>
                 <button class="text-primary-600 font-bold text-sm flex items-center gap-1 hover:text-primary-800">
                     View Details <span class="text-lg">→</span>
