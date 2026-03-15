@@ -2,7 +2,7 @@
 interface Department {
     id: string;
     name: string;
-    status: 'Active' | 'RESTRUCTURING' | 'Planned';
+    status: 'Active' | 'InActive';
     image?: string;
     stats: { staff: number; managers: number; issues: number };
     description: string;
@@ -13,19 +13,15 @@ defineProps<{ Department: Department }>();
 // Upgraded to use translucent glassmorphism effects with subtle rings
 const statusMap = {
     Active: 'bg-emerald-500/90 text-white shadow-sm ring-1 ring-emerald-400/30 backdrop-blur-md',
-    RESTRUCTURING: 'bg-amber-500/90 text-white shadow-sm ring-1 ring-amber-400/30 backdrop-blur-md',
-    Planned: 'bg-blue-500/90 text-white shadow-sm ring-1 ring-blue-400/30 backdrop-blur-md'
+    InActive: 'bg-red-500 text-white shadow-sm ring-1 ring-blue-400/30 backdrop-blur-md'
 };
 </script>
 
 <template>
-    <div
-        class="group relative bg-white rounded-3xl overflow-hidden flex flex-col h-full border border-slate-200/60 shadow-sm hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] hover:border-blue-200 transition-all duration-300 hover:-translate-y-1">
+    <div @click="navigateTo(`/departments/${Department.id}`)"
+        class="group relative cursor-pointer bg-white rounded-3xl overflow-hidden flex flex-col h-full border border-slate-200/60 shadow-sm hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] hover:border-blue-200 transition-all duration-300 hover:-translate-y-1">
 
-        <div class="h-44 bg-cover bg-center relative flex items-end p-6"
-            :style="Department.image ? `background-image: url(${Department.image})` : 'background-color: #1e293b'">
-
-            <div class="absolute inset-0 bg-gradient-to-t from-slate-900/90 via-slate-900/40 to-transparent"></div>
+        <div class="h-44 bg-cover bg-center relative flex items-end p-6" style="background-color: rgb(50, 50, 50)">
 
             <span
                 :class="['absolute top-3 right-3 text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider', statusMap[Department.status] || 'bg-gray-500 text-white']">
@@ -47,7 +43,7 @@ const statusMap = {
                 {{ Department.description }}
             </p>
 
-            <div v-if="Department.status !== 'Planned'" class="grid grid-cols-3 gap-3 mb-6">
+            <div v-if="Department.status !== 'InActive'" class="grid grid-cols-3 gap-3 mb-6">
                 <div v-for="(val, key) in Department.stats" :key="key"
                     class="bg-slate-50/50 border border-slate-100 p-3 rounded-2xl flex flex-col items-center justify-center group-hover:bg-slate-50 transition-colors">
                     <p class="text-xl font-black mb-0.5"
@@ -73,7 +69,7 @@ const statusMap = {
                 </div>
             </div>
 
-            <div v-if="Department.status !== 'Planned'"
+            <div v-if="Department.status !== 'InActive'"
                 class="pt-5 border-t border-slate-100 flex justify-between items-center mt-auto">
 
                 <div class="flex -space-x-2.5">

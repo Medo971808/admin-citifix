@@ -2,19 +2,23 @@
 const props = defineProps<{
     isOpen: boolean;
     initialData?: any; // Fixes the Vue extraneous prop warning
-}>();
+    currentDepartmentId?: any;
+    currentDepartmentName?: any;
+}>()
 
-const emit = defineEmits(['close', 'save']);
+const emit = defineEmits(['close', 'save'])
 
-const departmentsStore = useState<any>("departmentsItems", () => []);
-
+const departmentsStore = useState<any>("departmentsItems", () => [])
 // 1. Single form state for both Creating and Editing
 const form = ref({
     id: null as string | number | null,
     name: '',
     description: '',
     departmentId: '',
-});
+})
+
+const currentDepartmentId = computed(() => props.currentDepartmentId);
+const currentDepartmentName = computed(() => props.currentDepartmentName);
 
 // 2. Watch for modal open to populate or clear the form
 watch(() => props.isOpen, (newVal) => {
@@ -32,17 +36,17 @@ watch(() => props.isOpen, (newVal) => {
             form.value = { id: null, name: '', description: '', departmentId: '' };
         }
     }
-});
+})
 
 const closeModal = () => {
-    emit('close');
-};
+    emit('close')
+}
 
 const handleSave = () => {
     // 3. Single save handler
-    emit('save', { ...form.value });
-    closeModal();
-};
+    emit('save', { ...form.value })
+    closeModal()
+}
 </script>
 
 <template>
@@ -89,13 +93,19 @@ const handleSave = () => {
                             <label class="block text-[10px] font-bold text-slate-500 uppercase mb-2 tracking-widest">
                                 Select Department
                             </label>
+
                             <select v-model="form.departmentId"
                                 class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all text-slate-800 font-medium appearance-none cursor-pointer">
-                                <option value="" disabled>Choose a department...</option>
-                                <option v-for="dept in departmentsStore" :key="dept.id" :value="dept.id">
+
+                                <option :disabled="!form.id" :value="form.id ? currentDepartmentId : ''">
+                                    {{ form.id ? currentDepartmentName : 'Choose a department...' }}
+                                </option>
+
+                                <option v-for="dept in departmentsStore.departments" :key="dept.id" :value="dept.id">
                                     {{ dept.name }}
                                 </option>
                             </select>
+
                         </div>
 
                         <div v-if="!form.id"

@@ -55,7 +55,7 @@ const currentStatus = computed(() => props.Area.status?.toUpperCase() || 'PLANNE
 <template>
     <div @click="navigateTo(`/areas/${Area.id}`)"
         class="bg-white rounded-2xl overflow-hidden shadow-sm border border-gray-100 flex flex-col h-full transition-all hover:shadow-md cursor-pointer">
-        <div class="h-40 bg-cover bg-center relative flex items-end p-4 bg-[#1e293b] text-white">
+        <div class="h-40 bg-cover bg-center relative flex items-end p-4 text-white" style="background-color: rgb(50, 50, 50)">
 
             <span
                 :class="['absolute top-3 right-3 text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider', statusMap[currentStatus] || 'bg-gray-500 text-white']">
@@ -132,8 +132,13 @@ const currentStatus = computed(() => props.Area.status?.toUpperCase() || 'PLANNE
                         </div>
                     </template>
                 </div>
-                <button class="text-primary-600 font-bold text-sm flex items-center gap-1 hover:text-primary-800">
-                    View Details <span class="text-lg">→</span>
+                <button class="inline-flex items-center gap-1.5 text-[11px] font-black text-blue-600 uppercase tracking-widest hover:text-blue-800 transition-colors">
+                    Details
+                    <svg xmlns="http://www.w3.org/2000/svg"
+                        class="w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none"
+                        stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M5 12h14m-7-7 7 7-7 7" />
+                    </svg>
                 </button>
             </div>
         </div>

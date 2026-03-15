@@ -5,6 +5,30 @@ const isDeptModalOpen = ref(false)
 const loading = ref(false)
 const departments = ref<any>([])
 
+// --- Filtering State ---
+const filters = ['All Departments', 'Active', 'Inactive']
+const currentFilter = ref('All Departments')
+
+// Computed property that automatically filters the departments based on the selected tab
+const filteredDepartments = computed(() => {
+    if (currentFilter.value === 'All Departments') {
+        return departments.value
+    }
+
+    return departments.value.filter((dept: any) => {
+        // Adjust this condition based on how your backend sends status!
+        if (typeof dept.status === 'string') {
+            return dept.status.toLowerCase() === currentFilter.value.toLowerCase()
+        }
+
+        // If it sends a boolean like isActive: true/false:
+        if (currentFilter.value === 'Active') return dept.isActive === true;
+        if (currentFilter.value === 'Inactive') return dept.isActive === false;
+
+        return false;
+    })
+})
+
 // --- Pagination State ---
 const currentPage = ref(1)
 const pageSize = ref(5)
@@ -29,11 +53,18 @@ const loadDepartments = async () => {
     loading.value = false
 }
 
+// Watch for filter changes to reset pagination (if filtering via API)
+watch(currentFilter, () => {
+    currentPage.value = 1
+    loadDepartments()
+})
+
 const handleSaveDept = async (data: { name: string; description: string }) => {
     await createDepartment(data)
 
     // Jump to page 1 to see the newly created department
     currentPage.value = 1
+    currentFilter.value = 'All Departments'; // Reset filter to show the new item
     await loadDepartments()
 
     isDeptModalOpen.value = false
@@ -47,34 +78,57 @@ onMounted(() => {
 <template>
     <div class="min-h-screen bg-white p-10 font-sans">
 
-        <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-12">
+        <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
             <div>
                 <div class="flex items-center gap-3">
                     <h1 class="text-3xl font-bold text-slate-900">Department Management</h1>
-                    <div
-                        class="bg-slate-800 text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
+                    <div style="background-color: rgb(50, 50, 50)"
+                        class="text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                        {{ totalCount }} Departments
+                        {{ filteredDepartments.length }} {{ filteredDepartments.length === 1 ? 'Department' :
+                        'Departments' }}
                     </div>
                 </div>
                 <p class="text-slate-500 text-sm mt-1">Manage and monitor all administrative departments.</p>
             </div>
-            <button @click="isDeptModalOpen = true"
-                class="bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-primary-500/30 transition-all flex items-center gap-2 shrink-0">
-                <span class="text-xl">+</span> Add New Department
-            </button>
+
+            <div class="flex items-center gap-4">
+                <button @click="isDeptModalOpen = true"
+                    class="bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-primary-500/30 transition-all flex items-center gap-2 shrink-0">
+                    <span class="text-xl">+</span> Add New Department
+                </button>
+            </div>
         </header>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8" v-if="loading">
+        <div class="flex items-center justify-between mb-10">
+            <div class="flex bg-white p-1 rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
+                <button v-for="filter in filters" :key="filter" @click="currentFilter = filter" :class="[
+                    'px-5 py-2 rounded-lg text-sm transition-all whitespace-nowrap',
+                    currentFilter === filter
+                        ? 'bg-primary-50 text-primary-700 font-bold'
+                        : 'text-gray-400 font-medium hover:text-gray-600'
+                ]">
+                    {{ filter }}
+                </button>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-10" v-if="loading">
             <v-skeleton-loader type="card" v-for="_ in 6" :key="_" class="rounded-3xl"
                 style="background: transparent;"></v-skeleton-loader>
         </div>
 
         <template v-else-if="departments?.length && !loading">
             <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-10">
-                <DepartmentCard v-for="dept in departments" :key="dept.id" :Department="dept" :id="dept.id" />
 
-                <button @click="isDeptModalOpen = true"
+                <DepartmentCard v-for="dept in filteredDepartments" :key="dept.id" :Department="dept" :id="dept.id" />
+
+                <div v-if="filteredDepartments.length === 0" class="col-span-full py-12 text-center text-slate-500">
+                    <span class="text-4xl block mb-3">📭</span>
+                    <p class="font-bold text-lg text-slate-700">No {{ currentFilter.toLowerCase() }} found.</p>
+                </div>
+
+                <button v-if="filteredDepartments.length > 0" @click="isDeptModalOpen = true"
                     class="border-2 border-dashed border-slate-200 rounded-3xl flex flex-col items-center justify-center p-10 bg-white/40 hover:bg-white hover:border-primary-400 transition-all group min-h-[350px]">
                     <div
                         class="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-primary-50 transition-all shadow-sm">
@@ -86,26 +140,26 @@ onMounted(() => {
                     </p>
                 </button>
             </div>
-
         </template>
-        
+
         <div v-else
-        class="flex flex-col items-center justify-center py-24 text-center bg-white rounded-3xl border border-dashed border-slate-200 mt-8">
-        <div
-        class="w-20 h-20 bg-slate-50 shadow-inner rounded-2xl flex items-center justify-center text-4xl mb-5 border border-slate-100">
-        🏢</div>
+            class="flex flex-col items-center justify-center py-24 text-center bg-white rounded-3xl border border-dashed border-slate-200 mt-8">
+            <div
+                class="w-20 h-20 bg-slate-50 shadow-inner rounded-2xl flex items-center justify-center text-4xl mb-5 border border-slate-100">
+                🏢
+            </div>
             <h3 class="text-xl font-bold text-slate-800">No Departments Yet</h3>
             <p class="text-slate-400 text-sm mt-2 max-w-sm">Start by creating your first department to organize your
                 resources.
             </p>
             <button @click="isDeptModalOpen = true"
-            class="mt-6 bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-sm transition-colors">
+                class="mt-6 bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-sm transition-colors">
                 Create Department
             </button>
         </div>
-        
-        <v-pagination v-model="currentPage" :length="totalPages" @update:modelValue="loadDepartments"
-            active-color="primary" density="comfortable"></v-pagination>
+
+        <v-pagination v-if="totalPages > 0" v-model="currentPage" :length="totalPages"
+            @update:modelValue="loadDepartments" active-color="primary" density="comfortable"></v-pagination>
 
         <DepartmentModal :isOpen="isDeptModalOpen" @close="isDeptModalOpen = false" @save="handleSaveDept" />
 

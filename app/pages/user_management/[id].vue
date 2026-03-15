@@ -54,25 +54,6 @@ const toggleStatus = async () => {
     isUpdating.value = false;
 };
 
-const deleteUser = async () => {
-    if (!user.value) return;
-
-    if (confirm('Are you sure you want to delete this user? This action cannot be undone.')) {
-        isUpdating.value = true;
-
-        const res = await deleteUserById(user.value.userId);
-
-        if (res.success) {
-            
-            router.push('/users');
-        } else {
-            console.error("Failed to delete user", res.err);
-            alert("Cannot delete this user because they have linked data (like reports) in the system. Please deactivate them instead.");
-            isUpdating.value = false;
-        }
-    }
-};
-
 // ------------------------------
 
 const formatDate = (dateString: string) => {
@@ -97,6 +78,27 @@ const reportsTitle = computed(() => {
 onMounted(() => {
     fetchUserDetails();
 });
+
+// Delete User
+const isDeleteModalOpen = ref(false);
+const isDeleting = ref(false);
+
+const promptDeleteUser = () => {
+    isDeleteModalOpen.value = true;
+};
+
+const executeDeleteUser = async () => {
+    isDeleting.value = true;
+    const res = await deleteUserById(user.value.userId) as any
+
+    if (res === 'User deleted successfully.') {
+        router.push('/user_management')
+    } else {
+        alert("Failed to delete User.")
+        isDeleting.value = false
+        isDeleteModalOpen.value = false
+    }
+};
 </script>
 
 <template>
@@ -120,7 +122,8 @@ onMounted(() => {
             <v-skeleton-loader type="card" style="background: transparent;"></v-skeleton-loader>
         </div>
 
-        <div v-else-if="!user" class="bg-[#1e293b] rounded-2xl p-10 text-center text-white shadow-sm">
+        <div v-else-if="!user" class="rounded-2xl p-10 text-center text-white shadow-sm"
+            style="background-color: rgb(50, 50, 50)">
             <span class="text-4xl mb-4 block">🔍</span>
             <h3 class="text-lg font-bold">User Not Found</h3>
             <p class="mt-1">The user you are looking for does not exist or could not be loaded.</p>
@@ -129,8 +132,8 @@ onMounted(() => {
         <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-8">
 
             <div class="lg:col-span-1 space-y-6">
-                <div
-                    class="bg-[#1e293b] text-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col items-center text-center">
+                <div style="background-color: rgb(50, 50, 50)"
+                    class="text-white rounded-2xl p-6 border border-gray-100 shadow-sm flex flex-col items-center text-center">
                     <img :src="user.profileImage || '/images/users.png'"
                         class="w-24 h-24 rounded-full border-4 border-gray-50 object-cover mb-4" alt="Profile" />
 
@@ -156,14 +159,15 @@ onMounted(() => {
                             {{ user.isActive ? 'Deactivate' : 'Reactivate' }}
                         </button>
 
-                        <button @click="deleteUser" :disabled="isUpdating"
+                        <button @click="promptDeleteUser" :disabled="isUpdating"
                             class="w-full py-2 px-3 bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500 hover:text-white rounded-lg text-sm font-bold transition-all disabled:opacity-50">
                             Delete User
                         </button>
                     </div>
                 </div>
 
-                <div class="bg-[#1e293b] text-white rounded-2xl p-6 border border-gray-100 shadow-sm">
+                <div class="text-white rounded-2xl p-6 border border-gray-100 shadow-sm"
+                    style="background-color: rgb(50, 50, 50)">
                     <h3 class="font-bold mb-4 pb-4 border-b border-gray-50">Personal Details</h3>
                     <div class="space-y-4">
                         <div>
@@ -190,7 +194,8 @@ onMounted(() => {
                         </div>
 
                         <div v-if="user.departmentId || user.areaId || user.role === 'Manager'"
-                            class="grid grid-cols-2 gap-4 pt-4 border-t border-gray-50 bg-[#1e293b]">
+                            class="grid grid-cols-2 gap-4 pt-4 border-t border-gray-50"
+                            style="background-color: rgb(50, 50, 50)">
                             <div v-if="user.departmentId">
                                 <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">Worker Dept ID</p>
                                 <p class="text-sm font-bold text-primary-600">#{{ user.departmentId }}</p>
@@ -210,7 +215,8 @@ onMounted(() => {
 
             <div class="lg:col-span-2">
                 <div v-if="user.role === 'Manager'"
-                    class="bg-[#1e293b] text-white rounded-2xl p-6 border border-gray-100 shadow-sm min-h-full">
+                    class="text-white rounded-2xl p-6 border border-gray-100 shadow-sm min-h-full"
+                    style="background-color: rgb(50, 50, 50)">
                     <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-50">
                         <h3 class="font-bold text-lg">Managed Departments</h3>
                         <span class="bg-primary-50 text-primary-700 text-xs font-bold px-3 py-1 rounded-full">
@@ -247,7 +253,8 @@ onMounted(() => {
                     </div>
                 </div>
 
-                <div v-else class="bg-[#1e293b] text-white rounded-2xl p-6 border border-gray-100 shadow-sm min-h-full">
+                <div v-else class="text-white rounded-2xl p-6 border border-gray-100 shadow-sm min-h-full"
+                    style="background-color: rgb(50, 50, 50)">
                     <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-50">
                         <h3 class="font-bold text-lg">{{ reportsTitle }}</h3>
                         <span class="bg-primary-50 text-primary-700 text-xs font-bold px-3 py-1 rounded-full">
@@ -270,7 +277,7 @@ onMounted(() => {
                                     {{ report.status }}
                                 </span>
                                 <span class="text-[10px] text-gray-400 font-medium">{{ formatDate(report.createdAt)
-                                }}</span>
+                                    }}</span>
                             </div>
 
                             <h4 class="font-bold text-sm mb-1 truncate">{{ report.title || 'Untitled Report' }}</h4>
@@ -290,5 +297,44 @@ onMounted(() => {
             </div>
 
         </div>
+
+        <Teleport to="body">
+            <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="opacity-0 translate-y-4"
+                enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-200 ease-in"
+                leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-4">
+
+                <div v-if="isDeleteModalOpen" @click.self="isDeleteModalOpen = false"
+                    class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+
+                    <div
+                        class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100 text-center p-8">
+                        <div
+                            class="w-20 h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-4xl mx-auto mb-6 border-8 border-red-50/50">
+                            ⚠️
+                        </div>
+
+                        <h3 class="text-2xl font-bold text-slate-800 mb-2">Delete User?</h3>
+                        <p class="text-sm text-gray-500 leading-relaxed mb-8">
+                            Are you sure you want to permanently delete user <strong class="text-slate-700">{{ user.fullName
+                                }}</strong>? This action cannot be undone.
+                        </p>
+
+                        <div class="flex items-center gap-3 w-full">
+                            <button @click="isDeleteModalOpen = false" :disabled="isDeleting"
+                                class="flex-1 py-3 rounded-xl font-bold text-gray-500 bg-gray-50 hover:bg-gray-100 hover:text-slate-700 transition-colors disabled:opacity-50">
+                                Cancel
+                            </button>
+                            <button @click="executeDeleteUser" :disabled="isDeleting"
+                                class="flex-1 py-3 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 shadow-lg shadow-red-500/30 transition-all active:scale-95 disabled:opacity-70 flex items-center justify-center gap-2">
+                                <span v-if="isDeleting"
+                                    class="w-4 h-4 border-2 border-red-200 border-t-white rounded-full animate-spin"></span>
+                                {{ isDeleting ? 'Deleting...' : 'Yes, Delete' }}
+                            </button>
+                        </div>
+                    </div>
+
+                </div>
+            </Transition>
+        </Teleport>
     </div>
 </template>

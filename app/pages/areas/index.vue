@@ -77,7 +77,15 @@ const handleSaveArea = async (newAreaData: any) => {
 
         <header class="flex justify-between items-start mb-8">
             <div>
-                <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Areas Management</h1>
+                <div class="flex items-center gap-3 mb-2">
+                    <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Areas Management</h1>
+
+                    <div style="background-color: rgb(50, 50, 50)"
+                        class="text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2 shrink-0">
+                        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                        {{ filteredAreas.length }} {{ filteredAreas.length === 1 ? 'Area' : 'Areas' }}
+                    </div>
+                </div>
                 <p class="text-sm text-gray-500 mt-1">Configure and monitor specific zones within your active areas.
                 </p>
             </div>
@@ -106,11 +114,6 @@ const handleSaveArea = async (newAreaData: any) => {
                 </button>
             </div>
 
-            <div
-                class="bg-slate-800 text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2 shrink-0">
-                <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                {{ filteredAreas.length }} {{ filteredAreas.length === 1 ? 'Area' : 'Areas' }}
-            </div>
         </div>
         <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <v-skeleton-loader type="card" v-for="_ in 6" :key="_" class="rounded-2xl"

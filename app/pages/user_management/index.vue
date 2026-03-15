@@ -29,8 +29,6 @@
                         <span
                             class="absolute top-2 right-2 w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
                     </button>
-                    <img src="https://i.pravatar.cc/150?u=admin"
-                        class="w-10 h-10 rounded-full border border-gray-200" />
                 </div>
             </div>
         </header>
@@ -87,8 +85,8 @@
                 <div class="flex justify-between items-start md:items-center mb-6 gap-4">
                     <div class="flex items-center gap-3">
                         <h2 class="text-xl font-bold text-gray-900">All Users</h2>
-                        <div
-                            class="bg-slate-800 text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
+                        <div style="background-color: rgb(50, 50, 50)"
+                            class="text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
                             <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
                             {{ (totalCount > 1) ? `${totalCount} users` : `${totalCount} user` }}
                         </div>
@@ -340,8 +338,6 @@ const loading = ref(false)
 const currentPage = ref(1)
 const pageSize = ref(5)
 const totalPages = ref(0)
-const paginationStart = computed(() => (currentPage.value - 1) * pageSize.value + 1)
-const paginationEnd = computed(() => Math.min(currentPage.value * pageSize.value, totalCount.value))
 
 // Get Users
 onMounted(() => {

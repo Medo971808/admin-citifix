@@ -75,7 +75,7 @@ const fetchAllData = async () => {
     isLoading.value = false;
 };
 
-onMounted(fetchAllData);
+onMounted(() => { fetchAllData(); console.log(area) });
 
 // --- ACTIONS ---
 
@@ -120,14 +120,12 @@ const executeDeleteArea = async () => {
 };
 
 // Handle Area Status Change (PATCH)
-const changeAreaStatus = async (event: any) => {
-    const newStatus = event.target.value;
+const changeAreaStatus = async (newStatus: string) => {
     const res = await updateAreaStatus(areaId, { status: newStatus });
     if (res.success) {
         area.value.status = newStatus;
     } else {
         alert("Failed to update status.");
-        event.target.value = area.value.status; // Revert select on failure
     }
 };
 
@@ -177,18 +175,17 @@ const toggleDepartmentStatus = async (dept: any) => {
                         <div class="flex items-center gap-3 mb-1 flex-wrap">
                             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">{{ area.name }}</h1>
 
-                            <select :value="area.status" @change="changeAreaStatus"
-                                :class="['text-[11px] text-center font-bold px-2 py-1 rounded-xl uppercase tracking-wider border outline-none cursor-pointer appearance-none', currentStatusClass]">
-                                <option v-for="status in availableAreaStatuses" :key="status" :value="status">
-                                    {{ status }}
-                                </option>
-                            </select>
+                            <v-select :model-value="area.status" :items="availableAreaStatuses"
+                                @update:model-value="changeAreaStatus" variant="outlined" density="compact"
+                                hide-details="auto" class="status-select"
+                                :class="[currentStatusClass, 'custom-status-pill']">
+                            </v-select>
                         </div>
                         <p class="text-sm font-mono text-gray-500 flex items-center gap-2 flex-wrap">
                             <span>ID: {{ area.id }}</span>
                             <span class="w-1 h-1 rounded-full bg-gray-300 hidden md:block"></span>
                             <span>Manager: <strong class="text-slate-700">{{ area.managerName || 'Unassigned'
-                                    }}</strong></span>
+                            }}</strong></span>
                         </p>
                     </div>
                 </div>
@@ -276,7 +273,7 @@ const toggleDepartmentStatus = async (dept: any) => {
 
                                 <div class="flex items-center gap-3">
                                     <span class="text-xs font-bold text-gray-400 uppercase">{{ dept.workers?.length || 0
-                                        }} Workers</span>
+                                    }} Workers</span>
                                     <div class="flex -space-x-2">
                                         <div v-for="worker in dept.workers?.slice(0, 3)" :key="worker.workerId"
                                             class="w-8 h-8 rounded-full border-2 border-white bg-gray-200 overflow-hidden"
@@ -335,7 +332,7 @@ const toggleDepartmentStatus = async (dept: any) => {
                         <h3 class="text-2xl font-bold text-slate-800 mb-2">Delete Area?</h3>
                         <p class="text-sm text-gray-500 leading-relaxed mb-8">
                             Are you sure you want to permanently delete <strong class="text-slate-700">{{ area.name
-                            }}</strong>? This action cannot be undone and will remove all associated boundaries and
+                                }}</strong>? This action cannot be undone and will remove all associated boundaries and
                             assignments.
                         </p>
 
@@ -358,3 +355,25 @@ const toggleDepartmentStatus = async (dept: any) => {
         </Teleport>
     </div>
 </template>
+
+<style scoped>
+/* Target the internal Vuetify input to force your pill shape */
+:deep(.custom-status-pill .v-field) {
+    /* This creates the rounded-xl look */
+    font-size: 11px !important;
+    font-weight: 700 !important;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    min-height: 28px !important;
+    /* Adjust height to match your py-1 */
+    display: flex;
+    align-items: center;
+}
+
+:deep(.custom-status-pill .v-field__input) {
+    padding-top: 0 !important;
+    padding-bottom: 0 !important;
+    min-height: 28px !important;
+    justify-content: center;
+}
+</style>

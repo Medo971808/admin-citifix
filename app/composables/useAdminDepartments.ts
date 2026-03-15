@@ -35,7 +35,7 @@ export const useAdminDepartment = () => {
     }
   };
 
-  const getAllDepartments = async (page: number = 1, pageSize: number = 10) => {
+  const getAllDepartments = async (page: number = 1, pageSize: number = 50) => {
     try {
       const data = await $fetch<getAllDepartments>(apiAdminDepartments, {
         method: "GET",
