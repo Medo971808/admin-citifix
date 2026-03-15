@@ -1,4 +1,5 @@
 <script setup lang="ts">
+import { ref, onMounted } from 'vue';
 const route = useRoute();
 const router = useRouter();
 const areaId = route.params.id as string;
@@ -10,9 +11,15 @@ const zoom = ref(13);
 const center = ref<any>([31.4550, 31.6900]); // Default center
 const polygonPoints = ref<[number, number][]>([]);
 
-// Loading states
+// Loading & Saving states
 const isLoadingData = ref(true);
 const isSaving = ref(false);
+
+// --- New Search State ---
+const searchQuery = ref('');
+const searchResults = ref<any[]>([]);
+const isSearching = ref(false);
+let searchTimeout: any = null;
 
 // Fetch existing coordinates when the page loads
 onMounted(async () => {
@@ -21,17 +28,13 @@ onMounted(async () => {
     const response = await getAreaById(areaId);
 
     if (response.success && response.area?.coordinates?.length > 0) {
-        // Sort coordinates by 'order' just to be safe, then map to [lat, lng] array
         const sortedCoords = [...response.area.coordinates].sort((a, b) => a.order - b.order);
         polygonPoints.value = sortedCoords.map(coord => [coord.latitude, coord.longitude]);
 
-        // Dynamically update the map center to the first point of the polygon
         if (polygonPoints.value.length > 0) {
             const totalPoints = polygonPoints.value.length;
-
             const sumLat = polygonPoints.value.reduce((sum, point) => sum + point[0], 0);
             const sumLng = polygonPoints.value.reduce((sum, point) => sum + point[1], 0);
-
             center.value = [sumLat / totalPoints, sumLng / totalPoints];
         }
     }
@@ -48,27 +51,65 @@ const removePoint = (index: number) => {
     polygonPoints.value = polygonPoints.value.filter((_, i) => i !== index);
 };
 
+// --- New Search Logic ---
+const handleSearch = () => {
+    clearTimeout(searchTimeout);
+
+    if (!searchQuery.value.trim()) {
+        searchResults.value = [];
+        return;
+    }
+
+    // Debounce the API call to avoid spamming the geocoder
+    searchTimeout = setTimeout(async () => {
+        isSearching.value = true
+        try {
+            // Using OpenStreetMap's free Nominatim API
+            const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery.value)}&limit=5`);
+            const data = await response.json()
+            searchResults.value = data
+            zoom.value = 18
+        } catch (error) {
+            console.error("Search failed:", error)
+        } finally {
+            isSearching.value = false
+        }
+    }, 500);
+};
+
+const selectLocation = (result: any) => {
+    // Update map center and zoom level to fly to the searched location
+    center.value = [parseFloat(result.lat), parseFloat(result.lon)]
+    zoom.value = 18
+
+    // Clear search UI
+    searchQuery.value = result.display_name
+    searchResults.value = []
+};
+
+const clearSearch = () => {
+    searchQuery.value = '';
+    searchResults.value = [];
+}
+
 // Format payload and send to backend
 const saveBoundaries = async () => {
     if (polygonPoints.value.length < 3) return;
 
     isSaving.value = true;
 
-    // Format to match your API DTO
     const payload = polygonPoints.value.map((point, index) => ({
         order: index,
         latitude: point[0],
         longitude: point[1]
     }));
 
-    // Call API
     const response = await editAreaBoundaries({
         areaId: areaId,
         boundaries: payload
     });
 
     if (response.success) {
-        // Navigate back to the area details page on success
         router.push(`/areas/${areaId}`);
     } else {
         console.error('Failed to save boundaries:', response.err);
@@ -110,7 +151,6 @@ const saveBoundaries = async () => {
                 <button @click="saveBoundaries" :disabled="polygonPoints.length < 3 || isSaving"
                     :class="['px-6 py-2.5 rounded-xl font-bold shadow-lg transition-all active:scale-95 flex items-center gap-2',
                         polygonPoints.length < 3 || isSaving ? 'bg-gray-300 text-gray-500 cursor-not-allowed shadow-none' : 'bg-primary-500 hover:bg-primary-600 text-white shadow-primary-500/30']">
-
                     <span v-if="isSaving"
                         class="w-4 h-4 border-2 border-gray-400 border-t-white rounded-full animate-spin"></span>
                     {{ isSaving ? 'Saving...' : 'Save Boundaries' }}
@@ -122,6 +162,40 @@ const saveBoundaries = async () => {
 
             <div
                 class="lg:col-span-3 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden relative z-0">
+
+                <div class="absolute top-4 right-4 z-[1000] w-64 md:w-80">
+                    <div class="relative flex items-center">
+                        <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
+                            <svg v-if="!isSearching" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400"
+                                fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                            </svg>
+                            <span v-else
+                                class="w-4 h-4 border-2 border-gray-300 border-t-primary-500 rounded-full animate-spin"></span>
+                        </div>
+                        <input v-model="searchQuery" @input="handleSearch" type="text"
+                            placeholder="Search city, street..."
+                            class="w-full pl-9 pr-8 py-2.5 bg-white/95 backdrop-blur-sm border border-gray-200 rounded-xl shadow-md focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm transition-all" />
+                        <button v-if="searchQuery" @click="clearSearch"
+                            class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
+                            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
+                                stroke="currentColor">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M6 18L18 6M6 6l12 12" />
+                            </svg>
+                        </button>
+                    </div>
+
+                    <ul v-if="searchResults.length > 0"
+                        class="absolute w-full mt-2 bg-white border border-gray-200 rounded-xl shadow-lg max-h-60 overflow-y-auto custom-scrollbar">
+                        <li v-for="result in searchResults" :key="result.place_id" @click="selectLocation(result)"
+                            class="px-4 py-3 text-xs text-slate-700 hover:bg-primary-50 hover:text-primary-700 cursor-pointer border-b border-gray-100 last:border-0 leading-tight">
+                            {{ result.display_name }}
+                        </li>
+                    </ul>
+                </div>
+
                 <ClientOnly fallback="Loading map...">
                     <LMap v-model:zoom="zoom" v-model:center="center" :use-global-leaflet="false" @click="onMapClick">
                         <LTileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" layer-type="base"
@@ -129,7 +203,6 @@ const saveBoundaries = async () => {
 
                         <LPolyline v-if="polygonPoints.length === 2" :lat-lngs="polygonPoints" color="#3b82f6"
                             :weight="3" />
-
                         <LPolygon v-if="polygonPoints.length >= 3" :lat-lngs="polygonPoints" color="#3b82f6"
                             fill-color="#3b82f6" :fill-opacity="0.3" :weight="3" />
 
@@ -141,7 +214,7 @@ const saveBoundaries = async () => {
                 </ClientOnly>
 
                 <div
-                    class="absolute top-4 left-1/2 -translate-x-1/2 z-[1000] bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-md border border-gray-100 text-sm font-medium text-slate-700 pointer-events-none flex items-center gap-2">
+                    class="absolute bottom-4 left-1/2 -translate-x-1/2 z-[1000] bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-md border border-gray-100 text-sm font-medium text-slate-700 pointer-events-none flex items-center gap-2">
                     <span v-if="polygonPoints.length === 0">👆 Click map to set starting point</span>
                     <span v-else-if="polygonPoints.length === 1">📏 Click again to draw a line</span>
                     <span v-else-if="polygonPoints.length === 2">📐 Click a third time to close the shape</span>
@@ -164,14 +237,12 @@ const saveBoundaries = async () => {
                 </p>
 
                 <div class="flex-grow overflow-y-auto pr-2 space-y-2 custom-scrollbar">
-
                     <div v-if="polygonPoints.length === 0" class="text-center p-4 text-gray-400 text-sm mt-10">
                         No coordinates set yet. Start clicking on the map!
                     </div>
 
                     <div v-for="(point, index) in polygonPoints" :key="index"
                         class="flex items-center justify-between p-3 rounded-xl border border-gray-100 bg-gray-50/50 hover:border-gray-200 transition-colors group">
-
                         <div class="flex items-center gap-3">
                             <span
                                 class="w-6 h-6 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-[10px] font-bold text-slate-500">
