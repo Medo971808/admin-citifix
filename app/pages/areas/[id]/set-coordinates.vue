@@ -43,7 +43,7 @@ onMounted(async () => {
     // 2. Setup Background/Context Areas
     if (allAreasRes.success && allAreasRes.areas) {
         const areasArray = allAreasRes.areas as any[]
-        
+
         otherAreas.value = areasArray
             .filter((a: any) => String(a.id) !== String(areaId) && a.coordinates?.length >= 3)
             .map((a: any) => {
@@ -165,7 +165,6 @@ const updatePoint = (index: number, event: any) => {
 // Fly to Point
 const flyToPoint = (point: [number, number]) => {
     center.value = [point[0], point[1]]
-    zoom.value = 18
 }
 
 const handleRestrictedClick = (areaName: string) => {
