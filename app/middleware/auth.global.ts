@@ -1,38 +1,45 @@
 export default defineNuxtRouteMiddleware(async (to) => {
   const { refreshUserToken, getProfile, accessToken, refreshToken } = useAuth();
 
-  // 🌐 Public routes that don't require auth
   const publicRoutes = ["/login"];
-
-  // Helper: check if route is public
   const isPublic = publicRoutes.includes(to.path);
 
-  // ❌ No refresh token
   if (!refreshToken.value) {
     if (!isPublic) return navigateTo("/login");
     return;
   }
 
-  // ❌ No access token
   if (!accessToken.value) {
-    refreshToken.value = null;
-    if (!isPublic) return navigateTo("/login");
+    const refreshed = await refreshUserToken();
+    if (!refreshed.success) {
+      refreshToken.value = null;
+      if (!isPublic) return navigateTo("/login");
+      return;
+    }
+  }
+
+  const profile = await getProfile();
+
+  if (profile.success) {
+    if (to.path === "/login") return navigateTo("/");
     return;
   }
 
-  // Try to get profile
-  const profile = await getProfile();
-  if (profile.success) return;
-
-  // If failed, try refresh token
-  const refreshed = await refreshUserToken();
-  if (!refreshed.success) {
+  const retryRefresh = await refreshUserToken();
+  if (!retryRefresh.success) {
+    refreshToken.value = null;
+    accessToken.value = null;
     if (!isPublic) return navigateTo("/login");
     return;
   }
 
   const newProfile = await getProfile();
-  if (!newProfile.success && !isPublic) {
-    return navigateTo("/login");
+  if (!newProfile.success) {
+    refreshToken.value = null;
+    accessToken.value = null;
+    if (!isPublic) return navigateTo("/login");
+    return;
   }
+
+  if (to.path === "/login") return navigateTo("/");
 });

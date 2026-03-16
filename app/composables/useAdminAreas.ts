@@ -25,7 +25,11 @@ interface GetAllAreas {
 }
 
 export const useAdminArea = () => {
-  const accessToken = useCookie<string | undefined | null>("accessToken");
+  const accessToken = useCookie<string | undefined | null>("accessToken", {
+    maxAge: 59 * 60,
+    secure: true
+    // sameSite: 'lax',
+  });
 
   const { apiAdminAreas } = useRuntimeConfig().public;
 

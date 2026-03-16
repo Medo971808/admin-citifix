@@ -18,7 +18,11 @@ interface GetAllCategories {
 }
 
 export const useAdminCategory = () => {
-  const accessToken = useCookie<string | undefined | null>("accessToken");
+  const accessToken = useCookie<string | undefined | null>("accessToken", {
+    maxAge: 59 * 60,
+    secure: true
+    // sameSite: 'lax',
+  });
   const { apiAdminCategories } = useRuntimeConfig().public;
 
   const createCategory = async (payload: CreateCategory) => {

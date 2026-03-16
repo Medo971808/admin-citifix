@@ -1,5 +1,17 @@
+export interface CreateManagerInput {
+  nationalId: string;
+  fullName: string;
+  email: string;
+  phoneNumber: string;
+  address: string;
+}
+
 export const useAdminUsers = () => {
-  const accessToken = useCookie<string | undefined | null>("accessToken");
+  const accessToken = useCookie<string | undefined | null>("accessToken", {
+    maxAge: 59 * 60,
+    secure: true
+    // sameSite: 'lax',
+  });
   const { apiAdminUsers } = useRuntimeConfig().public;
 
   const getUsers = async (role: string, page: number, pageSize: number) => {

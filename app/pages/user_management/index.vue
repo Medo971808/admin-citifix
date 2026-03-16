@@ -172,7 +172,7 @@
 
                                     <td class="px-6 py-4">
                                         <div class="text-sm font-bold text-slate-900 leading-none mb-1.5">{{ user.Area
-                                        }}</div>
+                                            }}</div>
                                         <div class="text-xs text-slate-500 font-medium">{{ user.dept }}</div>
                                     </td>
 
@@ -220,50 +220,79 @@
                         <div class="p-10">
                             <h2 class="text-2xl font-black text-gray-900 mb-1">Add New Manager</h2>
                             <p class="text-sm font-medium text-gray-500 mb-8">Fill in the details to invite a new
-                                administrator.</p>
+                                manager.</p>
 
-                            <form @submit.prevent class="space-y-6">
+                            <form @submit.prevent="submitForm" class="space-y-6">
+
+                                <div v-if="generalError"
+                                    class="p-4 mb-4 text-sm text-red-800 rounded-lg bg-red-50 border border-red-200">
+                                    {{ generalError }}
+                                </div>
+
                                 <div class="grid grid-cols-2 gap-6">
                                     <div class="space-y-2">
-                                        <label class="text-sm font-black  uppercase tracking-widest">Full
+                                        <label class="text-sm font-black uppercase tracking-widest text-gray-700">Full
                                             Name</label>
-                                        <input type="text" placeholder="e.g. Sarah Connor"
-                                            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none transition-all" />
+                                        <input v-model="fullName" type="text" placeholder="e.g. Sarah Connor" :class="[
+                                            'w-full px-4 py-3 bg-gray-50 border rounded-xl text-sm outline-none transition-all',
+                                            fullNameError ? 'border-red-500 focus:ring-2 focus:ring-red-200' : 'border-gray-200 focus:ring-2 focus:ring-emerald-500'
+                                        ]" />
+                                        <span v-if="fullNameError"
+                                            class="text-xs font-semibold text-red-500 block mt-1">{{ fullNameError
+                                            }}</span>
                                     </div>
                                     <div class="space-y-2">
-                                        <label class="text-sm font-black uppercase tracking-widest">Email
+                                        <label class="text-sm font-black uppercase tracking-widest text-gray-700">Email
                                             Address</label>
-                                        <input type="email" placeholder="e.g. sarah@cityfix.com"
-                                            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none transition-all" />
+                                        <input v-model="email" type="email" placeholder="e.g. sarah@cityfix.com" :class="[
+                                            'w-full px-4 py-3 bg-gray-50 border rounded-xl text-sm outline-none transition-all',
+                                            emailError ? 'border-red-500 focus:ring-2 focus:ring-red-200' : 'border-gray-200 focus:ring-2 focus:ring-emerald-500'
+                                        ]" />
+                                        <span v-if="emailError" class="text-xs font-semibold text-red-500 block mt-1">{{
+                                            emailError }}</span>
+                                    </div>
+                                </div>
+
+                                <div class="grid grid-cols-2 gap-6">
+                                    <div class="space-y-2">
+                                        <label
+                                            class="text-sm font-black uppercase tracking-widest text-gray-700">National
+                                            ID</label>
+                                        <input v-model="nationalId" type="text" placeholder="14-digit National ID"
+                                            :class="[
+                                                'w-full px-4 py-3 bg-gray-50 border rounded-xl text-sm outline-none transition-all',
+                                                nationalIdError ? 'border-red-500 focus:ring-2 focus:ring-red-200' : 'border-gray-200 focus:ring-2 focus:ring-emerald-500'
+                                            ]" />
+                                        <span v-if="nationalIdError"
+                                            class="text-xs font-semibold text-red-500 block mt-1">{{ nationalIdError
+                                            }}</span>
+                                    </div>
+                                    <div class="space-y-2">
+                                        <label class="text-sm font-black uppercase tracking-widest text-gray-700">Phone
+                                            Number</label>
+                                        <input v-model="phoneNumber" type="tel" placeholder="e.g. 01000000000" :class="[
+                                            'w-full px-4 py-3 bg-gray-50 border rounded-xl text-sm outline-none transition-all',
+                                            phoneNumberError ? 'border-red-500 focus:ring-2 focus:ring-red-200' : 'border-gray-200 focus:ring-2 focus:ring-emerald-500'
+                                        ]" />
+                                        <span v-if="phoneNumberError"
+                                            class="text-xs font-semibold text-red-500 block mt-1">{{ phoneNumberError
+                                            }}</span>
                                     </div>
                                 </div>
 
                                 <div class="space-y-2">
-                                    <label class="text-sm font-black uppercase tracking-widest">Role</label>
-                                    <select
-                                        class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm font-bold text-gray-700 focus:ring-2 focus:ring-emerald-500 outline-none appearance-none cursor-pointer">
-                                        <option selected disabled>Select a role...</option>
-                                        <option>Area Manager</option>
-                                        <option>Department Lead</option>
-                                    </select>
+                                    <label
+                                        class="text-sm font-black uppercase tracking-widest text-gray-700">Address</label>
+                                    <input v-model="address" type="text" placeholder="e.g. 123 Main St, Damietta"
+                                        :class="[
+                                            'w-full px-4 py-3 bg-gray-50 border rounded-xl text-sm outline-none transition-all',
+                                            addressError ? 'border-red-500 focus:ring-2 focus:ring-red-200' : 'border-gray-200 focus:ring-2 focus:ring-emerald-500'
+                                        ]" />
+                                    <span v-if="addressError" class="text-xs font-semibold text-red-500 block mt-1">{{
+                                        addressError }}</span>
                                 </div>
 
-                                <div class="grid grid-cols-2 gap-6">
-                                    <div class="space-y-2">
-                                        <label class="text-sm font-black uppercase tracking-widest">Assign
-                                            Area</label>
-                                        <input type="text" placeholder="Search city or district..."
-                                            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
-                                    </div>
-                                    <div class="space-y-2">
-                                        <label class="text-sm font-black uppercase tracking-widest">Assign
-                                            Department</label>
-                                        <input type="text" placeholder="e.g. Sanitation, Roads..."
-                                            class="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 outline-none" />
-                                    </div>
-                                </div>
-
-                                <div class="p-4 bg-emerald-50/50 rounded-xl border border-emerald-100 flex gap-4">
+                                <div class="p-4 bg-emerald-50/50 rounded-xl border border-emerald-100 flex gap-4 mt-6">
                                     <div class="bg-emerald-500 p-1.5 rounded-full h-fit mt-0.5">
                                         <svg class="w-3 h-3 text-white" fill="none" stroke="currentColor"
                                             viewBox="0 0 24 24">
@@ -273,36 +302,28 @@
                                     </div>
                                     <div>
                                         <h4 class="text-xs font-black text-emerald-900 uppercase tracking-wider mb-1">
-                                            Permissions Preview</h4>
+                                            System Access</h4>
                                         <p class="text-xs font-medium text-emerald-700 leading-relaxed">
-                                            Based on the selected role, this user will have <span
-                                                class="font-black underline">read-write access</span> to all reported
-                                            issues within their assigned Area.
+                                            This user will be granted standard managemer rights.
                                         </p>
                                     </div>
                                 </div>
 
                                 <div class="pt-6 border-t border-gray-100 flex items-center justify-between gap-6">
-                                    <label class="flex items-center gap-4 cursor-pointer">
-                                        <div @click="instantActivation = !instantActivation"
-                                            class="w-12 h-6 rounded-full transition-colors duration-200 relative p-1"
-                                            :class="instantActivation ? 'bg-emerald-600' : 'bg-gray-200'">
-                                            <div class="w-4 h-4 bg-white rounded-full transition-transform duration-200 shadow-sm"
-                                                :class="instantActivation ? 'translate-x-6' : 'translate-x-0'"></div>
-                                        </div>
-                                        <div>
-                                            <div class="text-sm font-bold text-gray-900 leading-none mb-1">Instant
-                                                Activation</div>
-                                            <div class="text-sm font-medium text-gray-400 uppercase tracking-widest">
-                                                Send welcome email immediately</div>
+                                    <label class="flex items-center gap-3">
+                                        <v-icon icon="mdi-email" color="#059669"></v-icon>
+                                        <div class="text-sm text-gray-600">
+                                            We will send a <span class="font-semibold text-gray-900">welcome
+                                                email</span> immediately
                                         </div>
                                     </label>
 
                                     <div class="flex gap-3 w-full md:w-auto">
-
-                                        <button
-                                            class="flex-1 md:flex-none px-8 py-3 bg-emerald-600 text-white rounded-xl text-sm font-black uppercase tracking-widest hover:bg-emerald-700 shadow-lg shadow-emerald-200 transition-all">Create
-                                            Manager</button>
+                                        <button type="submit" :disabled="isLoading"
+                                            class="flex-1 md:flex-none px-8 py-3 bg-emerald-600 text-white rounded-xl text-sm font-black uppercase tracking-widest hover:bg-emerald-700 shadow-lg shadow-emerald-200 transition-all disabled:opacity-50 disabled:cursor-not-allowed">
+                                            <span v-if="isLoading">Creating...</span>
+                                            <span v-else>Create Manager</span>
+                                        </button>
                                     </div>
                                 </div>
                             </form>
@@ -321,9 +342,52 @@ definePageMeta({
 })
 
 const { getUsers } = useAdminUsers()
+const { createManager } = useAdminManager()
 
-const isAddManagerOpen = ref(false) // Toggle state
-const instantActivation = ref(true) // Toggle switch state
+const { createManagerSchema } = useValidation()
+
+const { handleSubmit, resetForm } = useForm({
+    validationSchema: createManagerSchema
+})
+
+const { value: fullName, errorMessage: fullNameError } = useField<string>('fullName')
+const { value: email, errorMessage: emailError } = useField<string>('email')
+const { value: nationalId, errorMessage: nationalIdError } = useField<string>('nationalId')
+const { value: phoneNumber, errorMessage: phoneNumberError } = useField<string>('phoneNumber')
+const { value: address, errorMessage: addressError } = useField<string>('address')
+
+const isLoading = ref(false)
+const generalError = ref('')
+
+const submitForm = handleSubmit(async (values) => {
+    if (isLoading.value) return
+    isLoading.value = true
+    generalError.value = ''
+
+    const payload = {
+        fullName: values.fullName,
+        email: values.email,
+        nationalId: values.nationalId,
+        phoneNumber: values.phoneNumber,
+        address: values.address,
+    }
+
+    const res = await createManager(payload)
+
+    if (res.success) {
+        isAddManagerOpen.value = false
+        resetForm()
+        selectedFilters.value = 'Managers'
+        currentPage.value = 1
+        await fetchUsers()
+    } else {
+        generalError.value = res.message || "Failed to create manager."
+    }
+
+    isLoading.value = false
+})
+
+const isAddManagerOpen = ref(false)
 const selectedFilters = ref('Citizens')
 
 const filterSections = [
@@ -334,10 +398,11 @@ const isSidebarOpen = ref(true)
 const users = ref<any[]>([])
 const loading = ref(false)
 
-// Pagenation
+// Pagination
 const currentPage = ref(1)
 const pageSize = ref(5)
 const totalPages = ref(0)
+const totalCount = ref(0)
 
 // Get Users
 onMounted(() => {
@@ -349,7 +414,6 @@ watch(selectedFilters, () => {
     fetchUsers()
 })
 
-const totalCount = ref(0)
 const fetchUsers = async () => {
     loading.value = true
 
@@ -381,5 +445,4 @@ const fetchUsers = async () => {
 
     loading.value = false
 }
-
 </script>

@@ -38,8 +38,8 @@ defineProps<{ category: Category }>();
                 <div :class="[
                     'px-2.5 py-1 rounded-lg text-[10px] font-black uppercase tracking-widest border transition-colors shrink-0',
                     (category.status === 'Active' || category.isActive)
-                        ? 'bg-green-500/20 text-green-300 border-green-500/30'
-                        : 'bg-slate-500/30 text-slate-300 border-slate-500/30'
+                        ? 'bg-green-500 text-white'
+                        : 'bg-red-500 text-white'
                 ]">
                     {{ category.status || (category.isActive ? 'Active' : 'Inactive') }}
                 </div>
@@ -50,9 +50,9 @@ defineProps<{ category: Category }>();
             </p>
 
             <div
-                class="relative overflow-hidden bg-slate-800/50 border border-slate-700 p-3.5 rounded-2xl mb-6 group-hover:bg-slate-800 group-hover:border-slate-600 transition-colors">
+                class="relative overflow-hidden bg-white border border-slate-700 p-3.5 rounded-2xl mb-6 group-hover:bg-slate-800 group-hover:border-slate-600 transition-colors">
                 <p class="text-[10px] text-slate-400 uppercase font-black tracking-widest mb-1">Department</p>
-                <p class="text-sm font-bold text-slate-200 flex items-center gap-2">
+                <p class="text-sm font-bold text-black flex items-center gap-2">
                     <span class="w-1.5 h-1.5 rounded-full bg-primary-500"></span>
                     {{ category.departmentName }}
                 </p>

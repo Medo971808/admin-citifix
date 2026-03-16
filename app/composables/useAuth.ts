@@ -6,7 +6,7 @@ interface LoginInput {
 interface RefreshAndAccessToken {
   accessToken: string;
   refreshToken: string;
-  role: string
+  role: string;
 }
 
 interface User {
@@ -26,7 +26,11 @@ interface User {
 
 export const useAuth = () => {
   const user = useState<any>("user", () => null);
-  const accessToken = useCookie<string | undefined | null>("accessToken");
+  const accessToken = useCookie<string | undefined | null>("accessToken", {
+    maxAge: 59 * 60,
+    secure: true
+    // sameSite: 'lax',
+  });
   const refreshToken = useCookie<string | undefined | null>("refreshToken");
 
   const { apiAuthUrl } = useRuntimeConfig().public;
@@ -48,13 +52,13 @@ export const useAuth = () => {
       };
     }
 
-    if (data.value?.role !== 'Admin') {
+    if (data.value?.role !== "Admin") {
       return {
         success: false,
-        message: 'Invalid email or password',
-      }
+        message: "Invalid email or password",
+      };
     }
-    
+
     accessToken.value = data.value?.accessToken;
     refreshToken.value = data.value?.refreshToken;
 
@@ -103,11 +107,14 @@ export const useAuth = () => {
     if (error.value) {
       return {
         success: false,
-        message: error.value.data.errors[0],
+        message: error.value.data?.errors?.[0] || "Failed to refresh token",
       };
     }
 
-    refreshToken.value = data.value?.refreshToken;
+    if (data.value) {
+      refreshToken.value = data.value.refreshToken;
+      accessToken.value = data.value.accessToken;
+    }
 
     return { success: true };
   };

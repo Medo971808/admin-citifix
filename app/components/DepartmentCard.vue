@@ -2,7 +2,7 @@
 interface Department {
     id: string;
     name: string;
-    status: 'Active' | 'InActive';
+    status: 'Active' | 'INACTIVE';
     image?: string;
     stats: { staff: number; managers: number; issues: number };
     description: string;
@@ -13,7 +13,7 @@ defineProps<{ Department: Department }>();
 // Upgraded to use translucent glassmorphism effects with subtle rings
 const statusMap = {
     Active: 'bg-emerald-500/90 text-white shadow-sm ring-1 ring-emerald-400/30 backdrop-blur-md',
-    InActive: 'bg-red-500 text-white shadow-sm ring-1 ring-blue-400/30 backdrop-blur-md'
+    INACTIVE: 'bg-red-500 text-white shadow-sm ring-1 ring-blue-400/30 backdrop-blur-md'
 };
 </script>
 
@@ -24,7 +24,7 @@ const statusMap = {
         <div class="h-44 bg-cover bg-center relative flex items-end p-6" style="background-color: rgb(50, 50, 50)">
 
             <span
-                :class="['absolute top-3 right-3 text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider', statusMap[Department.status] || 'bg-gray-500 text-white']">
+                :class="['absolute top-3 right-3 text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider', statusMap[Department.status] || 'bg-red-500 text-white shadow-sm ring-1 ring-blue-400/30 backdrop-blur-md']">
                 {{ Department.status }}
             </span>
 
@@ -43,7 +43,7 @@ const statusMap = {
                 {{ Department.description }}
             </p>
 
-            <div v-if="Department.status !== 'InActive'" class="grid grid-cols-3 gap-3 mb-6">
+            <div v-if="Department.status !== 'INACTIVE'" class="grid grid-cols-3 gap-3 mb-6">
                 <div v-for="(val, key) in Department.stats" :key="key"
                     class="bg-slate-50/50 border border-slate-100 p-3 rounded-2xl flex flex-col items-center justify-center group-hover:bg-slate-50 transition-colors">
                     <p class="text-xl font-black mb-0.5"
@@ -69,7 +69,7 @@ const statusMap = {
                 </div>
             </div>
 
-            <div v-if="Department.status !== 'InActive'"
+            <div v-if="Department.status !== 'INACTIVE'"
                 class="pt-5 border-t border-slate-100 flex justify-between items-center mt-auto">
 
                 <div class="flex -space-x-2.5">
