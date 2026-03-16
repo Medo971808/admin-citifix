@@ -549,37 +549,6 @@ const exportToPDF = async () => {
             finalY = 20
         }
 
-        doc.setDrawColor(226, 232, 240)
-        doc.setLineWidth(0.5)
-        doc.line(14, finalY, 196, finalY)
-
-        finalY += 8
-
-        doc.setFontSize(11)
-        doc.setTextColor(5, 150, 105)
-        doc.setFont("helvetica", "bold")
-        doc.text("System Developed & Administered By:", 14, finalY)
-
-        finalY += 6
-
-        doc.setFontSize(10)
-        doc.setTextColor(71, 85, 105)
-        doc.setFont("helvetica", "normal")
-
-        const creators = [
-            "Mohammad Mohammad Abbas Abedy",
-            "Mahmoud Walid Awad Saber",
-            "Ahmed Sameh Elhadedy",
-            "ElSaid Mahed Elkhodary"
-        ]
-
-        creators.forEach((creator) => {
-            doc.setFillColor(16, 185, 129)
-            doc.circle(16, finalY - 1.2, 0.8, 'F')
-            doc.text(creator, 20, finalY)
-            finalY += 6
-        })
-
         doc.save(`citifix_${selectedFilters.value.toLowerCase()}.pdf`)
 
     } catch (error) {
