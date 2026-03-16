@@ -15,6 +15,8 @@
     "@nuxtjs/tailwindcss": "^6.14.0",
     "@vee-validate/nuxt": "^4.15.1",
     "@vee-validate/yup": "^4.15.1",
+    "jspdf": "^4.2.0",
+    "jspdf-autotable": "^5.0.7",
     "nuxt": "^4.3.0",
     "vue": "^3.5.27",
     "vue-advanced-cropper": "^2.8.9",

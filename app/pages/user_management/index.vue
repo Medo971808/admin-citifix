@@ -92,13 +92,25 @@
                         </div>
                     </div>
                     <div class="flex gap-3">
-                        <button
-                            class="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm font-bold hover:bg-gray-50 flex items-center gap-2">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+
+                        <button @click="exportToPDF" :disabled="isExporting"
+                            class="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm font-bold hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+
+                            <svg v-if="isExporting" class="animate-spin w-4 h-4 text-emerald-600"
+                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                    stroke-width="4"></circle>
+                                <path class="opacity-75" fill="currentColor"
+                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                                </path>
+                            </svg>
+
+                            <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
                             </svg>
-                            Export
+
+                            {{ isExporting ? 'Exporting...' : 'Export' }}
                         </button>
 
                         <button @click="isAddManagerOpen = true"
@@ -444,5 +456,137 @@ const fetchUsers = async () => {
     }
 
     loading.value = false
+}
+
+import jsPDF from 'jspdf'
+import autoTable from 'jspdf-autotable'
+
+const isExporting = ref(false)
+
+const exportToPDF = async () => {
+    isExporting.value = true
+
+    try {
+        const limit = totalCount.value > 0 ? totalCount.value : 1000
+        const res = await getUsers(selectedFilters.value.toLowerCase(), 1, limit)
+
+        if (!res.success || !res.users) {
+            alert("Failed to fetch the complete user list for export.")
+            isExporting.value = false
+            return
+        }
+
+        const doc = new jsPDF()
+
+        // 2. Add a Title to the document
+        doc.setFontSize(22)
+        doc.setTextColor(5, 150, 105) // Tailwind emerald-600
+        doc.setFont("helvetica", "bold")
+        doc.text('CitiFix User Directory', 14, 22)
+
+        // Add a generation date
+        doc.setFontSize(10)
+        doc.setTextColor(100, 100, 100)
+        doc.setFont("helvetica", "normal")
+        doc.text(`Generated on: ${new Date().toLocaleDateString()}`, 14, 30)
+
+        // Add current filter context
+        doc.setFontSize(10)
+        doc.setTextColor(5, 150, 105)
+        doc.text(`Filter: All ${selectedFilters.value}`, 14, 35)
+
+        // 3. Define your table columns
+        const tableColumns = ["Name", "Email", "Area", "Status"]
+
+        // 4. Map the FULL list of users from the fresh API response
+        const tableRows = res.users.map((u: any) => [
+            u.fullName,
+            u.email,
+            u.address || "-",
+            u.verified ? "Verified" : "Unverified",
+        ])
+
+        // 5. Generate the table with custom styling AND defined column widths
+        autoTable(doc, {
+            head: [tableColumns],
+            body: tableRows,
+            startY: 42,
+            theme: 'grid',
+            
+            columnStyles: {
+                0: { cellWidth: 50 },
+                1: { cellWidth: 60 },
+                2: { cellWidth: 45 },
+                3: { cellWidth: 25 },
+            },
+            headStyles: {
+                fillColor: [5, 150, 105],
+                textColor: [255, 255, 255],
+                fontStyle: 'bold'
+            },
+            styles: {
+                fontSize: 9,
+                cellPadding: 5,
+                textColor: [50, 50, 50]
+            },
+            alternateRowStyles: {
+                fillColor: [248, 250, 252]
+            },
+            didDrawPage: function (data) {
+                const pageStr = 'Page ' + (doc.internal as any).getNumberOfPages()
+
+                doc.setFontSize(8)
+                doc.setTextColor(150, 150, 150)
+
+                doc.text(pageStr, (data.settings.margin as any).left, doc.internal.pageSize.getHeight() - 10)
+            }
+        })
+
+        let finalY = (doc as any).lastAutoTable.finalY + 15
+
+        if (finalY > doc.internal.pageSize.getHeight() - 40) {
+            doc.addPage()
+            finalY = 20
+        }
+
+        doc.setDrawColor(226, 232, 240)
+        doc.setLineWidth(0.5)
+        doc.line(14, finalY, 196, finalY)
+
+        finalY += 8
+
+        doc.setFontSize(11)
+        doc.setTextColor(5, 150, 105)
+        doc.setFont("helvetica", "bold")
+        doc.text("System Developed & Administered By:", 14, finalY)
+
+        finalY += 6
+
+        doc.setFontSize(10)
+        doc.setTextColor(71, 85, 105)
+        doc.setFont("helvetica", "normal")
+
+        const creators = [
+            "Mohammad Mohammad Abbas Abedy",
+            "Mahmoud Walid Awad Saber",
+            "Ahmed Sameh Elhadedy",
+            "ElSaid Mahed Elkhodary"
+        ]
+
+        creators.forEach((creator) => {
+            doc.setFillColor(16, 185, 129)
+            doc.circle(16, finalY - 1.2, 0.8, 'F')
+            doc.text(creator, 20, finalY)
+            finalY += 6
+        })
+
+        doc.save(`citifix_${selectedFilters.value.toLowerCase()}.pdf`)
+
+    } catch (error) {
+        console.error('Failed to generate PDF', error)
+        alert('There was an error generating the PDF.')
+    } finally {
+        isExporting.value = false
+    }
 }
 </script>
