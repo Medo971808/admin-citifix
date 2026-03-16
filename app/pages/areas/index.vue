@@ -28,7 +28,7 @@ const isAreaModalOpen = ref(false)
 const areas = ref<any>([])
 const currentPage = ref(1)
 const pageSize = ref(5)
-const totalAreas = ref<number | undefined>(0)
+const totalAreas = ref<any>(0)
 const totalPages = ref<any>(0)
 const loading = ref(true)
 
@@ -75,15 +75,20 @@ const handleSaveArea = async (newAreaData: any) => {
 <template>
     <div class="min-h-screen bg-white p-10 font-sans">
 
+        <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
+            <NuxtLink to="/">Home</NuxtLink> <span class="mx-1">></span>
+            <span class="text-emerald-600 pointer-events-none">Areas</span>
+        </div>
+
         <header class="flex justify-between items-start mb-8">
             <div>
                 <div class="flex items-center gap-3 mb-2">
                     <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Areas Management</h1>
 
-                    <div style="background-color: rgb(50, 50, 50)"
+                    <div v-if="totalAreas" style="background-color: rgb(50, 50, 50)"
                         class="text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2 shrink-0">
-                        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                        {{ filteredAreas.length }} {{ filteredAreas.length === 1 ? 'Area' : 'Areas' }}
+                        <span v-if="totalAreas" class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                        {{ totalAreas > 1 ? `${totalAreas} Areas` : '1 Area' }}
                     </div>
                 </div>
                 <p class="text-sm text-gray-500 mt-1">Configure and monitor specific zones within your active areas.

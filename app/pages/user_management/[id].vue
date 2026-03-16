@@ -104,6 +104,14 @@ const executeDeleteUser = async () => {
 <template>
     <div class="min-h-screen bg-[#fcfcfc] p-6 lg:p-10 font-sans">
 
+        <div>
+            <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
+                <NuxtLink to="/">Home</NuxtLink> <span class="mx-1">></span>
+                <NuxtLink to="/user_management">User Management</NuxtLink> <span class="mx-1">></span>
+                <span class="text-emerald-600 pointer-events-none">{{ user?.fullName }}</span>
+            </div>
+        </div>
+
         <div class="mb-8 flex items-center gap-4">
             <button @click="$router.back()"
                 class="p-2 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-gray-500">
@@ -315,8 +323,9 @@ const executeDeleteUser = async () => {
 
                         <h3 class="text-2xl font-bold text-slate-800 mb-2">Delete User?</h3>
                         <p class="text-sm text-gray-500 leading-relaxed mb-8">
-                            Are you sure you want to permanently delete user <strong class="text-slate-700">{{ user.fullName
-                                }}</strong>? This action cannot be undone.
+                            Are you sure you want to permanently delete user <strong class="text-slate-700">{{
+                                user.fullName
+                            }}</strong>? This action cannot be undone.
                         </p>
 
                         <div class="flex items-center gap-3 w-full">

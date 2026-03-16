@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { editDepartmentById, deleteDepartmentById, getDepartmentById } = useAdminDepartment()
+const { editDepartmentById, deleteDepartmentById, getDepartmentById, updateDepartmentStatus } = useAdminDepartment()
 
 const department = ref<any>(null)
 const loading = ref(false)
@@ -49,11 +49,47 @@ const executeDeleteDepartment = async () => {
         isDeleteModalOpen.value = false;
     }
 };
+
+// State to track if an update is currently happening
+const isTogglingStatus = ref(false);
+
+const toggleDepartmentStatus = async (dept: any) => {
+    if (!dept) return;
+
+    isTogglingStatus.value = true;
+
+    // Flip the status
+    const newStatus = dept.status === 'Active' ? 'Inactive' : 'Active';
+
+    // Call the API
+    const res = await updateDepartmentStatus({
+        id: dept.id,
+        status: newStatus
+    });
+
+    if (res.success) {
+        // Instantly update the UI for this specific department
+        dept.status = newStatus;
+    } else {
+        console.error("Failed to update status:", res.err);
+        alert("Failed to update the department status.");
+    }
+
+    isTogglingStatus.value = false;
+};
 </script>
 
 <template>
     <div class="min-h-screen bg-white p-6 lg:p-10 font-sans">
         <div class="max-w-7xl mx-auto space-y-8">
+
+            <div>
+                <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
+                    <NuxtLink to="/">Home</NuxtLink> <span class="mx-1">></span>
+                    <NuxtLink to="/departments">Departments</NuxtLink> <span class="mx-1">></span> 
+                    <span class="text-emerald-600 pointer-events-none">{{ department?.name }}</span>
+                </div>
+            </div>
 
             <div v-if="department || loading" style="background-color: rgb(50, 50, 50)"
                 class="rounded-3xl p-8 shadow-sm relative overflow-hidden text-white">
@@ -73,6 +109,19 @@ const executeDeleteDepartment = async () => {
                                 class="px-2.5 py-1 bg-slate-100 text-slate-500 text-[10px] font-mono rounded-lg uppercase tracking-widest border border-slate-200">
                                 ID: {{ id }}
                             </span>
+
+                            <button @click="toggleDepartmentStatus(department)" :disabled="isTogglingStatus" :class="[
+                                'text-[10px] font-bold px-2 py-0.5 rounded-xl uppercase tracking-wider border transition-colors flex items-center gap-1.5',
+                                department.status === 'Active'
+                                    ? 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100'
+                                    : 'bg-red-50 text-red-500 border-red-200 hover:bg-red-100',
+                                isTogglingStatus ? 'opacity-50 cursor-not-allowed' : ''
+                            ]">
+                                <span v-if="isTogglingStatus"
+                                    class="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+
+                                {{ department.status || 'Unknown' }}
+                            </button>
                         </div>
 
                         <p class="text-lg leading-relaxed">

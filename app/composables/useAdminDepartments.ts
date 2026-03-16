@@ -15,10 +15,15 @@ interface getAllDepartments {
   totalPages: number;
 }
 
+interface UpdateDepartmentStatus {
+  id: string | number;
+  status: "Active" | "Inactive" | string;
+}
+
 export const useAdminDepartment = () => {
   const accessToken = useCookie<string | undefined | null>("accessToken", {
     maxAge: 59 * 60,
-    secure: true
+    secure: true,
     // sameSite: 'lax',
   });
   const { apiAdminDepartments } = useRuntimeConfig().public;
@@ -45,11 +50,16 @@ export const useAdminDepartment = () => {
         method: "GET",
         query: {
           page,
-          pageSize
+          pageSize,
         },
         headers,
       });
-      return { success: true, departments: data.items, totalCount: data.totalCount, totalPages: data.totalPages };
+      return {
+        success: true,
+        departments: data.items,
+        totalCount: data.totalCount,
+        totalPages: data.totalPages,
+      };
     } catch (error) {
       return { success: false, err: error };
     }
@@ -82,11 +92,40 @@ export const useAdminDepartment = () => {
     return data;
   };
 
+  const getDepartmentsList = async () => {
+    const data = await $fetch(`${apiAdminDepartments}/list`, {
+      method: "GET",
+      headers,
+    });
+
+    return data;
+  };
+
+  const updateDepartmentStatus = async (inputs: UpdateDepartmentStatus) => {
+    try {
+      const data = await $fetch(`${apiAdminDepartments}/${inputs.id}/status`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${accessToken.value}`,
+        },
+        body: {
+          status: inputs.status,
+        },
+      });
+
+      return { success: true, data };
+    } catch (err) {
+      return { success: false, err };
+    }
+  };
+
   return {
     createDepartment,
     getAllDepartments,
     getDepartmentById,
     deleteDepartmentById,
     editDepartmentById,
+    getDepartmentsList,
+    updateDepartmentStatus,
   };
 };

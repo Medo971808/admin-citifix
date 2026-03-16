@@ -31,7 +31,7 @@ export const useAuth = () => {
     secure: true
     // sameSite: 'lax',
   });
-  
+
   const refreshToken = useCookie<string | undefined | null>("refreshToken", {
     maxAge: 7 * 24 * 60 * 60,
     secure: true
@@ -121,7 +121,7 @@ export const useAuth = () => {
       accessToken.value = data.value.accessToken;
     }
 
-    return { success: true };
+    return { success: true, data };
   };
 
   const getProfile = async () => {

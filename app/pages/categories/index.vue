@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const isCatModalOpen = ref(false);
 const { getAllCategories, createCategory } = useAdminCategory()
-const { getAllDepartments } = useAdminDepartment()
+const { getDepartmentsList } = useAdminDepartment()
 
 // State
 const categories = ref<any>([])
@@ -31,7 +31,7 @@ const filteredCategories = computed(() => {
 
 // Pagination State
 const currentPage = ref(1)
-const pageSize = ref(5)
+const pageSize = ref(6)
 const totalPages = ref(0)
 const totalCount = ref(0)
 
@@ -43,7 +43,6 @@ const loadCategories = async () => {
 
     // Fetch categories (add filter parameter here if your API handles filtering backend-side)
     const res = await getAllCategories(currentPage.value, pageSize.value)
-
     if (res.success) {
         categories.value = res.categories
         totalPages.value = res.totalPages || 1
@@ -55,8 +54,8 @@ const loadCategories = async () => {
 }
 
 const loadDepartments = async () => {
-    const res = await getAllDepartments()
-    departmentsStore.value = res.departments
+    const res = await getDepartmentsList()
+    departmentsStore.value = res
 }
 
 // Watch for filter changes to reset pagination (if filtering via API)
@@ -92,15 +91,19 @@ onMounted(() => {
 <template>
     <div class="min-h-screen bg-white p-10 font-sans">
 
+        <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
+            <NuxtLink to="/">Home</NuxtLink> <span class="mx-1">></span>
+            <span class="text-emerald-600 pointer-events-none">Categories</span>
+        </div>
+
         <header class="flex justify-between items-start mb-8">
             <div>
                 <div class="flex items-center gap-3 mb-2">
                     <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Category Management</h1>
-                    <div style="background-color: rgb(50, 50, 50)"
+                    <div v-if="totalCount" style="background-color: rgb(50, 50, 50)"
                         class="text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                        {{ filteredCategories.length }} {{ filteredCategories.length === 1 ? 'Category' : 'Categories'
-                        }}
+                        {{ totalCount > 1 ? `${totalCount} Categories` : '1 Category' }}
                     </div>
                 </div>
                 <p class="text-sm text-gray-500 mt-1">Classify resources and manage taxonomies.</p>

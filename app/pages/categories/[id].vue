@@ -5,8 +5,9 @@ definePageMeta({
     ssr: false
 })
 
-const { getAllDepartments } = useAdminDepartment()
-const { getCategoryById, editCategoryById, deleteCategoryById } = useAdminCategory()
+const { getDepartmentsList } = useAdminDepartment()
+// ADDED: updateCategoryStatus
+const { getCategoryById, editCategoryById, deleteCategoryById, updateCategoryStatus } = useAdminCategory()
 
 const formatCoord = (num: number) => {
     return Math.round(num * 100000) / 100000;
@@ -19,13 +20,9 @@ const loading = ref(false)
 
 const loadCategoryDetails = async () => {
     loading.value = true
-
     const res = await getCategoryById(id)
-
-    departmentsStore.value = await getAllDepartments(1, 50)
-
+    departmentsStore.value = await getDepartmentsList()
     categoryStore.value = res.category
-
     loading.value = false
 }
 
@@ -39,7 +36,6 @@ const editCategory = async (newCat: any) => {
 
     if (res.success) {
         isCatModalOpen.value = false;
-
         await loadCategoryDetails();
     } else {
         console.error("Failed to edit category:", res.err);
@@ -47,12 +43,39 @@ const editCategory = async (newCat: any) => {
 }
 
 const id = useRoute().params.id as string | number
-
 const isCatModalOpen = ref(false)
 
 const handleSaveCat = async (newCat: any) => {
     await editCategory(newCat)
 }
+
+// --- NEW: Toggle Status Logic ---
+const isTogglingStatus = ref(false);
+
+const toggleStatus = async () => {
+    if (!categoryStore.value) return;
+
+    isTogglingStatus.value = true;
+
+    // Determine what the *new* status should be
+    const newStatus = categoryStore.value.status === 'Active' ? 'Inactive' : 'Active';
+
+    const res = await updateCategoryStatus({
+        id: id,
+        status: newStatus
+    });
+
+    if (res.success) {
+        // Instantly update the UI so the user doesn't have to wait for a full page reload
+        categoryStore.value.status = newStatus;
+    } else {
+        console.error("Failed to update status:", res.err);
+        alert("Failed to update the category status.");
+    }
+
+    isTogglingStatus.value = false;
+};
+// --------------------------------
 
 onMounted(async () => {
     await loadCategoryDetails()
@@ -84,6 +107,14 @@ const executeDeleteCategory = async () => {
     <div class="min-h-screen bg-white p-6 lg:p-10 font-sans">
         <div class="max-w-7xl mx-auto space-y-8">
 
+            <div>
+                <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
+                    <NuxtLink to="/">Home</NuxtLink> <span class="mx-1">></span>
+                    <NuxtLink to="/departments">Categories</NuxtLink> <span class="mx-1">></span>
+                    <span class="text-emerald-600 pointer-events-none">{{ categoryStore?.name }}</span>
+                </div>
+            </div>
+
             <div v-if="categoryStore" style="background-color: rgb(50, 50, 50)"
                 class="rounded-3xl p-8 border border-slate-200/60 shadow-sm relative overflow-hidden text-white">
 
@@ -102,6 +133,19 @@ const executeDeleteCategory = async () => {
                                 class="px-2.5 py-1 bg-slate-100 text-slate-500 text-[10px] font-mono rounded-lg uppercase tracking-widest border border-slate-200">
                                 ID: {{ id }}
                             </span>
+
+                            <button @click="toggleStatus" :disabled="isTogglingStatus" :class="[
+                                'text-[10px] font-bold px-2 py-0.5 rounded-xl uppercase tracking-wider border transition-colors flex items-center gap-1.5',
+                                categoryStore.status === 'Active'
+                                    ? 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100'
+                                    : 'bg-red-50 text-red-500 border-red-200 hover:bg-red-100',
+                                isTogglingStatus ? 'opacity-50 cursor-not-allowed' : ''
+                            ]">
+                                <span v-if="isTogglingStatus"
+                                    class="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+
+                                {{ categoryStore.status }}
+                            </button>
                         </div>
 
                         <p class="text-slate-500 text-lg leading-relaxed">
@@ -116,6 +160,7 @@ const executeDeleteCategory = async () => {
                     </div>
 
                     <div class="flex gap-3 shrink-0">
+
                         <button @click="isCatModalOpen = true"
                             class="px-5 py-2.5 text-sm font-bold bg-white text-slate-700 border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm flex items-center gap-2">
                             <span>✏️</span> Edit
@@ -203,7 +248,7 @@ const executeDeleteCategory = async () => {
         </div>
 
         <CategoryModal :isOpen="isCatModalOpen" :initial-data="categoryStore" @close="isCatModalOpen = false"
-            :current-department-id="categoryStore.departmentId" @save="handleSaveCat" :current-department-name="categoryStore.departmentName"/>
+            @save="handleSaveCat" :currentdepartmentname="categoryStore.departmentName" />
 
         <Teleport to="body">
             <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="opacity-0 translate-y-4"
@@ -224,7 +269,7 @@ const executeDeleteCategory = async () => {
                         <p class="text-sm text-gray-500 leading-relaxed mb-8">
                             Are you sure you want to permanently delete <strong class="text-slate-700">{{
                                 categoryStore.name
-                                }}</strong>? This action cannot be undone.
+                            }}</strong>? This action cannot be undone.
                         </p>
 
                         <div class="flex items-center gap-3 w-full">

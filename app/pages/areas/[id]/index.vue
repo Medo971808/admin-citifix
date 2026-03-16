@@ -145,6 +145,12 @@ const toggleDepartmentStatus = async (dept: any) => {
 <template>
     <div class="min-h-screen bg-white p-6 lg:p-10 font-sans pb-20">
 
+        <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
+            <NuxtLink to="/">Home</NuxtLink> <span class="mx-1">></span>
+            <NuxtLink to="/areas">Areas</NuxtLink> <span class="mx-1">></span>
+            <span class="text-emerald-600 pointer-events-none">{{ area?.name }}</span>
+        </div>
+
         <div v-if="isLoading" class="flex flex-col items-center justify-center h-[60vh] gap-4">
             <div class="w-10 h-10 border-4 border-gray-200 border-t-primary-500 rounded-full animate-spin"></div>
             <p class="text-gray-500 font-medium">Loading area dashboard...</p>

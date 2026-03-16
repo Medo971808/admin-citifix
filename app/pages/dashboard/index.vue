@@ -2,8 +2,11 @@
     <div class="min-h-screen bg-[#fcfbfa] p-6 lg:p-8 font-sans w-full">
 
         <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-            <div class="text-sm text-gray-500 font-medium">
-                <span>HOME</span> <span class="mx-2">/</span> <span class="text-gray-900">DASHBOARD</span>
+            <div>
+                <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
+                    <NuxtLink to="/">Home</NuxtLink> <span class="mx-1">></span>
+                    <span class="text-emerald-600 pointer-events-none">Dashboard</span>
+                </div>
             </div>
 
             <div class="flex items-center gap-4 w-full md:w-auto">
@@ -146,11 +149,10 @@
                     </div>
                 </div>
 
-                <div
-                    class="flex-grow min-h-[400px] rounded-xl bg-[#5E9182] relative overflow-hidden">
+                <div class="flex-grow min-h-[400px] rounded-xl bg-[#5E9182] relative overflow-hidden">
                     <LMap style="height: 350px" :zoom="12" :center="[31.41332, 31.659482]" :use-global-leaflet="false">
-                        <LTileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png"
-                            layer-type="base" name="OpenStreetMap" />
+                        <LTileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" layer-type="base"
+                            name="OpenStreetMap" />
                     </LMap>
                     <div class="absolute bottom-4 left-4 bg-white/95 backdrop-blur-sm p-3 rounded-lg shadow-sm">
                         <div class="flex items-center gap-2 mb-1.5 text-xs text-gray-700 font-medium">

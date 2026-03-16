@@ -177,6 +177,13 @@ const handleRestrictedClick = (areaName: string) => {
 <template>
     <div class="min-h-screen bg-white p-6 lg:p-10 font-sans flex flex-col gap-6">
 
+        <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
+            <NuxtLink to="/">Home</NuxtLink> <span class="mx-1">></span>
+            <NuxtLink to="/areas">Areas</NuxtLink> <span class="mx-1">></span>
+            <NuxtLink :to="`/areas/${areaId}`">{{ areaId }}</NuxtLink> <span class="mx-1">></span>
+            <span class="text-emerald-600 pointer-events-none">Map</span>
+        </div>
+
         <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div class="flex items-center gap-4">
                 <button @click="$router.back()"

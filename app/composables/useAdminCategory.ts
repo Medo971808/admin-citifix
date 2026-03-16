@@ -11,16 +11,22 @@ interface EditCategoryById {
   departmentId: number;
 }
 
+// Added interface for status update
+interface UpdateCategoryStatus {
+  id: string | number;
+  status: "Active" | "Inactive" | string; // Adjust the literal types if you have other statuses
+}
+
 interface GetAllCategories {
   items: object;
   totalCount: number;
-  totalPages: number
+  totalPages: number;
 }
 
 export const useAdminCategory = () => {
   const accessToken = useCookie<string | undefined | null>("accessToken", {
     maxAge: 59 * 60,
-    secure: true
+    secure: true,
     // sameSite: 'lax',
   });
   const { apiAdminCategories } = useRuntimeConfig().public;
@@ -51,14 +57,19 @@ export const useAdminCategory = () => {
         method: "GET",
         query: {
           page,
-          pageSize
+          pageSize,
         },
         headers: {
           Authorization: `Bearer ${accessToken.value}`,
         },
       });
 
-      return { success: true, categories: data.items, totalCount: data.totalCount, totalPages: data.totalPages };
+      return {
+        success: true,
+        categories: data.items,
+        totalCount: data.totalCount,
+        totalPages: data.totalPages,
+      };
     } catch (err) {
       return { success: false, err };
     }
@@ -114,11 +125,31 @@ export const useAdminCategory = () => {
     }
   };
 
+  // --- NEW METHOD: Update Status ---
+  const updateCategoryStatus = async (inputs: UpdateCategoryStatus) => {
+    try {
+      const data = await $fetch(`${apiAdminCategories}/${inputs.id}/status`, {
+        method: "PATCH",
+        headers: {
+          Authorization: `Bearer ${accessToken.value}`,
+        },
+        body: {
+          status: inputs.status,
+        },
+      });
+
+      return { success: true, data };
+    } catch (err) {
+      return { success: false, err };
+    }
+  };
+
   return {
     createCategory,
     getAllCategories,
     getCategoryById,
     deleteCategoryById,
     editCategoryById,
+    updateCategoryStatus,
   };
 };

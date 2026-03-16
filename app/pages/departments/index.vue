@@ -78,15 +78,21 @@ onMounted(() => {
 <template>
     <div class="min-h-screen bg-white p-10 font-sans">
 
+        <div>
+            <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
+                <NuxtLink to="/">Home</NuxtLink> <span class="mx-1">></span>
+                <span class="text-emerald-600 pointer-events-none">Departments</span>
+            </div>
+        </div>
+
         <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
             <div>
                 <div class="flex items-center gap-3">
                     <h1 class="text-3xl font-bold text-slate-900">Department Management</h1>
-                    <div style="background-color: rgb(50, 50, 50)"
+                    <div v-if="totalCount" style="background-color: rgb(50, 50, 50)"
                         class="text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                        {{ filteredDepartments.length }} {{ filteredDepartments.length === 1 ? 'Department' :
-                        'Departments' }}
+                        {{ totalCount > 1 ? `${totalCount} Departments` : '1 Department' }}
                     </div>
                 </div>
                 <p class="text-slate-500 text-sm mt-1">Manage and monitor all administrative departments.</p>

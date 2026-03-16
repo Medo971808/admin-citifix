@@ -17,29 +17,28 @@ interface Area {
 
 const props = defineProps<{ Area: Area }>();
 
-const { getAreaDepartments } = useAdminArea();
+const { getAreaDepartmentsCount, getAreaReportsCount } = useAdminArea();
 
 // Local State for fetched stats
 const isFetchingStats = ref(true);
-const departmentCount = ref(0);
-const workersList = ref<any[]>([]); // To power the avatars
+const departmentsCount = ref(0);
+const reportsCount = ref<any[]>([]); // To power the avatars
 
 onMounted(async () => {
     isFetchingStats.value = true;
 
     // Fetch departments for this specific area
-    const response = await getAreaDepartments(props.Area.id, 1, 100);
-
-    if (response.success && response.departments) {
-        departmentCount.value = response.totalCount
-
-        // Flatten all workers from all departments into a single array for the count & avatars
-        workersList.value = response.departments.reduce((acc: any[], dept: any) => {
-            return acc.concat(dept.workers || [])
-        }, [])
+    const deptResponse = await getAreaDepartmentsCount(props.Area.id);
+    if (deptResponse.success) {
+        departmentsCount.value = deptResponse.count
     }
 
-    isFetchingStats.value = false
+    const repResponse = await getAreaReportsCount(props.Area.id)
+    if (repResponse.success) {
+        reportsCount.value = repResponse.count
+    }
+
+    isFetchingStats.value = false;
 });
 
 const statusMap: Record<string, string> = {
@@ -86,14 +85,14 @@ const currentStatus = computed(() => props.Area.status?.toUpperCase() || 'PLANNE
 
                 <div class="bg-gray-50 p-2 rounded-xl flex flex-col justify-center min-h-[64px]">
                     <div v-if="isFetchingStats" class="w-6 h-6 bg-gray-200 animate-pulse rounded mx-auto mb-1"></div>
-                    <p v-else class="text-lg font-bold text-slate-800">{{ departmentCount }}</p>
+                    <p v-else class="text-lg font-bold text-slate-800">{{ departmentsCount }}</p>
                     <p class="text-[9px] text-gray-400 font-bold uppercase">Depts</p>
                 </div>
 
                 <div class="bg-gray-50 p-2 rounded-xl flex flex-col justify-center min-h-[64px]">
                     <div v-if="isFetchingStats" class="w-6 h-6 bg-gray-200 animate-pulse rounded mx-auto mb-1"></div>
-                    <p v-else class="text-lg font-bold text-slate-800">{{ workersList.length }}</p>
-                    <p class="text-[9px] text-gray-400 font-bold uppercase">Workers</p>
+                    <p v-else class="text-lg font-bold text-slate-800">{{ reportsCount }}</p>
+                    <p class="text-[9px] text-gray-400 font-bold uppercase">Reports</p>
                 </div>
 
                 <div
@@ -114,24 +113,7 @@ const currentStatus = computed(() => props.Area.status?.toUpperCase() || 'PLANNE
                 </div>
             </div>
 
-            <div v-if="currentStatus !== 'PLANNED'" class="mt-auto flex justify-between items-center">
-                <div class="flex -space-x-2">
-                    <div v-if="isFetchingStats"
-                        class="w-8 h-8 rounded-full border-2 border-white bg-gray-200 animate-pulse"></div>
-                    <template v-else>
-                        <div v-for="worker in workersList.slice(0, 3)" :key="worker.workerId"
-                            class="w-8 h-8 rounded-full border-2 border-white bg-gray-200 overflow-hidden"
-                            :title="worker.fullName">
-                            <img :src="`https://ui-avatars.com/api/?name=${worker.fullName}&background=random`"
-                                alt="worker avatar" />
-                        </div>
-
-                        <div v-if="workersList.length > 3"
-                            class="w-8 h-8 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center text-[10px] font-bold text-gray-500">
-                            +{{ workersList.length - 3 }}
-                        </div>
-                    </template>
-                </div>
+            <div v-if="currentStatus !== 'PLANNED'" class="flex justify-end items-center">
                 <button class="inline-flex items-center gap-1.5 text-[11px] font-black text-blue-600 uppercase tracking-widest hover:text-blue-800 transition-colors">
                     Details
                     <svg xmlns="http://www.w3.org/2000/svg"
