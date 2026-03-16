@@ -31,7 +31,12 @@ export const useAuth = () => {
     secure: true
     // sameSite: 'lax',
   });
-  const refreshToken = useCookie<string | undefined | null>("refreshToken");
+  
+  const refreshToken = useCookie<string | undefined | null>("refreshToken", {
+    maxAge: 7 * 24 * 60 * 60,
+    secure: true
+    // sameSite: 'lax',
+  });
 
   const { apiAuthUrl } = useRuntimeConfig().public;
 

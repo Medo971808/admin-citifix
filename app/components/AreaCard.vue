@@ -31,15 +31,15 @@ onMounted(async () => {
     const response = await getAreaDepartments(props.Area.id, 1, 100);
 
     if (response.success && response.departments) {
-        departmentCount.value = response.totalCount || response.departments.length;
+        departmentCount.value = response.totalCount
 
         // Flatten all workers from all departments into a single array for the count & avatars
         workersList.value = response.departments.reduce((acc: any[], dept: any) => {
-            return acc.concat(dept.workers || []);
-        }, []);
+            return acc.concat(dept.workers || [])
+        }, [])
     }
 
-    isFetchingStats.value = false;
+    isFetchingStats.value = false
 });
 
 const statusMap: Record<string, string> = {

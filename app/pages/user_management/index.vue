@@ -137,7 +137,7 @@
                                     <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                                         Role</th>
                                     <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
-                                        Assigned Area / Dept</th>
+                                        Address</th>
                                     <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
                                         Status</th>
                                     <th class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider">
@@ -185,7 +185,6 @@
                                     <td class="px-6 py-4">
                                         <div class="text-sm font-bold text-slate-900 leading-none mb-1.5">{{ user.Area
                                             }}</div>
-                                        <div class="text-xs text-slate-500 font-medium">{{ user.dept }}</div>
                                     </td>
 
                                     <td class="px-6 py-4">

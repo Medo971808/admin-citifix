@@ -27,7 +27,7 @@ interface GetAllAreas {
 export const useAdminArea = () => {
   const accessToken = useCookie<string | undefined | null>("accessToken", {
     maxAge: 59 * 60,
-    secure: true
+    secure: true,
     // sameSite: 'lax',
   });
 
@@ -126,20 +126,29 @@ export const useAdminArea = () => {
   };
 
   // GET /api/admin/areas/{areaId}/departments
-  const getAreaDepartments = async (areaId: string | number, page: number, pageSize: number) => {
+  const getAreaDepartments = async (
+    areaId: string | number,
+    page: number,
+    pageSize: number,
+  ) => {
     try {
       const data = await $fetch(`${apiAdminAreas}/${areaId}/departments`, {
         method: "GET",
         query: {
-            page,
-            pageSize
+          page,
+          pageSize,
         },
         headers: {
           Authorization: `Bearer ${accessToken.value}`,
         },
       });
 
-      return { success: true, departments: data.items, totalCount: data.totalCount, totalPages: data.totalPages };
+      return {
+        success: true,
+        departments: data.items,
+        totalCount: data.totalCount,
+        totalPages: data.totalPages,
+      };
     } catch (err) {
       return { success: false, err };
     }
@@ -262,9 +271,32 @@ export const useAdminArea = () => {
     }
   };
 
+  // GET /api/admin/areas/list
+  const getAreasList = async () => {
+    try {
+      const data = await $fetch(`${apiAdminAreas}/list`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${accessToken.value}`,
+        },
+      });
+
+      return { success: true, areas: data };
+    } catch (err: any) {
+      const errorMessage = err.data?.message || err.data?.title || err.message || "Failed to fetch areas list.";
+      
+      return { 
+        success: false, 
+        message: errorMessage, 
+        err 
+      };
+    }
+  };
+
   return {
     createArea,
     getAllAreas,
+    getAreasList,
     getAreaById,
     editAreaById,
     deleteAreaById,

@@ -54,8 +54,8 @@
 
                 <div class="flex items-center gap-3 mb-5">
                     <div
-                        class="h-11 w-11 rounded-full bg-[#d8f3dc] flex items-center justify-center text-[#2d6a4f] font-bold shadow-sm">
-                        {{ user.fullName[0] + user.fullName[1] }}
+                        class="h-12 w-12 rounded-full bg-[#d8f3dc] flex items-center justify-center text-[#2d6a4f] font-bold shadow-sm overflow-hidden">
+                        <NuxtImg :src="user.profileImage" alt="Admin Photo" class="w-full h-full object-cover" />
                     </div>
 
                     <div>

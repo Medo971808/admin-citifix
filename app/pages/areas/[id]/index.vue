@@ -75,7 +75,7 @@ const fetchAllData = async () => {
     isLoading.value = false;
 };
 
-onMounted(() => { fetchAllData(); console.log(area) });
+onMounted(() => { fetchAllData() });
 
 // --- ACTIONS ---
 

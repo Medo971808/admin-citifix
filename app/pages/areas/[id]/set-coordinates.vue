@@ -1,63 +1,86 @@
 <script setup lang="ts">
-import { ref, onMounted } from 'vue';
-const route = useRoute();
-const router = useRouter();
-const areaId = route.params.id as string;
+const route = useRoute()
+const router = useRouter()
+const areaId = route.params.id as string
 
-const { editAreaBoundaries, getAreaById } = useAdminArea();
+const { editAreaBoundaries, getAreaById, getAreasList } = useAdminArea()
 
 // Map configuration
-const zoom = ref(13);
-const center = ref<any>([31.4550, 31.6900]); // Default center
-const polygonPoints = ref<[number, number][]>([]);
+const zoom = ref(13)
+const center = ref<any>([31.4550, 31.6900])
+const polygonPoints = ref<[number, number][]>([])
+
+// --- NEW: Store other areas for map context ---
+const otherAreas = ref<any[]>([])
 
 // Loading & Saving states
-const isLoadingData = ref(true);
-const isSaving = ref(false);
-
-// --- New Search State ---
-const searchQuery = ref('');
-const searchResults = ref<any[]>([]);
-const isSearching = ref(false);
-let searchTimeout: any = null;
+const isLoadingData = ref(true)
+const isSaving = ref(false)
 
 // Fetch existing coordinates when the page loads
 onMounted(async () => {
-    isLoadingData.value = true;
+    isLoadingData.value = true
 
-    const response = await getAreaById(areaId);
+    // Fetch both the current area AND the full list concurrently for speed
+    const [currentAreaRes, allAreasRes] = await Promise.all([
+        getAreaById(areaId),
+        getAreasList()
+    ])
 
-    if (response.success && response.area?.coordinates?.length > 0) {
-        const sortedCoords = [...response.area.coordinates].sort((a, b) => a.order - b.order);
-        polygonPoints.value = sortedCoords.map(coord => [coord.latitude, coord.longitude]);
+    // 1. Setup Current Editable Area
+    if (currentAreaRes.success && currentAreaRes.area?.coordinates?.length > 0) {
+        const sortedCoords = [...currentAreaRes.area.coordinates].sort((a, b) => a.order - b.order)
+        polygonPoints.value = sortedCoords.map(coord => [coord.latitude, coord.longitude])
 
         if (polygonPoints.value.length > 0) {
-            const totalPoints = polygonPoints.value.length;
-            const sumLat = polygonPoints.value.reduce((sum, point) => sum + point[0], 0);
-            const sumLng = polygonPoints.value.reduce((sum, point) => sum + point[1], 0);
-            center.value = [sumLat / totalPoints, sumLng / totalPoints];
+            const totalPoints = polygonPoints.value.length
+            const sumLat = polygonPoints.value.reduce((sum, point) => sum + point[0], 0)
+            const sumLng = polygonPoints.value.reduce((sum, point) => sum + point[1], 0)
+            center.value = [sumLat / totalPoints, sumLng / totalPoints]
         }
     }
 
-    isLoadingData.value = false;
-});
+    // 2. Setup Background/Context Areas
+    if (allAreasRes.success && allAreasRes.areas) {
+        const areasArray = allAreasRes.areas as any[]
+        
+        otherAreas.value = areasArray
+            .filter((a: any) => String(a.id) !== String(areaId) && a.coordinates?.length >= 3)
+            .map((a: any) => {
+                const sorted = [...a.coordinates].sort((c1, c2) => c1.order - c2.order)
+                return {
+                    id: a.id,
+                    name: a.name || `Area ${a.id}`,
+                    points: sorted.map((c: any) => [c.latitude, c.longitude])
+                }
+            })
+    }
+
+    isLoadingData.value = false
+})
+
+// --- New Search State ---
+const searchQuery = ref('')
+const searchResults = ref<any[]>([])
+const isSearching = ref(false)
+let searchTimeout: any = null
 
 const onMapClick = (event: any) => {
-    const newPoint: [number, number] = [event.latlng.lat, event.latlng.lng];
-    polygonPoints.value = [...polygonPoints.value, newPoint];
-};
+    const newPoint: [number, number] = [event.latlng.lat, event.latlng.lng]
+    polygonPoints.value = [...polygonPoints.value, newPoint]
+}
 
 const removePoint = (index: number) => {
-    polygonPoints.value = polygonPoints.value.filter((_, i) => i !== index);
-};
+    polygonPoints.value = polygonPoints.value.filter((_, i) => i !== index)
+}
 
 // --- New Search Logic ---
 const handleSearch = () => {
-    clearTimeout(searchTimeout);
+    clearTimeout(searchTimeout)
 
     if (!searchQuery.value.trim()) {
-        searchResults.value = [];
-        return;
+        searchResults.value = []
+        return
     }
 
     // Debounce the API call to avoid spamming the geocoder
@@ -65,7 +88,7 @@ const handleSearch = () => {
         isSearching.value = true
         try {
             // Using OpenStreetMap's free Nominatim API
-            const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery.value)}&limit=5`);
+            const response = await fetch(`https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(searchQuery.value)}&limit=5`)
             const data = await response.json()
             searchResults.value = data
             zoom.value = 18
@@ -74,8 +97,8 @@ const handleSearch = () => {
         } finally {
             isSearching.value = false
         }
-    }, 500);
-};
+    }, 500)
+}
 
 const selectLocation = (result: any) => {
     // Update map center and zoom level to fly to the searched location
@@ -85,39 +108,71 @@ const selectLocation = (result: any) => {
     // Clear search UI
     searchQuery.value = result.display_name
     searchResults.value = []
-};
+}
 
 const clearSearch = () => {
-    searchQuery.value = '';
-    searchResults.value = [];
+    searchQuery.value = ''
+    searchResults.value = []
 }
 
 // Format payload and send to backend
-const saveBoundaries = async () => {
-    if (polygonPoints.value.length < 3) return;
+const snackbar = ref(false)
+const snackbarText = ref('')
+const snackbarColor = ref<'success' | 'error'>('success')
 
-    isSaving.value = true;
+const saveBoundaries = async () => {
+    if (polygonPoints.value.length < 3) return
+
+    isSaving.value = true
 
     const payload = polygonPoints.value.map((point, index) => ({
         order: index,
         latitude: point[0],
         longitude: point[1]
-    }));
+    }))
 
     const response = await editAreaBoundaries({
         areaId: areaId,
         boundaries: payload
-    });
+    })
 
     if (response.success) {
-        router.push(`/areas/${areaId}`);
+        snackbar.value = true
+        snackbarColor.value = 'success'
+        snackbarText.value = response.data
     } else {
-        console.error('Failed to save boundaries:', response.err);
-        alert('Failed to save boundaries. Please check your connection and try again.');
+        console.error('Failed to save boundaries:', response.err)
+        snackbar.value = true
+        snackbarColor.value = 'error'
+        snackbarText.value = 'These boundaries conflict with another Areas'
     }
 
-    isSaving.value = false;
-};
+    isSaving.value = false
+}
+
+// Drag point
+const updatePoint = (index: number, event: any) => {
+    const latlng = event.target.getLatLng()
+    const newPointsArray = [...polygonPoints.value]
+
+    // 2. Update ONLY the specific point you are dragging
+    newPointsArray[index] = [latlng.lat, latlng.lng]
+
+    // 3. Save it back to the ref
+    polygonPoints.value = newPointsArray
+}
+
+// Fly to Point
+const flyToPoint = (point: [number, number]) => {
+    center.value = [point[0], point[1]]
+    zoom.value = 18
+}
+
+const handleRestrictedClick = (areaName: string) => {
+    snackbar.value = true
+    snackbarColor.value = 'error'
+    snackbarText.value = 'These boundaries conflict with another Areas'
+}
 </script>
 
 <template>
@@ -201,15 +256,27 @@ const saveBoundaries = async () => {
                         <LTileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" layer-type="base"
                             name="OpenStreetMap" />
 
+                        <LPolygon v-for="area in otherAreas" :key="'context-area-' + area.id" :lat-lngs="area.points"
+                            color="#94a3b8" fill-color="#94a3b8" :fill-opacity="0.3" :weight="2" dash-array="5, 5"
+                            @click.stop="handleRestrictedClick(area.name)">
+
+                            <LTooltip>{{ area.name }} (Reference, Cannot draw here)</LTooltip>
+                        </LPolygon>
+
                         <LPolyline v-if="polygonPoints.length === 2" :lat-lngs="polygonPoints" color="#3b82f6"
                             :weight="3" />
                         <LPolygon v-if="polygonPoints.length >= 3" :lat-lngs="polygonPoints" color="#3b82f6"
                             fill-color="#3b82f6" :fill-opacity="0.3" :weight="3" />
 
-                        <LCircleMarker v-for="(point, index) in polygonPoints" :key="index" :lat-lng="point" :radius="6"
-                            color="#ffffff" :weight="2" fill-color="#3b82f6" :fill-opacity="1">
+                        <LMarker v-for="(point, index) in polygonPoints" :key="'marker-' + index" :lat-lng="point"
+                            :draggable="true" @dragend="updatePoint(index, $event)" @click.stop>
+                            <LIcon :icon-size="[16, 16]" :icon-anchor="[8, 8]" class-name="bg-transparent border-none">
+                                <div
+                                    class="w-full h-full bg-green-500 border-2 border-white rounded-full shadow-md cursor-grab active:cursor-grabbing">
+                                </div>
+                            </LIcon>
                             <LTooltip>Point {{ index + 1 }}</LTooltip>
-                        </LCircleMarker>
+                        </LMarker>
                     </LMap>
                 </ClientOnly>
 
@@ -241,11 +308,12 @@ const saveBoundaries = async () => {
                         No coordinates set yet. Start clicking on the map!
                     </div>
 
-                    <div v-for="(point, index) in polygonPoints" :key="index"
-                        class="flex items-center justify-between p-3 rounded-xl border border-gray-100 bg-gray-50/50 hover:border-gray-200 transition-colors group">
+                    <div v-for="(point, index) in polygonPoints" :key="index" @click="flyToPoint(point)"
+                        class="flex items-center justify-between p-3 rounded-xl border border-gray-100 bg-gray-50/50 hover:border-blue-200 hover:bg-blue-50/50 transition-colors group cursor-pointer">
+
                         <div class="flex items-center gap-3">
                             <span
-                                class="w-6 h-6 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-[10px] font-bold text-slate-500">
+                                class="w-6 h-6 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-[10px] font-bold text-slate-500 group-hover:text-blue-600 group-hover:border-blue-200 transition-colors">
                                 {{ index + 1 }}
                             </span>
                             <div class="flex flex-col">
@@ -254,7 +322,7 @@ const saveBoundaries = async () => {
                             </div>
                         </div>
 
-                        <button @click="removePoint(index)"
+                        <button @click.stop="removePoint(index)"
                             class="text-gray-300 hover:text-red-500 transition-colors p-1" title="Remove point">
                             ✕
                         </button>
@@ -263,6 +331,13 @@ const saveBoundaries = async () => {
             </div>
 
         </div>
+
+        <v-snackbar v-model="snackbar" :color="snackbarColor" location="top" timeout="3000">
+            {{ snackbarText }}
+            <template #actions>
+                <v-btn variant="text" icon="mdi-close" @click="snackbar = false" />
+            </template>
+        </v-snackbar>
     </div>
 </template>
 
