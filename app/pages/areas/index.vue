@@ -57,11 +57,23 @@ const fetchAreas = async () => {
 }
 
 // --- NEW: Search Handlers ---
-const selectSearch = (areaName: string) => {
-    searchQuery.value = areaName
-    isSearchDropdownOpen.value = false
-    currentPage.value = 1
-    fetchAreas()
+const selectSearch = (searchValue: string) => {
+    // 1. Update the input box and close the dropdown
+    searchQuery.value = searchValue;
+    isSearchDropdownOpen.value = false;
+
+    // 2. Check if the searched value matches an actual area name exactly
+    const matchedArea = allAreasNames.value.find(
+        (area: any) => area.name?.toLowerCase() === searchValue.toLowerCase().trim()
+    );
+
+    // 3. If there is a match, go to the page. If not, filter the table!
+    if (matchedArea) {
+        useRouter().push(`/areas/${matchedArea.id}`);
+    } else {
+        currentPage.value = 1;
+        fetchAreas();
+    }
 }
 
 const clearSearch = () => {
@@ -73,7 +85,6 @@ const clearSearch = () => {
 
 const handleSearchInput = () => {
     isSearchDropdownOpen.value = true
-    // If the user completely clears the input via backspace, reset the main table
     if (searchQuery.value.trim() === '') {
         currentPage.value = 1
         fetchAreas()
@@ -89,7 +100,7 @@ watch(currentFilter, () => {
 // Initial Fetch
 onMounted(() => {
     fetchAreas()
-    fetchSearchSuggestions() // Fetch the list for the dropdown
+    fetchSearchSuggestions()
 })
 
 const handleSaveArea = async (newAreaData: any) => {
