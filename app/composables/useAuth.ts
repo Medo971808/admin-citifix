@@ -66,6 +66,7 @@ export const useAuth = () => {
 
     accessToken.value = data.value?.accessToken;
     refreshToken.value = data.value?.refreshToken;
+    console.log(refreshToken.value)
 
     return {
       success: true,
