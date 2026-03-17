@@ -1,14 +1,14 @@
 <script setup lang="ts">
 const props = defineProps<{
     isOpen: boolean;
-    initialData?: any; // Fixes the Vue extraneous prop warning
+    initialData?: any;
     currentdepartmentname?: any;
 }>()
 
 const emit = defineEmits(['close', 'save'])
 
 const departmentsStore = useState<any>("departmentsItems", () => [])
-// 1. Single form state for both Creating and Editing
+
 const form = ref({
     id: null as string | number | null,
     name: '',
@@ -20,18 +20,14 @@ const currentDepartmentName = computed(() => props.currentdepartmentname);
 
 const currentDepartmentId = computed(() => {
     if (!currentDepartmentName.value) return '';
-
     const foundDept = departmentsStore.value.find((dept: any) =>
         dept.name === currentDepartmentName.value
     );
-
     return foundDept ? foundDept.id : '';
 });
 
-// 2. Filter out the current department so it doesn't duplicate in the list
 const filteredDepartments = computed(() => {
     if (!currentDepartmentName.value) return departmentsStore.value;
-
     return departmentsStore.value.filter((dept: any) =>
         dept.name !== currentDepartmentName.value
     );
@@ -39,14 +35,6 @@ const filteredDepartments = computed(() => {
 
 const isDropdownOpen = ref(false)
 const searchQuery = ref('')
-
-// What to display in the closed dropdown box
-const selectedDepartmentName = computed(() => {
-    if (form.value.departmentId === currentDepartmentId.value) return currentDepartmentName.value;
-
-    const found = departmentsStore.value.find((d: any) => d.id === form.value.departmentId);
-    return found ? found.name : 'Choose a department...';
-});
 
 // Filter the dropdown list based on the user's search query
 const searchableDepartments = computed(() => {
@@ -57,36 +45,56 @@ const searchableDepartments = computed(() => {
     );
 });
 
-// Handle user clicking an option
-const selectDepartment = (id: string) => {
-    form.value.departmentId = id;
+// FIX 1 & 3: Accept the whole 'dept' object, and set the searchQuery to the name
+const selectDepartment = (dept: any) => {
+    form.value.departmentId = dept.id;
+    searchQuery.value = dept.name; // Keep the name in the input!
     isDropdownOpen.value = false;
-    searchQuery.value = ''; // Reset search
 };
 
-// 2. Watch for modal open to populate or clear the form
+// FIX 2: Watch for modal open to populate the search box with the existing name
 watch(() => props.isOpen, (newVal) => {
     if (newVal) {
         if (props.initialData) {
+            const resolvedDeptId = props.initialData.departmentId || currentDepartmentId.value || '';
+
             form.value = {
                 id: props.initialData.id,
                 name: props.initialData.name,
                 description: props.initialData.description,
-                // Fall back to our computed ID!
-                departmentId: props.initialData.departmentId || currentDepartmentId.value || '',
+                departmentId: resolvedDeptId,
             };
+
+            // Look up the name to show in the input box on load
+            if (resolvedDeptId) {
+                const found = departmentsStore.value.find((d: any) => d.id === resolvedDeptId);
+                searchQuery.value = found ? found.name : '';
+            } else {
+                searchQuery.value = '';
+            }
+
         } else {
             form.value = { id: null, name: '', description: '', departmentId: '' };
+            searchQuery.value = ''; // Ensure input is blank for new forms
         }
+    } else {
+        // Reset dropdown state when modal closes
+        isDropdownOpen.value = false;
     }
 })
+
+// ADDED: If the user manually deletes the text in the input, remove the stored ID
+watch(searchQuery, (newVal) => {
+    if (!newVal || newVal.trim() === '') {
+        form.value.departmentId = '';
+    }
+});
 
 const closeModal = () => {
     emit('close')
 }
 
 const handleSave = () => {
-    // 3. Single save handler
     emit('save', { ...form.value })
     closeModal()
 }
@@ -137,32 +145,25 @@ const handleSave = () => {
                                 Select Department
                             </label>
 
-                            <div class="relative w-full z-50">
+                            <div class="relative w-full">
+                                <input type="text" v-model="searchQuery" @focus="isDropdownOpen = true"
+                                    placeholder="Choose or search a department..."
+                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white transition-all focus:outline-none focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 text-slate-800 font-medium"
+                                    :class="{ 'ring-4 ring-primary-500/10 border-primary-500 bg-white': isDropdownOpen }" />
 
-                                <div @click="isDropdownOpen = !isDropdownOpen"
-                                    class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white transition-all flex items-center justify-between cursor-pointer"
-                                    :class="{ 'ring-4 ring-primary-500/10 border-primary-500 bg-white': isDropdownOpen }">
-                                    <span :class="form.departmentId ? 'text-slate-800 font-medium' : 'text-slate-400'">
-                                        {{ selectedDepartmentName || 'Choose a department' }}
-                                    </span>
-                                    <span class="text-[10px] text-slate-400 transition-transform duration-200"
-                                        :class="{ 'rotate-180': isDropdownOpen }">
-                                        ▼
-                                    </span>
-                                </div>
+                                <span
+                                    class="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 pointer-events-none transition-transform duration-200"
+                                    :class="{ 'rotate-180': isDropdownOpen }">
+                                    ▼
+                                </span>
 
                                 <div v-if="isDropdownOpen" @click="isDropdownOpen = false" class="fixed inset-0 z-40">
                                 </div>
 
                                 <div v-if="isDropdownOpen"
                                     class="absolute left-0 w-full mt-2 bg-white border border-slate-100 rounded-xl shadow-xl z-50 overflow-hidden">
-                                    <div class="p-2 bg-slate-50/50 border-b border-slate-100">
-                                        <input v-model="searchQuery" type="text" placeholder="Search departments..."
-                                            class="w-full px-3 py-2 rounded-lg border border-slate-200 focus:outline-none focus:border-primary-400 focus:ring-2 focus:ring-primary-500/10 text-sm bg-white text-slate-800"
-                                            @click.stop />
-                                    </div>
 
-                                    <ul class="max-h-48 overflow-y-auto py-1">
+                                    <ul class="max-h-48 overflow-y-auto py-1 relative z-50">
 
                                         <li v-if="currentDepartmentId && !searchQuery"
                                             class="px-4 py-2.5 text-sm text-slate-400 cursor-not-allowed bg-slate-50/50">
@@ -170,7 +171,7 @@ const handleSave = () => {
                                         </li>
 
                                         <li v-for="dept in searchableDepartments" :key="dept.id"
-                                            @click="selectDepartment(dept.id)"
+                                            @click="selectDepartment(dept)"
                                             class="px-4 py-2.5 text-sm cursor-pointer transition-colors"
                                             :class="form.departmentId === dept.id ? 'bg-primary-50 text-primary-700 font-bold' : 'text-slate-700 hover:bg-slate-50 hover:text-primary-600'">
                                             {{ dept.name }}
@@ -196,7 +197,8 @@ const handleSave = () => {
                         </div>
                     </div>
 
-                    <div class=" absolute bottom-0 w-full px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-end justify-end gap-3">
+                    <div
+                        class=" absolute bottom-0 w-full px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-end justify-end gap-3">
                         <button @click="closeModal"
                             class="px-5 py-2.5 text-sm font-bold text-slate-500 hover:text-slate-800 hover:bg-slate-200 rounded-xl transition-colors">
                             Discard

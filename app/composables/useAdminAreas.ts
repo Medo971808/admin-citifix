@@ -51,13 +51,15 @@ export const useAdminArea = () => {
   };
 
   // GET /api/admin/areas
-  const getAllAreas = async (page: number, pageSize: number) => {
+  const getAllAreas = async (page: number, pageSize: number, status: string = '', searchQuery?: string) => {
     try {
       const data = await $fetch<GetAllAreas>(apiAdminAreas, {
         method: "GET",
         query: {
           page,
           pageSize,
+          status,
+          searchQuery
         },
         headers: {
           Authorization: `Bearer ${accessToken.value}`,

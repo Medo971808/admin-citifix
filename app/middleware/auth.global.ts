@@ -27,7 +27,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   const retryRefresh = await refreshUserToken()
   if (!retryRefresh.success) {
-    refreshToken.value = null
     accessToken.value = null
     if (!isPublic) return navigateTo("/login")
     return
@@ -35,7 +34,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
 
   const newProfile = await getProfile()
   if (!newProfile.success) {
-    refreshToken.value = null
     accessToken.value = null
     if (!isPublic) return navigateTo("/login")
     return

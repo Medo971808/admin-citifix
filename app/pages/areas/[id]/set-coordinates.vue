@@ -150,15 +150,47 @@ const saveBoundaries = async () => {
     isSaving.value = false
 }
 
+// --- NEW: Collision Detection Math ---
+const isPointInPolygon = (point: [number, number], polygonPoints: any) => {
+    const x = point[0] // latitude
+    const y = point[1] // longitude
+    let inside = false
+
+    for (let i = 0, j = polygonPoints.length - 1; i < polygonPoints.length; j = i++) {
+        const xi = polygonPoints[i][0], yi = polygonPoints[i][1]
+        const xj = polygonPoints[j][0], yj = polygonPoints[j][1]
+
+        const intersect = ((yi > y) !== (yj > y)) && (x < (xj - xi) * (y - yi) / (yj - yi) + xi)
+        if (intersect) inside = !inside
+    }
+    return inside
+}
+
 // Drag point
 const updatePoint = (index: number, event: any) => {
-    const latlng = event.target.getLatLng()
+    const marker = event.target
+    const latlng = marker.getLatLng()
+    const newCoords: [number, number] = [latlng.lat, latlng.lng]
+
+    // 1. Check if the newly dragged location is inside any restricted area
+    for (const area of otherAreas.value) {
+        if (isPointInPolygon(newCoords, area.points)) {
+
+            // 🚨 Trigger error snackbar
+            snackbar.value = true
+            snackbarColor.value = 'error'
+            snackbarText.value = `Cannot place point here! Conflicts with area: ${area.name}`
+
+            // ↩️ Visually snap the marker back to its original safe coordinates
+            marker.setLatLng(polygonPoints.value[index])
+
+            return // 🛑 Stop the function so we don't save the bad coordinates
+        }
+    }
+
+    // 2. If it is safe, update the array as normal
     const newPointsArray = [...polygonPoints.value]
-
-    // 2. Update ONLY the specific point you are dragging
-    newPointsArray[index] = [latlng.lat, latlng.lng]
-
-    // 3. Save it back to the ref
+    newPointsArray[index] = newCoords
     polygonPoints.value = newPointsArray
 }
 
@@ -170,7 +202,7 @@ const flyToPoint = (point: [number, number]) => {
 const handleRestrictedClick = (areaName: string) => {
     snackbar.value = true
     snackbarColor.value = 'error'
-    snackbarText.value = 'These boundaries conflict with another Areas'
+    snackbarText.value = `These boundaries conflict with area ${areaName}`
 }
 </script>
 
@@ -263,8 +295,8 @@ const handleRestrictedClick = (areaName: string) => {
                             name="OpenStreetMap" />
 
                         <LPolygon v-for="area in otherAreas" :key="'context-area-' + area.id" :lat-lngs="area.points"
-                            color="#94a3b8" fill-color="#94a3b8" :fill-opacity="0.3" :weight="2" dash-array="5, 5"
-                            @click.stop="handleRestrictedClick(area.name)">
+                            :options="{ bubblingMouseEvents: false }" color="#94a3b8" fill-color="#94a3b8"
+                            :fill-opacity="0.3" :weight="2" dash-array="5, 5" @click="handleRestrictedClick(area.name)">
 
                             <LTooltip>{{ area.name }} (Reference, Cannot draw here)</LTooltip>
                         </LPolygon>
