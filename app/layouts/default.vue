@@ -88,7 +88,7 @@
 
 <script setup lang="ts">
 const route = useRoute()
-const { logout, user } = useAuth()
+const { logout, user, getProfile } = useAuth()
 
 const navItems = [
     { icon: 'mdi-view-dashboard', label: 'Dashboard', link: '/dashboard' },
@@ -99,6 +99,8 @@ const navItems = [
     { icon: 'mdi-account-group-outline', label: 'Users', link: '/user_management' },
     { icon: 'mdi-cog-outline', label: 'Settings', link: '/settings' },
 ]
+
+await getProfile()
 
 const handleSignOut = async () => {
     await logout()

@@ -28,32 +28,33 @@ export const useAuth = () => {
   const user = useState<any>("user", () => null);
   const accessToken = useCookie<string | undefined | null>("accessToken", {
     maxAge: 59 * 60,
-    secure: true
+    secure: true,
     // sameSite: 'lax',
   });
 
   const refreshToken = useCookie<string | undefined | null>("refreshToken", {
     maxAge: 7 * 24 * 60 * 60,
-    secure: true
+    secure: true,
     // sameSite: 'lax',
   });
 
   const { apiAuthUrl } = useRuntimeConfig().public;
 
-  //login
+  // login
   const login = async (inputs: LoginInput) => {
     const { data, error } = await useFetch<RefreshAndAccessToken>(
       `${apiAuthUrl}/login`,
       {
         method: "POST",
         body: inputs,
+        key: `login-${Date.now()}`,
       },
     );
 
     if (error.value) {
       return {
         success: false,
-        message: error.value.data.errors[0],
+        message: error.value.data?.errors?.[0] || "Login failed",
       };
     }
 
@@ -66,14 +67,11 @@ export const useAuth = () => {
 
     accessToken.value = data.value?.accessToken;
     refreshToken.value = data.value?.refreshToken;
-    console.log(refreshToken.value)
 
-    return {
-      success: true,
-    };
+    return { success: true };
   };
 
-  //logout
+  // logout
   const logout = async () => {
     const { data, error } = await useFetch(`${apiAuthUrl}/logout`, {
       method: "POST",
@@ -83,6 +81,7 @@ export const useAuth = () => {
       body: {
         refreshToken: refreshToken.value,
       },
+      key: `logout-${Date.now()}`,
     });
 
     accessToken.value = null;
@@ -90,47 +89,62 @@ export const useAuth = () => {
     user.value = null;
 
     if (error.value) {
-      return {
-        success: false,
-        message: error.value.data.errors[0],
-      };
+      return { success: false, message: error.value.data?.errors?.[0] };
     }
 
     return { success: true, message: data.value };
   };
 
+  // refreshUserToken
   const refreshUserToken = async () => {
-    const { data, error } = await useFetch<RefreshAndAccessToken>(
-      `${apiAuthUrl}/refresh-token`,
-      {
-        method: "POST",
-        body: {
-          refreshToken: refreshToken.value,
-        },
-      },
-    );
+    const nuxtApp = useNuxtApp() as any;
 
-    if (error.value) {
-      return {
-        success: false,
-        message: error.value.data?.errors?.[0] || "Failed to refresh token",
-      };
+    if (nuxtApp._refreshTokenPromise) {
+      return await (nuxtApp._refreshTokenPromise as Promise<any>);
     }
 
-    if (data.value) {
-      refreshToken.value = data.value.refreshToken;
-      accessToken.value = data.value.accessToken;
-    }
+    nuxtApp._refreshTokenPromise = (async () => {
+      try {
+        const { data, error } = await useFetch<RefreshAndAccessToken>(
+          `${apiAuthUrl}/refresh-token`,
+          {
+            method: "POST",
+            body: {
+              refreshToken: refreshToken.value,
+            },
+            key: `refresh-${Date.now()}`,
+          },
+        );
 
-    return { success: true, data };
+        if (error.value) {
+          return {
+            success: false,
+            message: error.value.data?.errors?.[0] || "Failed to refresh token",
+          };
+        }
+
+        if (data.value) {
+          refreshToken.value = data.value.refreshToken;
+          accessToken.value = data.value.accessToken;
+        }
+
+        return { success: true, data };
+      } finally {
+        nuxtApp._refreshTokenPromise = null;
+      }
+    })();
+
+    return await (nuxtApp._refreshTokenPromise as Promise<any>);
   };
 
+  // getProfile
   const getProfile = async () => {
     const { data, error } = await useFetch<User>(`${apiAuthUrl}/profile`, {
       headers: {
         Authorization: `Bearer ${accessToken.value}`,
       },
-      key: `profile-${accessToken.value}`,
+      // 🚨 مفتاح ديناميكي عشان لما نناديه المرة التانية بعد التجديد يبعت التوكن الجديد للباك إند
+      key: `profile-${Date.now()}`,
       cache: "no-store",
     });
 
