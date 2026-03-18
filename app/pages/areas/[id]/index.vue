@@ -38,7 +38,25 @@ const statusColorMap: Record<string, string> = {
     MAINTENANCE: 'bg-amber-100 text-amber-700 border-amber-200'
 };
 
+const { t } = useI18n()
 const availableAreaStatuses = ['Active', 'Inactive', 'Planned', 'Maintenance'];
+
+// Map them into objects for the select component
+const statusOptions = computed(() => availableAreaStatuses.map(status => ({
+    title: t(`areas.index.filters.${status.toLowerCase()}`),
+    value: status
+})));
+
+const changeAreaStatus = async (newStatus: string) => {
+    // newStatus will now correctly be 'Active', 'Inactive', etc.
+    const res = await updateAreaStatus(areaId, { status: newStatus });
+    if (res.success) {
+        area.value.status = newStatus;
+    } else {
+        // You should probably use a translated snackbar here too!
+        alert(t('common.oops'));
+    }
+};
 
 const currentStatusClass = computed(() => {
     const status = area.value?.status?.toUpperCase() || 'PLANNED';
@@ -119,16 +137,6 @@ const executeDeleteArea = async () => {
     }
 };
 
-// Handle Area Status Change (PATCH)
-const changeAreaStatus = async (newStatus: string) => {
-    const res = await updateAreaStatus(areaId, { status: newStatus });
-    if (res.success) {
-        area.value.status = newStatus;
-    } else {
-        alert("Failed to update status.");
-    }
-};
-
 // Handle Department Status Toggle (PATCH)
 const toggleDepartmentStatus = async (dept: any) => {
     const newStatus = dept.status === 'Active' ? 'Inactive' : 'Active';
@@ -146,25 +154,27 @@ const toggleDepartmentStatus = async (dept: any) => {
     <div class="min-h-screen bg-white p-6 lg:p-10 font-sans pb-20">
 
         <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
-            <NuxtLink to="/">Home</NuxtLink> <span class="mx-1">></span>
-            <NuxtLink to="/areas">Areas</NuxtLink> <span class="mx-1">></span>
-            <span class="text-emerald-600 pointer-events-none">{{ area?.name }}</span>
+            <NuxtLink to="/">{{ $t('common.home') }}</NuxtLink>
+            <span class="mx-1">></span>
+                    <NuxtLink to="/areas">{{ $t('nav.areas') }}</NuxtLink>
+                    <span class="mx-1">></span>
+                            <span class="text-emerald-600 pointer-events-none">{{ area?.name }}</span>
         </div>
 
         <div v-if="isLoading" class="flex flex-col items-center justify-center h-[60vh] gap-4">
             <div class="w-10 h-10 border-4 border-gray-200 border-t-primary-500 rounded-full animate-spin"></div>
-            <p class="text-gray-500 font-medium">Loading area dashboard...</p>
+            <p class="text-gray-500 font-medium">{{ $t('areas.details.loadingMsg') }}</p>
         </div>
 
         <div v-else-if="errorMessage"
             class="flex flex-col items-center justify-center h-[60vh] gap-4 text-center max-w-md mx-auto">
             <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-2xl mb-2">⚠️
             </div>
-            <h2 class="text-xl font-bold text-slate-800">Oops!</h2>
+            <h2 class="text-xl font-bold text-slate-800">{{ $t('common.oops') }}</h2>
             <p class="text-gray-500">{{ errorMessage }}</p>
             <button @click="$router.push('/areas')"
                 class="mt-4 px-6 py-2 bg-slate-800 text-white rounded-xl font-medium hover:bg-slate-700 transition-colors">
-                Back to Areas
+                {{ $t('areas.details.backToAreas') }}
             </button>
         </div>
 
@@ -181,33 +191,36 @@ const toggleDepartmentStatus = async (dept: any) => {
                         <div class="flex items-center gap-3 mb-1 flex-wrap">
                             <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">{{ area.name }}</h1>
 
-                            <v-select :model-value="area.status" :items="availableAreaStatuses"
-                                @update:model-value="changeAreaStatus" variant="outlined" density="compact"
-                                hide-details="auto" class="status-select"
+                            <v-select :model-value="area.status" :items="statusOptions" item-title="title"
+                                item-value="value" @update:model-value="changeAreaStatus" variant="outlined"
+                                density="compact" hide-details="auto" class="status-select"
                                 :class="[currentStatusClass, 'custom-status-pill']">
+                                <template #selection="{ item }">
+                                    {{ $t('areas.index.filters.' + item.value.toLowerCase()) }}
+                                </template>
                             </v-select>
                         </div>
                         <p class="text-sm font-mono text-gray-500 flex items-center gap-2 flex-wrap">
-                            <span>ID: {{ area.id }}</span>
+                            <span>{{ $t('common.id') }}: {{ area.id }}</span>
                             <span class="w-1 h-1 rounded-full bg-gray-300 hidden md:block"></span>
-                            <span>Manager: <strong class="text-slate-700">{{ area.managerName || 'Unassigned'
-                            }}</strong></span>
+                            <span>{{ $t('common.manager') }}: <strong class="text-slate-700">{{ area.managerName ||
+                                $t('common.unassigned') }}</strong></span>
                         </p>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-3 shrink-0">
-                    <button @click="promptDeleteArea" title="Delete Area"
+                    <button @click="promptDeleteArea" :title="$t('common.delete')"
                         class="w-10 h-10 flex items-center justify-center rounded-xl border border-red-100 bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-colors">
                         <v-icon icon="mdi-delete"></v-icon>
                     </button>
                     <button @click="isEditModalOpen = true"
                         class="px-5 py-2.5 rounded-xl border border-gray-200 text-white font-bold bg-[#1e293b] hover:bg-[#274679] hover:border-gray-300 transition-all shadow-sm flex items-center gap-2">
-                        ✏️ Edit
+                        ✏️ {{ $t('common.edit') }}
                     </button>
                     <NuxtLink :to="`/areas/${area.id}/set-coordinates`"
                         class="bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-primary-500/30 transition-all flex items-center gap-2 active:scale-95">
-                        🗺️ Boundaries
+                        🗺️ {{ $t('areas.details.boundaries') }}
                     </NuxtLink>
                 </div>
             </header>
@@ -217,7 +230,7 @@ const toggleDepartmentStatus = async (dept: any) => {
                     <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center text-xl">
                         🏢</div>
                     <div>
-                        <p class="text-sm text-gray-500 font-medium">Departments</p>
+                        <p class="text-sm text-gray-500 font-medium">{{ $t('areas.details.stats.departments') }}</p>
                         <p class="text-2xl font-black text-slate-800">{{ stats.departments }}</p>
                     </div>
                 </div>
@@ -226,7 +239,7 @@ const toggleDepartmentStatus = async (dept: any) => {
                         class="w-12 h-12 rounded-xl bg-purple-50 text-purple-500 flex items-center justify-center text-xl">
                         👨‍💼</div>
                     <div>
-                        <p class="text-sm text-gray-500 font-medium">Managers</p>
+                        <p class="text-sm text-gray-500 font-medium">{{ $t('areas.details.stats.managers') }}</p>
                         <p class="text-2xl font-black text-slate-800">{{ stats.managers }}</p>
                     </div>
                 </div>
@@ -235,7 +248,7 @@ const toggleDepartmentStatus = async (dept: any) => {
                         class="w-12 h-12 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center text-xl">
                         📄</div>
                     <div>
-                        <p class="text-sm text-gray-500 font-medium">Total Reports</p>
+                        <p class="text-sm text-gray-500 font-medium">{{ $t('areas.details.stats.totalReports') }}</p>
                         <p class="text-2xl font-black text-slate-800">{{ stats.reports }}</p>
                     </div>
                 </div>
@@ -244,22 +257,23 @@ const toggleDepartmentStatus = async (dept: any) => {
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="lg:col-span-2 flex flex-col gap-6">
                     <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                        <h2 class="text-lg font-bold text-slate-800 mb-3">About this Area</h2>
+                        <h2 class="text-lg font-bold text-slate-800 mb-3">{{ $t('areas.details.about.title') }}</h2>
                         <p class="text-slate-600 leading-relaxed">
-                            {{ area.description || 'No description provided for this area.' }}
+                            {{ area.description || $t('areas.details.about.noDescription') }}
                         </p>
                     </div>
 
                     <div class="bg-white p-0 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                         <div class="p-6 border-b border-gray-100 flex items-center justify-between">
-                            <h2 class="text-lg font-bold text-slate-800">Assigned Departments</h2>
+                            <h2 class="text-lg font-bold text-slate-800">{{ $t('areas.details.assignedDepts.title') }}
+                            </h2>
                             <span class="bg-gray-100 text-gray-600 px-2 py-1 rounded-md text-xs font-bold">{{
-                                departments.length }} Total</span>
+                                departments.length }} {{ $t('common.total') }}</span>
                         </div>
 
                         <div class="divide-y divide-gray-50">
                             <div v-if="departments.length === 0" class="p-8 text-center text-gray-400">
-                                No departments assigned to this area yet.
+                                {{ $t('areas.details.assignedDepts.empty') }}
                             </div>
 
                             <div v-for="dept in departments" :key="dept.departmentId"
@@ -270,16 +284,17 @@ const toggleDepartmentStatus = async (dept: any) => {
                                         <button @click="toggleDepartmentStatus(dept)"
                                             :class="['text-[10px] font-bold px-2 py-0.5 rounded-xl uppercase tracking-wider border transition-colors',
                                                 dept.status === 'Active' ? 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100' : 'bg-red-50 text-red-500 border-red-200 hover:bg-red-100']">
-                                            {{ dept.status }}
+                                            {{ $t('areas.index.filters.' + dept.status.toLowerCase()) }}
                                         </button>
                                     </div>
-                                    <p class="text-xs text-gray-500 font-mono">ID: {{ dept.departmentId }} • Manager ID:
-                                        {{ dept.managerId }}</p>
+                                    <p class="text-xs text-gray-500 font-mono">{{ $t('common.id') }}: {{
+                                        dept.departmentId }} • {{ $t('areas.details.assignedDepts.managerId') }}: {{
+                                            dept.managerId }}</p>
                                 </div>
 
                                 <div class="flex items-center gap-3">
                                     <span class="text-xs font-bold text-gray-400 uppercase">{{ dept.workers?.length || 0
-                                    }} Workers</span>
+                                    }} {{ $t('areas.details.assignedDepts.workers') }}</span>
                                     <div class="flex -space-x-2">
                                         <div v-for="worker in dept.workers?.slice(0, 3)" :key="worker.workerId"
                                             class="w-8 h-8 rounded-full border-2 border-white bg-gray-200 overflow-hidden"
@@ -303,14 +318,15 @@ const toggleDepartmentStatus = async (dept: any) => {
                         <div
                             class="w-12 h-12 bg-primary-50 text-primary-500 rounded-xl flex items-center justify-center text-xl mb-4">
                             🗺️</div>
-                        <h2 class="text-lg font-bold text-slate-800 mb-1">Geographic Boundaries</h2>
+                        <h2 class="text-lg font-bold text-slate-800 mb-1">{{ $t('areas.details.geography.title') }}</h2>
                         <p class="text-sm text-gray-500 mb-4">
-                            Defined by <strong class="text-slate-700">{{ area.coordinates?.length || 0 }}</strong>
-                            coordinate points.
+                            {{ $t('areas.details.geography.definedBy') }} <strong class="text-slate-700">{{
+                                area.coordinates?.length || 0 }}</strong> {{
+                                    $t('areas.details.geography.coordinatePoints') }}
                         </p>
                         <NuxtLink :to="`/areas/${area.id}/set-coordinates`"
                             class="w-full block text-center bg-gray-50 hover:bg-gray-100 text-slate-700 font-bold py-2.5 rounded-xl transition-colors border border-gray-200">
-                            View on Map
+                            {{ $t('areas.details.geography.viewOnMap') }}
                         </NuxtLink>
                     </div>
                 </div>
@@ -332,26 +348,26 @@ const toggleDepartmentStatus = async (dept: any) => {
                         class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100 text-center p-8">
                         <div
                             class="w-20 h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-4xl mx-auto mb-6 border-8 border-red-50/50">
-                            ⚠️
-                        </div>
+                            ⚠️</div>
 
-                        <h3 class="text-2xl font-bold text-slate-800 mb-2">Delete Area?</h3>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-2">{{ $t('areas.details.deleteModal.title') }}
+                        </h3>
                         <p class="text-sm text-gray-500 leading-relaxed mb-8">
-                            Are you sure you want to permanently delete <strong class="text-slate-700">{{ area.name
-                                }}</strong>? This action cannot be undone and will remove all associated boundaries and
-                            assignments.
+                            {{ $t('areas.details.deleteModal.warning') }} <strong class="text-slate-700">{{ area.name
+                            }}</strong>{{ $t('areas.details.deleteModal.consequence') }}
                         </p>
 
                         <div class="flex items-center gap-3 w-full">
                             <button @click="isDeleteModalOpen = false" :disabled="isDeleting"
                                 class="flex-1 py-3 rounded-xl font-bold text-gray-500 bg-gray-50 hover:bg-gray-100 hover:text-slate-700 transition-colors disabled:opacity-50">
-                                Cancel
+                                {{ $t('common.cancel') }}
                             </button>
                             <button @click="executeDeleteArea" :disabled="isDeleting"
                                 class="flex-1 py-3 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 shadow-lg shadow-red-500/30 transition-all active:scale-95 disabled:opacity-70 flex items-center justify-center gap-2">
                                 <span v-if="isDeleting"
                                     class="w-4 h-4 border-2 border-red-200 border-t-white rounded-full animate-spin"></span>
-                                {{ isDeleting ? 'Deleting...' : 'Yes, Delete' }}
+                                {{ isDeleting ? $t('areas.details.deleteModal.deleting') :
+                                    $t('areas.details.deleteModal.confirm') }}
                             </button>
                         </div>
                     </div>

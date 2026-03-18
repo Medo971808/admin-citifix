@@ -27,13 +27,11 @@ interface User {
 export const useAuth = () => {
   const user = useState<any>("user", () => null);
   const accessToken = useCookie<string | undefined | null>("accessToken", {
-    maxAge: 59 * 60,
     secure: true,
     // sameSite: 'lax',
   });
 
   const refreshToken = useCookie<string | undefined | null>("refreshToken", {
-    maxAge: 7 * 24 * 60 * 60,
     secure: true,
     // sameSite: 'lax',
   });

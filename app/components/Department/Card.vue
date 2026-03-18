@@ -24,13 +24,13 @@ const statusMap = {
         <div class="h-44 bg-cover bg-center relative flex items-end p-6" style="background-color: rgb(50, 50, 50)">
 
             <span
-                :class="['absolute top-3 right-3 text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider', statusMap[Department.status] || 'bg-red-500 text-white shadow-sm ring-1 ring-blue-400/30 backdrop-blur-md']">
-                {{ Department.status }}
+                :class="['absolute top-3 end-3 text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider', statusMap[Department.status] || 'bg-red-500 text-white shadow-sm ring-1 ring-blue-400/30 backdrop-blur-md']">
+                {{ $t('departments.index.filters.' + Department.status.toLowerCase()) }}
             </span>
 
             <div class="relative z-10 text-white w-full">
                 <p class="text-[10px] text-slate-300 uppercase font-bold tracking-widest mb-1 font-mono">
-                    ID: {{ Department.id }}
+                    {{ $t('departments.card.id') }}: {{ Department.id }}
                 </p>
                 <h3 class="text-xl font-black tracking-tight group-hover:text-blue-200 transition-colors">
                     {{ Department.name }}
@@ -51,7 +51,7 @@ const statusMap = {
                         {{ val }}
                     </p>
                     <p class="text-[9px] text-slate-400 font-bold uppercase tracking-widest">
-                        {{ key }}
+                        {{ $t('departments.card.stats.' + key) }}
                     </p>
                 </div>
             </div>
@@ -59,12 +59,14 @@ const statusMap = {
             <div v-else
                 class="flex flex-col justify-center items-center text-center py-6 mb-6 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
                 <span class="text-2xl mb-2 opacity-50">🚧</span>
-                <p class="text-slate-500 text-sm font-medium">Initialization pending...</p>
+                <p class="text-slate-500 text-sm font-medium">{{ $t('departments.card.pending') }}</p>
                 <div
                     class="mt-3 flex items-center gap-3 text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                    <span class="bg-white px-2 py-1 rounded-md shadow-sm border border-slate-100">Launch: TBD</span>
+                    <span class="bg-white px-2 py-1 rounded-md shadow-sm border border-slate-100">
+                        {{ $t('departments.card.launch') }}: {{ $t('departments.card.tbd') }}
+                    </span>
                     <button class="hover:text-blue-500 transition-colors flex items-center gap-1">
-                        Setup <span>⚙️</span>
+                        {{ $t('departments.card.setup') }} <span>⚙️</span>
                     </button>
                 </div>
             </div>
@@ -72,7 +74,7 @@ const statusMap = {
             <div v-if="Department.status !== 'INACTIVE'"
                 class="pt-5 border-t border-slate-100 flex justify-between items-center mt-auto">
 
-                <div class="flex -space-x-2.5">
+                <div class="flex -space-x-2.5 rtl:space-x-reverse">
                     <div v-for="i in 3" :key="i"
                         class="w-8 h-8 rounded-full border-2 border-white bg-slate-200 overflow-hidden shadow-sm group-hover:-translate-y-0.5 transition-transform"
                         :style="`transition-delay: ${i * 50}ms`">
@@ -87,10 +89,11 @@ const statusMap = {
 
                 <button @click="navigateTo(`/departments/${Department.id}`)"
                     class="inline-flex items-center gap-1.5 text-[11px] font-black text-blue-600 uppercase tracking-widest hover:text-blue-800 transition-colors">
-                    Details
+                    {{ $t('departments.card.details') }}
                     <svg xmlns="http://www.w3.org/2000/svg"
-                        class="w-4 h-4 transition-transform group-hover:translate-x-1" viewBox="0 0 24 24" fill="none"
-                        stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        class="w-4 h-4 transition-transform group-hover:translate-x-1 rtl:rotate-180"
+                        viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"
+                        stroke-linejoin="round">
                         <path d="M5 12h14m-7-7 7 7-7 7" />
                     </svg>
                 </button>

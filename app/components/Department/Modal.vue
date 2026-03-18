@@ -52,7 +52,7 @@ const handleSave = () => {
 
                     <div class="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                         <h3 class="text-xl font-bold text-slate-800 tracking-tight">
-                            {{ form.id ? 'Edit Department' : 'Add New Department' }}
+                            {{ form.id ? $t('departments.modal.titleEdit') : $t('departments.modal.titleAdd') }}
                         </h3>
                         <button @click="closeModal"
                             class="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition-colors">
@@ -63,30 +63,32 @@ const handleSave = () => {
                     <div class="p-6 space-y-5">
                         <div>
                             <label class="block text-[10px] font-bold text-slate-500 uppercase mb-2 tracking-widest">
-                                Department Name
+                                {{ $t('departments.modal.nameLabel') }}
                             </label>
-                            <input v-model="form.name" type="text" placeholder="e.g. Engineering"
-                                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all placeholder:text-slate-400 font-medium text-slate-800" />
+                            <input v-model="form.name" type="text"
+                                :placeholder="$t('departments.modal.namePlaceholder')"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all placeholder:text-gray-300 font-medium text-slate-800" />
                         </div>
 
                         <div>
                             <label class="block text-[10px] font-bold text-slate-500 uppercase mb-2 tracking-widest">
-                                Description (Optional)
+                                {{ $t('departments.modal.descLabel') }}
                             </label>
                             <textarea v-model="form.description" rows="3"
-                                placeholder="Briefly describe the department's function..."
-                                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all resize-none placeholder:text-slate-400 text-slate-800"></textarea>
+                                :placeholder="$t('departments.modal.descPlaceholder')"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all resize-none placeholder:text-gray-300 text-slate-800"></textarea>
                         </div>
                     </div>
 
                     <div class="px-6 py-4 bg-slate-50 border-t border-slate-100 flex justify-end gap-3">
                         <button @click="closeModal"
                             class="px-5 py-2.5 text-sm font-bold text-slate-500 hover:text-slate-800 hover:bg-slate-200 rounded-xl transition-colors">
-                            Discard
+                            {{ $t('common.discard') }}
                         </button>
                         <button @click="handleSave"
                             class="bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-md shadow-primary-500/20 transition-all flex items-center gap-2">
-                            <span>{{ form.id ? 'Save Changes' : 'Create Department' }}</span>
+                            <span>{{ form.id ? $t('departments.modal.saveChanges') : $t('departments.modal.createDept')
+                                }}</span>
                         </button>
                     </div>
                 </div>

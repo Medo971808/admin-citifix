@@ -1,7 +1,7 @@
 <script setup lang="ts">
 const route = useRoute()
-const router = useRouter()
 const areaId = route.params.id as string
+const currentAreaName = ref('')
 
 const { editAreaBoundaries, getAreaById, getAreasList } = useAdminArea()
 
@@ -26,6 +26,8 @@ onMounted(async () => {
         getAreaById(areaId),
         getAreasList()
     ])
+
+    currentAreaName.value = currentAreaRes.area.name
 
     // 1. Setup Current Editable Area
     if (currentAreaRes.success && currentAreaRes.area?.coordinates?.length > 0) {
@@ -144,7 +146,7 @@ const saveBoundaries = async () => {
         console.error('Failed to save boundaries:', response.err)
         snackbar.value = true
         snackbarColor.value = 'error'
-        snackbarText.value = 'These boundaries conflict with another Areas'
+        snackbarText.value = t('areas.map.instructions.conflictMessage', { areaName: "" })
     }
 
     isSaving.value = false
@@ -179,7 +181,7 @@ const updatePoint = (index: number, event: any) => {
             // 🚨 Trigger error snackbar
             snackbar.value = true
             snackbarColor.value = 'error'
-            snackbarText.value = `Cannot place point here! Conflicts with area: ${area.name}`
+            snackbarText.value = snackbarText.value = t('areas.map.instructions.conflictMessage', { areaName: area.name })
 
             // ↩️ Visually snap the marker back to its original safe coordinates
             marker.setLatLng(polygonPoints.value[index])
@@ -199,10 +201,13 @@ const flyToPoint = (point: [number, number]) => {
     center.value = [point[0], point[1]]
 }
 
+const { t } = useI18n()
+
 const handleRestrictedClick = (areaName: string) => {
     snackbar.value = true
     snackbarColor.value = 'error'
-    snackbarText.value = `These boundaries conflict with area ${areaName}`
+
+    snackbarText.value = t('areas.map.instructions.conflictMessage', { areaName: areaName })
 }
 </script>
 
@@ -210,27 +215,31 @@ const handleRestrictedClick = (areaName: string) => {
     <div class="min-h-screen bg-white p-6 lg:p-10 font-sans flex flex-col gap-6">
 
         <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
-            <NuxtLink to="/">Home</NuxtLink> <span class="mx-1">></span>
-            <NuxtLink to="/areas">Areas</NuxtLink> <span class="mx-1">></span>
-            <NuxtLink :to="`/areas/${areaId}`">{{ areaId }}</NuxtLink> <span class="mx-1">></span>
-            <span class="text-emerald-600 pointer-events-none">Map</span>
+            <NuxtLink to="/">{{ $t('common.home') }}</NuxtLink>
+            <span class="mx-1">></span>
+                    <NuxtLink to="/areas">{{ $t('nav.areas') }}</NuxtLink>
+                    <span class="mx-1">></span>
+                            <NuxtLink :to="`/areas/${areaId}`">{{ currentAreaName }}</NuxtLink>
+                            <span class="mx-1">></span>
+                                    <span class="text-emerald-600 pointer-events-none">{{ $t('areas.map.breadcrumb')
+                                    }}</span>
         </div>
 
         <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
             <div class="flex items-center gap-4">
                 <button @click="$router.back()"
                     class="w-10 h-10 flex items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-slate-800 transition-all shadow-sm active:scale-95"
-                    title="Go Back">
+                    :title="$t('common.back')">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
-                        stroke="currentColor" class="w-5 h-5">
+                        stroke="currentColor" class="w-5 h-5 rtl:rotate-180">
                         <path stroke-linecap="round" stroke-linejoin="round" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" />
                     </svg>
                 </button>
 
                 <div>
-                    <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Edit Area Boundaries</h1>
+                    <h1 class="text-2xl font-bold text-slate-900 tracking-tight">{{ $t('areas.map.title') }}</h1>
                     <p class="text-sm text-gray-500 mt-1">
-                        Editing geographic boundaries for Area ID: <span class="font-mono font-bold">{{ areaId }}</span>
+                        {{ $t('areas.map.subtitle') }} <span class="font-mono font-bold">{{ areaId }}</span>
                     </p>
                 </div>
             </div>
@@ -238,7 +247,7 @@ const handleRestrictedClick = (areaName: string) => {
             <div class="flex items-center gap-3">
                 <button @click="polygonPoints = []" :disabled="isSaving"
                     class="px-5 py-2.5 rounded-xl border border-gray-200 text-gray-600 font-bold hover:bg-gray-50 transition-all disabled:opacity-50">
-                    Clear Polygon
+                    {{ $t('areas.map.clearPolygon') }}
                 </button>
 
                 <button @click="saveBoundaries" :disabled="polygonPoints.length < 3 || isSaving"
@@ -246,7 +255,7 @@ const handleRestrictedClick = (areaName: string) => {
                         polygonPoints.length < 3 || isSaving ? 'bg-gray-300 text-gray-500 cursor-not-allowed shadow-none' : 'bg-primary-500 hover:bg-primary-600 text-white shadow-primary-500/30']">
                     <span v-if="isSaving"
                         class="w-4 h-4 border-2 border-gray-400 border-t-white rounded-full animate-spin"></span>
-                    {{ isSaving ? 'Saving...' : 'Save Boundaries' }}
+                    {{ isSaving ? $t('areas.map.saving') : $t('areas.map.saveBoundaries') }}
                 </button>
             </div>
         </header>
@@ -268,7 +277,7 @@ const handleRestrictedClick = (areaName: string) => {
                                 class="w-4 h-4 border-2 border-gray-300 border-t-primary-500 rounded-full animate-spin"></span>
                         </div>
                         <input v-model="searchQuery" @input="handleSearch" type="text"
-                            placeholder="Search city, street..."
+                            :placeholder="$t('areas.map.searchPlaceholder')"
                             class="w-full pl-9 pr-8 py-2.5 bg-white/95 backdrop-blur-sm border border-gray-200 rounded-xl shadow-md focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm transition-all" />
                         <button v-if="searchQuery" @click="clearSearch"
                             class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
@@ -298,7 +307,7 @@ const handleRestrictedClick = (areaName: string) => {
                             :options="{ bubblingMouseEvents: false }" color="#94a3b8" fill-color="#94a3b8"
                             :fill-opacity="0.3" :weight="2" dash-array="5, 5" @click="handleRestrictedClick(area.name)">
 
-                            <LTooltip>{{ area.name }} (Reference, Cannot draw here)</LTooltip>
+                            <LTooltip>{{ area.name }} ({{ $t('areas.map.referenceArea') }})</LTooltip>
                         </LPolygon>
 
                         <LPolyline v-if="polygonPoints.length === 2" :lat-lngs="polygonPoints" color="#3b82f6"
@@ -313,37 +322,37 @@ const handleRestrictedClick = (areaName: string) => {
                                     class="w-full h-full bg-green-500 border-2 border-white rounded-full shadow-md cursor-grab active:cursor-grabbing">
                                 </div>
                             </LIcon>
-                            <LTooltip>Point {{ index + 1 }}</LTooltip>
+                            <LTooltip>{{ $t('areas.map.pointTooltip') }} {{ index + 1 }}</LTooltip>
                         </LMarker>
                     </LMap>
                 </ClientOnly>
 
                 <div
                     class="absolute bottom-4 left-1/2 -translate-x-1/2 z-[1000] bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-md border border-gray-100 text-sm font-medium text-slate-700 pointer-events-none flex items-center gap-2">
-                    <span v-if="polygonPoints.length === 0">👆 Click map to set starting point</span>
-                    <span v-else-if="polygonPoints.length === 1">📏 Click again to draw a line</span>
-                    <span v-else-if="polygonPoints.length === 2">📐 Click a third time to close the shape</span>
-                    <span v-else class="text-emerald-600">✅ Polygon established. Keep clicking to refine shape.</span>
+                    <span v-if="polygonPoints.length === 0">{{ $t('areas.map.instructions.step1') }}</span>
+                    <span v-else-if="polygonPoints.length === 1">{{ $t('areas.map.instructions.step2') }}</span>
+                    <span v-else-if="polygonPoints.length === 2">{{ $t('areas.map.instructions.step3') }}</span>
+                    <span v-else class="text-emerald-600">{{ $t('areas.map.instructions.complete') }}</span>
                 </div>
             </div>
 
             <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col h-full overflow-hidden">
                 <div class="flex items-center justify-between mb-4">
-                    <h3 class="font-bold text-slate-800 text-lg">Coordinates</h3>
+                    <h3 class="font-bold text-slate-800 text-lg">{{ $t('areas.map.coordinatesPanel.title') }}</h3>
                     <span
                         :class="['text-[10px] font-bold px-2 py-1 rounded-md', polygonPoints.length >= 3 ? 'bg-primary-50 text-primary-600' : 'bg-amber-50 text-amber-600']">
-                        {{ polygonPoints.length }} Points
+                        {{ polygonPoints.length }} {{ $t('areas.map.coordinatesPanel.points') }}
                     </span>
                 </div>
 
                 <p v-if="polygonPoints.length < 3"
                     class="text-xs text-amber-500 font-medium mb-4 bg-amber-50 p-3 rounded-lg border border-amber-100">
-                    ⚠️ A valid polygon requires at least 3 points.
+                    {{ $t('areas.map.coordinatesPanel.warning') }}
                 </p>
 
                 <div class="flex-grow overflow-y-auto pr-2 space-y-2 custom-scrollbar">
                     <div v-if="polygonPoints.length === 0" class="text-center p-4 text-gray-400 text-sm mt-10">
-                        No coordinates set yet. Start clicking on the map!
+                        {{ $t('areas.map.coordinatesPanel.empty') }}
                     </div>
 
                     <div v-for="(point, index) in polygonPoints" :key="index" @click="flyToPoint(point)"
@@ -355,13 +364,16 @@ const handleRestrictedClick = (areaName: string) => {
                                 {{ index + 1 }}
                             </span>
                             <div class="flex flex-col">
-                                <span class="text-[10px] font-mono text-slate-600">Lat: {{ point[0].toFixed(5) }}</span>
-                                <span class="text-[10px] font-mono text-slate-600">Lng: {{ point[1].toFixed(5) }}</span>
+                                <span class="text-[10px] font-mono text-slate-600">{{
+                                    $t('areas.map.coordinatesPanel.lat') }}: {{ point[0].toFixed(5) }}</span>
+                                <span class="text-[10px] font-mono text-slate-600">{{
+                                    $t('areas.map.coordinatesPanel.lng') }}: {{ point[1].toFixed(5) }}</span>
                             </div>
                         </div>
 
                         <button @click.stop="removePoint(index)"
-                            class="text-gray-300 hover:text-red-500 transition-colors p-1" title="Remove point">
+                            class="text-gray-300 hover:text-red-500 transition-colors p-1"
+                            :title="$t('areas.map.coordinatesPanel.removeTitle')">
                             ✕
                         </button>
                     </div>

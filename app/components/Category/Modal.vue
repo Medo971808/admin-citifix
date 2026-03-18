@@ -114,7 +114,7 @@ const handleSave = () => {
 
                     <div class="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                         <h3 class="text-xl font-bold text-slate-800 tracking-tight">
-                            {{ form.id ? 'Edit Category' : 'Add New Category' }}
+                            {{ form.id ? $t('categories.modal.titleEdit') : $t('categories.modal.titleAdd') }}
                         </h3>
                         <button @click="closeModal"
                             class="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition-colors">
@@ -125,34 +125,34 @@ const handleSave = () => {
                     <div class="p-6 space-y-5">
                         <div>
                             <label class="block text-[10px] font-bold text-slate-500 uppercase mb-2 tracking-widest">
-                                Category Name
+                                {{ $t('categories.modal.nameLabel') }}
                             </label>
-                            <input v-model="form.name" type="text" placeholder="e.g. Central Park East"
+                            <input v-model="form.name" type="text" :placeholder="$t('categories.modal.namePlaceholder')"
                                 class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all placeholder:text-slate-400 font-medium text-slate-800" />
                         </div>
 
                         <div>
                             <label class="block text-[10px] font-bold text-slate-500 uppercase mb-2 tracking-widest">
-                                Description (Optional)
+                                {{ $t('categories.modal.descLabel') }}
                             </label>
                             <textarea v-model="form.description" rows="3"
-                                placeholder="Briefly describe the area boundaries..."
+                                :placeholder="$t('categories.modal.descPlaceholder')"
                                 class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all resize-none placeholder:text-slate-400 text-slate-800"></textarea>
                         </div>
 
                         <div>
                             <label class="block text-[10px] font-bold text-slate-500 uppercase mb-2 tracking-widest">
-                                Select Department
+                                {{ $t('categories.modal.deptLabel') }}
                             </label>
 
                             <div class="relative w-full">
                                 <input type="text" v-model="searchQuery" @focus="isDropdownOpen = true"
-                                    placeholder="Choose or search a department..."
+                                    :placeholder="$t('categories.modal.deptPlaceholder')"
                                     class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white transition-all focus:outline-none focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 text-slate-800 font-medium"
                                     :class="{ 'ring-4 ring-primary-500/10 border-primary-500 bg-white': isDropdownOpen }" />
 
                                 <span
-                                    class="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 pointer-events-none transition-transform duration-200"
+                                    class="absolute right-4 rtl:right-auto rtl:left-4 top-1/2 -translate-y-1/2 text-[10px] text-slate-400 pointer-events-none transition-transform duration-200"
                                     :class="{ 'rotate-180': isDropdownOpen }">
                                     ▼
                                 </span>
@@ -161,7 +161,7 @@ const handleSave = () => {
                                 </div>
 
                                 <div v-if="isDropdownOpen"
-                                    class="absolute left-0 w-full mt-2 bg-white border border-slate-100 rounded-xl shadow-xl z-50 overflow-hidden">
+                                    class="absolute left-0 rtl:left-auto rtl:right-0 w-full mt-2 bg-white border border-slate-100 rounded-xl shadow-xl z-50 overflow-hidden">
 
                                     <ul class="max-h-48 overflow-y-auto py-1 relative z-50">
 
@@ -179,7 +179,7 @@ const handleSave = () => {
 
                                         <li v-if="searchableDepartments.length === 0"
                                             class="px-4 py-4 text-sm text-slate-400 text-center">
-                                            No departments match "{{ searchQuery }}"
+                                            {{ $t('categories.modal.noDeptMatch', [searchQuery]) }}
                                         </li>
                                     </ul>
                                 </div>
@@ -190,10 +190,12 @@ const handleSave = () => {
                         <div v-if="!form.id"
                             class="bg-blue-50/50 p-4 rounded-xl border border-blue-100 flex gap-3 mt-5">
                             <span class="text-blue-500 text-lg">💡</span>
-                            <p class="text-xs text-blue-800 leading-relaxed pt-0.5">
-                                New categories are set to <strong>Active</strong> by default and will be visible to all
-                                managers immediately.
-                            </p>
+                            <i18n-t keypath="categories.modal.infoActive" tag="p"
+                                class="text-xs text-blue-800 leading-relaxed pt-0.5">
+                                <template #strong>
+                                    <strong>{{ $t('categories.modal.strongActive') }}</strong>
+                                </template>
+                            </i18n-t>
                         </div>
                     </div>
 
@@ -201,11 +203,12 @@ const handleSave = () => {
                         class=" absolute bottom-0 w-full px-6 py-4 bg-slate-50 border-t border-slate-100 flex items-end justify-end gap-3">
                         <button @click="closeModal"
                             class="px-5 py-2.5 text-sm font-bold text-slate-500 hover:text-slate-800 hover:bg-slate-200 rounded-xl transition-colors">
-                            Discard
+                            {{ $t('common.discard') }}
                         </button>
                         <button @click="handleSave"
                             class="bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-md shadow-primary-500/20 transition-all flex items-center gap-2">
-                            <span>{{ form.id ? 'Save Changes' : 'Create Category' }}</span>
+                            <span>{{ form.id ? $t('categories.modal.saveChanges') : $t('categories.modal.createCat')
+                                }}</span>
                         </button>
                     </div>
                 </div>

@@ -2,7 +2,11 @@
 const { getAllAreas, getAreasList, createArea } = useAdminArea()
 
 const filters = ['All Areas', 'Active', 'Inactive', 'Planned', 'Maintenance']
+const filterButtons = ['all', 'active', 'inactive', 'planned', 'maintenance']
 const currentFilter = ref('All Areas')
+
+// --- View State ---
+const viewMode = ref<'grid' | 'list'>('grid')
 
 // State for the Area Modal
 const isAreaModalOpen = ref(false)
@@ -10,23 +14,23 @@ const isAreaModalOpen = ref(false)
 // State for API Data
 const areas = ref<any>([])
 const currentPage = ref(1)
-const pageSize = ref(5)
+const pageSize = ref(6)
 const totalAreas = ref<any>(0)
 const totalPages = ref<any>(0)
 const loading = ref(true)
 
-// --- NEW: Search State ---
+// --- Search State ---
 const searchQuery = ref('')
 const isSearchDropdownOpen = ref(false)
-const allAreasNames = ref<any>([]) // Holds the data from getAreasList()
+const allAreasNames = ref<any>([])
 
 // Compute dropdown suggestions based on user input
 const searchSuggestions = computed(() => {
-    if (!searchQuery.value) return allAreasNames.value.slice(0, 5) // Show top 5 default
+    if (!searchQuery.value) return allAreasNames.value.slice(0, 5)
 
     return allAreasNames.value.filter((area: any) =>
         area.name?.toLowerCase().includes(searchQuery.value.toLowerCase())
-    ).slice(0, 10) // Limit to top 10 matches
+    ).slice(0, 10)
 })
 
 // Fetch the list of all areas strictly for the search dropdown
@@ -43,7 +47,6 @@ const fetchAreas = async () => {
 
     const statusParam = currentFilter.value === 'All Areas' ? '' : currentFilter.value
 
-    // Pass the searchQuery.value as the 4th parameter
     const response = await getAllAreas(currentPage.value, pageSize.value, statusParam, searchQuery.value)
 
     if (response.success) {
@@ -56,18 +59,15 @@ const fetchAreas = async () => {
     loading.value = false
 }
 
-// --- NEW: Search Handlers ---
+// --- Search Handlers ---
 const selectSearch = (searchValue: string) => {
-    // 1. Update the input box and close the dropdown
     searchQuery.value = searchValue;
     isSearchDropdownOpen.value = false;
 
-    // 2. Check if the searched value matches an actual area name exactly
     const matchedArea = allAreasNames.value.find(
         (area: any) => area.name?.toLowerCase() === searchValue.toLowerCase().trim()
     );
 
-    // 3. If there is a match, go to the page. If not, filter the table!
     if (matchedArea) {
         useRouter().push(`/areas/${matchedArea.id}`);
     } else {
@@ -80,7 +80,7 @@ const clearSearch = () => {
     searchQuery.value = ''
     isSearchDropdownOpen.value = false
     currentPage.value = 1
-    fetchAreas() // Reset main table
+    fetchAreas()
 }
 
 const handleSearchInput = () => {
@@ -114,7 +114,7 @@ const handleSaveArea = async (newAreaData: any) => {
     if (response.success) {
         isAreaModalOpen.value = false
         await fetchAreas()
-        await fetchSearchSuggestions() // Re-fetch suggestions so the new area appears in search
+        await fetchSearchSuggestions()
     } else {
         console.error('Failed to create area:', response.err)
     }
@@ -125,27 +125,28 @@ const handleSaveArea = async (newAreaData: any) => {
     <div class="min-h-screen bg-white p-10 font-sans">
 
         <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
-            <NuxtLink to="/">Home</NuxtLink> <span class="mx-1">></span>
-            <span class="text-emerald-600 pointer-events-none">Areas</span>
+            <NuxtLink to="/">{{ $t('common.home') }}</NuxtLink>
+            <span class="mx-1">></span>
+            <span class="text-emerald-600 pointer-events-none">{{ $t('nav.areas') }}</span>
         </div>
 
-        <header class="flex justify-between items-start mb-8">
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 mb-8">
             <div>
                 <div class="flex items-center gap-3 mb-2">
-                    <h1 class="text-2xl font-bold text-slate-900 tracking-tight">Areas Management</h1>
+                    <h1 class="text-3xl font-bold text-slate-900 tracking-tight">{{ $t('areas.index.title') }}</h1>
 
                     <div v-if="totalAreas" style="background-color: rgb(50, 50, 50)"
                         class="text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2 shrink-0">
-                        <span v-if="totalAreas" class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                        {{ totalAreas > 1 ? `${totalAreas} Areas` : '1 Area' }}
+                        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                        {{ $t('areas.index.areaCount', { count: totalAreas }, totalAreas) }}
                     </div>
                 </div>
-                <p class="text-sm text-gray-500 mt-1">Configure and monitor specific zones within your active areas.
-                </p>
+                <p class="text-sm text-gray-500 mt-1">{{ $t('areas.index.subtitle') }}</p>
             </div>
+
             <div class="flex items-center gap-4">
                 <div class="relative hidden lg:block z-50 group">
-                    <svg class="w-5 h-5 absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors duration-300 z-50 pointer-events-none"
+                    <svg class="w-5 h-5 absolute left-4 rtl:left-auto rtl:right-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors duration-300 z-50 pointer-events-none"
                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
@@ -153,11 +154,11 @@ const handleSaveArea = async (newAreaData: any) => {
 
                     <input type="text" v-model="searchQuery" @focus="isSearchDropdownOpen = true"
                         @input="handleSearchInput" @keyup.enter="selectSearch(searchQuery)"
-                        placeholder="Search areas..."
-                        class="w-64 focus:w-80 pl-12 pr-12 py-3 bg-slate-50 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-primary-300 rounded-2xl outline-none transition-all duration-300 shadow-sm focus:shadow-md focus:ring-4 focus:ring-primary-500/10 text-slate-700 placeholder:text-slate-400 font-medium relative z-40" />
+                        :placeholder="$t('areas.index.searchPlaceholder')"
+                        class="w-64 focus:w-80 pl-12 pr-12 rtl:pl-12 rtl:pr-12 py-3 bg-slate-50 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-primary-300 rounded-2xl outline-none transition-all duration-300 shadow-sm focus:shadow-md focus:ring-4 focus:ring-primary-500/10 text-slate-700 placeholder:text-slate-400 font-medium relative z-40" />
 
                     <button v-if="searchQuery" @click="clearSearch"
-                        class="absolute right-3 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-full bg-slate-200/50 hover:bg-red-100 text-slate-500 hover:text-red-600 transition-all z-50">
+                        class="absolute right-3 rtl:right-auto rtl:left-3 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-full bg-slate-200/50 hover:bg-red-100 text-slate-500 hover:text-red-600 transition-all z-50">
                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
                             stroke="currentColor">
                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
@@ -176,7 +177,7 @@ const handleSaveArea = async (newAreaData: any) => {
                         leave-to-class="opacity-0 translate-y-2 scale-95">
 
                         <div v-if="isSearchDropdownOpen"
-                            class="absolute top-full mt-3 left-0 w-full bg-white border border-slate-100 rounded-2xl shadow-xl shadow-slate-200/50 z-50 overflow-hidden max-h-72 flex flex-col">
+                            class="absolute top-full mt-3 left-0 rtl:left-auto rtl:right-0 w-full bg-white border border-slate-100 rounded-2xl shadow-xl shadow-slate-200/50 z-50 overflow-hidden max-h-72 flex flex-col">
 
                             <ul v-if="searchSuggestions.length > 0" class="py-2 overflow-y-auto custom-scrollbar">
                                 <li v-for="suggestion in searchSuggestions" :key="suggestion.id"
@@ -201,51 +202,123 @@ const handleSaveArea = async (newAreaData: any) => {
                                 <div class="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mb-3">
                                     <span class="text-xl opacity-50">🧭</span>
                                 </div>
-                                <p class="text-sm font-bold text-slate-700">No areas found</p>
-                                <p class="text-xs text-slate-400 mt-1">Try searching for a different name</p>
+                                <p class="text-sm font-bold text-slate-700">{{ $t('areas.index.noAreasFound') }}</p>
+                                <p class="text-xs text-slate-400 mt-1">{{ $t('areas.index.tryDifferentSearch') }}</p>
                             </div>
                         </div>
                     </Transition>
                 </div>
 
                 <button @click="isAreaModalOpen = true"
-                    class="bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-primary-500/30 transition-all flex items-center gap-2 active:scale-95">
-                    <span class="text-xl">+</span> Add New Area
+                    class="bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-primary-500/30 transition-all flex items-center gap-2 active:scale-95 shrink-0">
+                    <span class="text-xl">+</span> {{ $t('areas.index.addNewAreaBtn') }}
                 </button>
             </div>
         </header>
 
-        <div class="flex items-center justify-between mb-10">
-            <div class="flex bg-white p-1 rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
-                <button v-for="filter in filters" :key="filter" @click="currentFilter = filter" :class="[
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-10">
+            <div class="flex bg-white p-1 rounded-xl border border-gray-100 shadow-sm overflow-x-auto w-full sm:w-auto">
+                <button v-for="(filter, i) in filters" :key="filter" @click="currentFilter = filter" :class="[
                     'px-5 py-2 rounded-lg text-sm transition-all whitespace-nowrap',
                     currentFilter === filter
                         ? 'bg-primary-50 text-primary-700 font-bold'
                         : 'text-gray-400 font-medium hover:text-gray-600'
                 ]">
-                    {{ filter }}
+                    {{ $t('areas.index.filters.' + filterButtons[i]) }}
                 </button>
             </div>
 
-        </div>
-        <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <v-skeleton-loader type="card" v-for="_ in 6" :key="_" class="rounded-2xl"
-                style="background: transparent"></v-skeleton-loader>
+            <div class="flex bg-white p-1 rounded-xl border border-gray-100 shadow-sm shrink-0">
+                <button @click="viewMode = 'grid'" :class="[
+                    'p-2 rounded-lg transition-colors',
+                    viewMode === 'grid' ? 'bg-gray-100 text-gray-800' : 'text-gray-400 hover:text-gray-600'
+                ]" title="Grid View">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                </button>
+                <button @click="viewMode = 'list'" :class="[
+                    'p-2 rounded-lg transition-colors',
+                    viewMode === 'list' ? 'bg-gray-100 text-gray-800' : 'text-gray-400 hover:text-gray-600'
+                ]" title="List View">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
+                </button>
+            </div>
         </div>
 
-        <div v-if="!loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-10">
-            <AreaCard v-for="area in areas" :key="area.id" :Area="area" />
+        <div v-if="loading"
+            :class="viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10' : 'flex flex-col gap-4 mb-10'">
+            <v-skeleton-loader v-for="_ in 6" :key="_"
+                :type="viewMode === 'grid' ? 'card' : 'list-item-avatar-two-line'" class="rounded-3xl"
+                style="background: transparent;"></v-skeleton-loader>
+        </div>
 
-            <button @click="isAreaModalOpen = true"
-                class="border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center p-10 bg-white/40 hover:bg-white hover:border-primary-400 transition-all group min-h-[350px]">
-                <div
-                    class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-primary-50 transition-all shadow-sm">
-                    <span class="text-3xl text-gray-300 group-hover:text-primary-500">🗺️</span>
+        <template v-else-if="areas?.length && !loading">
+            <div v-if="viewMode === 'grid'"
+                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-10 stagger-grid">
+                <AreaCard v-for="area in areas" :key="`grid-${area.id}`" :Area="area" />
+
+                <div v-if="areas.length === 0" class="col-span-full py-12 text-center text-slate-500">
+                    <span class="text-4xl block mb-3">📭</span>
+                    <p class="font-bold text-lg text-slate-700">
+                        {{ $t('areas.index.noAreasFound') }}
+                    </p>
                 </div>
-                <h3 class="font-bold text-slate-700 text-lg">Define New Area</h3>
-                <p class="text-sm text-gray-400 mt-2 max-w-[220px] text-center leading-relaxed">
-                    Create a sub-zone to assign specialized management teams and track localized issues.
-                </p>
+
+                <button @click="isAreaModalOpen = true" v-if="(currentPage === totalPages || totalPages === 0)"
+                    class="border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center p-10 bg-white/40 hover:bg-white hover:border-primary-400 transition-all group min-h-[350px]">
+                    <div class="flex flex-col items-center justify-center flex-grow">
+                        <div
+                            class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-primary-50 transition-all shadow-sm">
+                            <span class="text-3xl text-gray-300 group-hover:text-primary-500">🗺️</span>
+                        </div>
+                        <h3 class="font-bold text-slate-700 text-lg">{{ $t('areas.index.defineNewArea') }}</h3>
+                        <p class="text-sm text-gray-400 mt-2 max-w-[220px] text-center leading-relaxed">
+                            {{ $t('areas.index.defineNewAreaDesc') }}
+                        </p>
+                    </div>
+                </button>
+            </div>
+
+            <div v-else class="flex flex-col gap-4 mb-10 stagger-grid">
+
+                <AreaListItem v-for="area in areas" :key="`list-${area.id}`" :Area="area" />
+
+                <div v-if="areas.length === 0"
+                    class="py-12 text-center text-slate-500 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
+                    <span class="text-4xl block mb-3">📭</span>
+                    <p class="font-bold text-lg text-slate-700">
+                        {{ $t('areas.index.noAreasFound') }}
+                    </p>
+                </div>
+
+                <button @click="isAreaModalOpen = true" v-if="(currentPage === totalPages || totalPages === 0)"
+                    class="w-full bg-white rounded-2xl p-4 flex items-center justify-center gap-3 border-2 border-dashed border-slate-200 shadow-sm hover:shadow-md hover:border-primary-300 hover:bg-primary-50/30 transition-all duration-300 group">
+                    <div
+                        class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-primary-100 transition-colors">
+                        <span class="text-xl text-slate-400 group-hover:text-primary-600">+</span>
+                    </div>
+                    <span class="font-bold text-slate-600 group-hover:text-primary-700">{{
+                        $t('areas.index.defineNewArea') }}</span>
+                </button>
+
+            </div>
+        </template>
+
+        <div v-else
+            class="flex flex-col items-center justify-center py-24 text-center bg-white rounded-3xl border border-dashed border-slate-200 mt-8">
+            <div
+                class="w-20 h-20 bg-slate-50 shadow-inner rounded-2xl flex items-center justify-center text-4xl mb-5 border border-slate-100">
+                🗺️
+            </div>
+            <h3 class="text-xl font-bold text-slate-800">{{ $t('areas.index.noAreasFound') }}</h3>
+            <button @click="isAreaModalOpen = true"
+                class="mt-6 bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-sm transition-colors">
+                {{ $t('areas.index.addNewAreaBtn') }}
             </button>
         </div>
 
@@ -258,8 +331,21 @@ const handleSaveArea = async (newAreaData: any) => {
 </template>
 
 <style scoped>
-.grid>* {
-    animation: slideUp 0.4s ease-out forwards
+.stagger-grid>* {
+    animation: slideUp 0.4s ease-out forwards;
+    opacity: 0;
+}
+
+.stagger-grid>*:nth-child(1) {
+    animation-delay: 0.05s;
+}
+
+.stagger-grid>*:nth-child(2) {
+    animation-delay: 0.1s;
+}
+
+.stagger-grid>*:nth-child(3) {
+    animation-delay: 0.15s;
 }
 
 @keyframes slideUp {

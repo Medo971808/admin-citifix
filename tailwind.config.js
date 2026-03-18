@@ -17,6 +17,11 @@ export default {
         900: '#064e3b'
       }
     }
+  },
+  fontFamily: {
+    english: ['Poppins', 'sans-serif'],
+    arabic: ['Cairo', 'sans-serif'],
+    sans: ['"Inter"', '"Cairo"', 'sans-serif'],
   }
   },
   plugins: [],

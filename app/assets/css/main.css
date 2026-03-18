@@ -1,51 +1,22 @@
-@font-face {
-  font-family: 'Poppins';
-  src: url('@/assets/fonts/Poppins-Regular.ttf') format('truetype');
-  font-weight: 400;
-  font-style: normal;
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  /* This controls the global font based on the HTML direction */
+  html[dir="ltr"] {
+    @apply font-english;
+  }
+
+  html[dir="rtl"] {
+    @apply font-arabic;
+  }
 }
 
-@font-face {
-  font-family: 'Poppins';
-  src: url('@/assets/fonts/Poppins-Medium.ttf') format('truetype');
-  font-weight: 500;
-  font-style: normal;
-}
+/* REMOVED: The body font-family rule */
 
-@font-face {
-  font-family: 'Poppins';
-  src: url('@/assets/fonts/Poppins-Bold.ttf') format('truetype');
-  font-weight: 700;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: 'Poppins';
-  src: url('@/assets/fonts/Poppins-ExtraBold.ttf') format('truetype');
-  font-weight: 900;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: 'Poppins';
-  src: url('@/assets/fonts/Poppins-Light.ttf') format('truetype');
-  font-weight: 100;
-  font-style: normal;
-}
-
-@font-face {
-  font-family: 'Poppins';
-  src: url('@/assets/fonts/Poppins-SemiBold.ttf') format('truetype');
-  font-weight: 600;
-  font-style: normal;
-}
-
+html,
 body {
-  font-family: 'Poppins', sans-serif;
-}
-
-
-html, body {
   overflow-x: hidden;
   overflow-y: hidden;
   height: 100%;

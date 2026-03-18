@@ -85,9 +85,11 @@ const toggleDepartmentStatus = async (dept: any) => {
 
             <div>
                 <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
-                    <NuxtLink to="/">Home</NuxtLink> <span class="mx-1">></span>
-                    <NuxtLink to="/departments">Departments</NuxtLink> <span class="mx-1">></span> 
-                    <span class="text-emerald-600 pointer-events-none">{{ department?.name }}</span>
+                    <NuxtLink to="/">{{ $t('common.home') }}</NuxtLink>
+                    <span class="mx-1">></span>
+                            <NuxtLink to="/departments">{{ $t('nav.departments') }}</NuxtLink>
+                            <span class="mx-1">></span>
+                                    <span class="text-emerald-600 pointer-events-none">{{ department?.name }}</span>
                 </div>
             </div>
 
@@ -107,7 +109,7 @@ const toggleDepartmentStatus = async (dept: any) => {
                             </h1>
                             <span
                                 class="px-2.5 py-1 bg-slate-100 text-slate-500 text-[10px] font-mono rounded-lg uppercase tracking-widest border border-slate-200">
-                                ID: {{ id }}
+                                {{ $t('common.id') }}: {{ id }}
                             </span>
 
                             <button @click="toggleDepartmentStatus(department)" :disabled="isTogglingStatus" :class="[
@@ -120,7 +122,8 @@ const toggleDepartmentStatus = async (dept: any) => {
                                 <span v-if="isTogglingStatus"
                                     class="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
 
-                                {{ department.status || 'Unknown' }}
+                                {{ department.status ? $t('departments.index.filters.' +
+                                    department.status.toLowerCase()) : $t('departments.details.unknownStatus') }}
                             </button>
                         </div>
 
@@ -132,12 +135,12 @@ const toggleDepartmentStatus = async (dept: any) => {
                     <div v-if="!loading" class="flex gap-3 shrink-0">
                         <button @click="isDeptModalOpen = true"
                             class="px-5 py-2.5 text-sm font-bold bg-white text-slate-700 border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm flex items-center gap-2">
-                            <span>✏️</span> Edit
+                            <span>✏️</span> {{ $t('common.edit') }}
                         </button>
 
                         <button @click="promptDeleteDepartment"
                             class="px-5 py-2.5 text-sm font-bold bg-red-50 text-red-600 rounded-xl hover:bg-red-100 transition-all flex items-center gap-2">
-                            <span><v-icon icon="mdi-delete"></v-icon></span> Delete
+                            <span><v-icon icon="mdi-delete"></v-icon></span> {{ $t('common.delete') }}
                         </button>
                     </div>
                 </div>
@@ -147,14 +150,14 @@ const toggleDepartmentStatus = async (dept: any) => {
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 class="text-2xl font-bold text-slate-800">Department Workers</h2>
-                    <p class="text-sm text-slate-500 mt-1">Manage personnel assigned to this department.</p>
+                    <h2 class="text-2xl font-bold text-slate-800">{{ $t('departments.details.workersTitle') }}</h2>
+                    <p class="text-sm text-slate-500 mt-1">{{ $t('departments.details.workersSubtitle') }}</p>
                 </div>
 
                 <div style="background-color: rgb(50, 50, 50)"
                     class="text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                    {{ department?.workers?.length || 0 }} Workers
+                    {{ $t('departments.details.workersCount', { count: department?.workers?.length || 0 }) }}
                 </div>
             </div>
 
@@ -201,19 +204,20 @@ const toggleDepartmentStatus = async (dept: any) => {
                     <div class="pt-4 border-t border-slate-100 flex items-center justify-between mt-auto">
                         <span v-if="worker.verified"
                             class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest bg-emerald-50 text-emerald-600 border border-emerald-100 px-2.5 py-1 rounded-lg">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> Verified
+                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> {{
+                                $t('departments.details.verified') }}
                         </span>
                         <span v-else
                             class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest bg-red-50 text-red-600 border border-red-100 px-2.5 py-1 rounded-lg">
-                            <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> Unverified
+                            <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> {{
+                                $t('departments.details.unverified') }}
                         </span>
 
                         <span
                             class="text-xs font-medium text-slate-400 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
-                            Age {{ worker.age }}
+                            {{ $t('departments.details.age', [worker.age]) }}
                         </span>
                     </div>
-
                 </div>
             </div>
 
@@ -222,9 +226,9 @@ const toggleDepartmentStatus = async (dept: any) => {
                 <div class="w-20 h-20 bg-slate-50 rounded-2xl flex items-center justify-center shadow-inner mb-5">
                     <span class="text-4xl opacity-80">👷</span>
                 </div>
-                <h3 class="text-xl font-bold">No Workers Assigned</h3>
+                <h3 class="text-xl font-bold">{{ $t('departments.details.emptyWorkers.title') }}</h3>
                 <p class="text-sm mt-2 max-w-sm">
-                    This department currently has no personnel. Add workers to start managing this team.
+                    {{ $t('departments.details.emptyWorkers.subtitle') }}
                 </p>
             </div>
 
@@ -248,27 +252,27 @@ const toggleDepartmentStatus = async (dept: any) => {
                             ⚠️
                         </div>
 
-                        <h3 class="text-2xl font-bold text-slate-800 mb-2">Delete Department?</h3>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-2">{{
+                            $t('departments.details.deleteModal.title') }}</h3>
                         <p class="text-sm text-gray-500 leading-relaxed mb-8">
-                            Are you sure you want to permanently delete <strong class="text-slate-700">{{
-                                department.name
-                            }}</strong>? This action cannot be undone.
+                            {{ $t('departments.details.deleteModal.warning') }} <strong class="text-slate-700">{{
+                                department.name }}</strong>{{ $t('departments.details.deleteModal.consequence') }}
                         </p>
 
                         <div class="flex items-center gap-3 w-full">
                             <button @click="isDeleteModalOpen = false" :disabled="isDeleting"
                                 class="flex-1 py-3 rounded-xl font-bold text-gray-500 bg-gray-50 hover:bg-gray-100 hover:text-slate-700 transition-colors disabled:opacity-50">
-                                Cancel
+                                {{ $t('common.cancel') }}
                             </button>
                             <button @click="executeDeleteDepartment" :disabled="isDeleting"
                                 class="flex-1 py-3 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 shadow-lg shadow-red-500/30 transition-all active:scale-95 disabled:opacity-70 flex items-center justify-center gap-2">
                                 <span v-if="isDeleting"
                                     class="w-4 h-4 border-2 border-red-200 border-t-white rounded-full animate-spin"></span>
-                                {{ isDeleting ? 'Deleting...' : 'Yes, Delete' }}
+                                {{ isDeleting ? $t('departments.details.deleteModal.deleting') :
+                                    $t('departments.details.deleteModal.confirm') }}
                             </button>
                         </div>
                     </div>
-
                 </div>
             </Transition>
         </Teleport>

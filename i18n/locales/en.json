@@ -1,0 +1,559 @@
+{
+  "brand": {
+    "title": "CitiFix",
+    "subtitle": "ADMIN DASHBOARD"
+  },
+  "nav": {
+    "dashboard": "Dashboard",
+    "areas": "Areas",
+    "departments": "Departments",
+    "categories": "Categories",
+    "reports": "Reports",
+    "users": "Users",
+    "settings": "Settings"
+  },
+  "auth": {
+    "signOut": "Sign Out",
+    "login": {
+      "title": "Admin Login",
+      "emailLabel": "Email",
+      "passwordLabel": "Password",
+      "loginBtn": "Login",
+      "success": "Logged In Successfully!",
+      "errors": {
+        "unconfirmed": "Email not confirmed. Please check your email to confirm your account."
+      }
+    }
+  },
+  "authLayout": {
+    "badge": "CitiFix Administration",
+    "heroTitle": "Secure & Intelligent",
+    "heroSubtitle": "City Management",
+    "heroDescription": "Access the centralized dashboard to monitor operations, manage reports, and maintain full control over system workflows.",
+    "footer": "CitiFix Admin System"
+  },
+  "validation": {
+    "required": "This field is required",
+    "email": "Invalid email format",
+    "password": {
+      "min": "Password must be at least 8 characters",
+      "upper": "Must contain at least one uppercase letter",
+      "lower": "Must contain at least one lowercase letter",
+      "number": "Must contain at least one number",
+      "special": "Must contain at least one special character"
+    },
+    "manager": {
+      "fullName": "Full name must be at least 2 words, each with 2 letters",
+      "nationalId": "National ID must be exactly 14 digits",
+      "phone": "Phone number must be exactly 11 digits",
+      "address": "Address must be at least 2 characters"
+    }
+  },
+  "common": {
+    "home": "Home",
+    "loading": "Loading...",
+    "oops": "Oops!",
+    "back": "Back",
+    "edit": "Edit",
+    "refresh": "Refresh",
+    "delete": "Delete",
+    "cancel": "Cancel",
+    "discard": "Discard",
+    "save": "Save",
+    "saveChanges": "Save Changes",
+    "clear": "Clear",
+    "search": "Search",
+    "total": "Total",
+    "id": "ID",
+    "manager": "Manager",
+    "unassigned": "Unassigned",
+    "filters": {
+      "all": "All Areas",
+      "active": "Active",
+      "inactive": "Inactive",
+      "planned": "Planned",
+      "maintenance": "Maintenance"
+    }
+  },
+
+  "home": {
+    "welcome": {
+      "title": "Welcome back, Admin 👋",
+      "subtitle": "Here’s what’s happening today in CitiFix platform.",
+      "viewReports": "View Reports",
+      "manageUsers": "Manage Users"
+    },
+    "stats": {
+      "totalUsers": "Total Users",
+      "activeServices": "Active Services",
+      "pendingRequests": "Pending Requests",
+      "needsAttention": "Needs attention",
+      "userGrowth": "+12% this month",
+      "serviceGrowth": "+5 new today"
+    },
+    "activity": {
+      "title": "Recent Activity",
+      "approved": "Approved",
+      "pending": "Pending",
+      "demoService": "Ahmed requested plumbing service",
+      "demoUser": "New user registered",
+      "hoursAgo": "{0} hours ago"
+    }
+  },
+
+  "dashboard": {
+    "header": {
+      "title": "Dashboard Overview",
+      "subtitle": "Welcome back, here's what's happening across the city today.",
+      "searchPlaceholder": "Search Areas, managers, or issues..."
+    },
+    "actions": {
+      "exportReport": "Export Report",
+      "addManager": "Add Manager",
+      "viewAll": "View All"
+    },
+    "metrics": {
+      "managers": {
+        "title": "Total Managers",
+        "subtitle": "Active across all zones"
+      },
+      "areas": {
+        "title": "Active Areas",
+        "subtitle": "Fully operational",
+        "noChange": "No change"
+      },
+      "issues": {
+        "title": "Open Issues",
+        "subtitle": "vs last week"
+      },
+      "resolved": {
+        "title": "Resolved Today",
+        "subtitle": "High efficiency rate"
+      }
+    },
+    "map": {
+      "title": "Areaal Activity",
+      "standardIssues": "Standard Issues",
+      "criticalIssues": "Critical / High Priority"
+    },
+    "recentActions": {
+      "title": "Recent Manager Actions",
+      "columns": {
+        "manager": "Manager",
+        "action": "Action",
+        "time": "Time"
+      }
+    },
+    "dummyData": {
+      "areas": {
+        "north": "North Area",
+        "south": "South Area",
+        "central": "Central",
+        "east": "East Zone"
+      },
+      "actions": {
+        "approved": "Approved Repair",
+        "flagged": "Flagged Issue",
+        "assigned": "Assigned Team",
+        "updated": "Updated Status"
+      },
+      "status": {
+        "resolved": "Resolved",
+        "critical": "Critical",
+        "pending": "Pending",
+        "inProgress": "In Progress"
+      },
+      "time": {
+        "minutesAgo": "{0}m ago"
+      }
+    }
+  },
+
+  "areas": {
+    "index": {
+      "title": "Areas Management",
+      "subtitle": "Configure and monitor specific zones within your active areas.",
+      "areaCount": "1 Area | {count} Areas",
+      "searchPlaceholder": "Search areas...",
+      "noAreasFound": "No areas found",
+      "tryDifferentSearch": "Try searching for a different name",
+      "addNewAreaBtn": "Add New Area",
+      "defineNewArea": "Define New Area",
+      "defineNewAreaDesc": "Create a sub-zone to assign specialized management teams and track localized issues.",
+      "filters": {
+        "all": "All Areas",
+        "active": "Active",
+        "inactive": "Inactive",
+        "planned": "Planned",
+        "maintenance": "Maintenance"
+      }
+    },
+    "card": {
+      "id": "ID",
+      "depts": "Depts",
+      "reports": "Reports",
+      "manager": "Manager",
+      "pending": "Initialization pending...",
+      "launchDate": "Launch Date",
+      "setup": "Setup",
+      "details": "Details",
+      "unassigned": "N/A"
+    },
+    "details": {
+      "loadingMsg": "Loading area dashboard...",
+      "backToAreas": "Back to Areas",
+      "boundaries": "Boundaries",
+      "stats": {
+        "departments": "Departments",
+        "managers": "Managers",
+        "totalReports": "Total Reports"
+      },
+      "about": {
+        "title": "About this Area",
+        "noDescription": "No description provided for this area."
+      },
+      "assignedDepts": {
+        "title": "Assigned Departments",
+        "empty": "No departments assigned to this area yet.",
+        "managerId": "Manager ID",
+        "workers": "Workers"
+      },
+      "geography": {
+        "title": "Geographic Boundaries",
+        "definedBy": "Defined by",
+        "coordinatePoints": "coordinate points.",
+        "viewOnMap": "View on Map"
+      },
+      "deleteModal": {
+        "title": "Delete Area?",
+        "warning": "Are you sure you want to permanently delete",
+        "consequence": "? This action cannot be undone and will remove all associated boundaries and assignments.",
+        "confirm": "Yes, Delete",
+        "deleting": "Deleting..."
+      }
+    },
+    "map": {
+      "breadcrumb": "Map",
+      "title": "Edit Area Boundaries",
+      "subtitle": "Editing geographic boundaries for Area ID:",
+      "clearPolygon": "Clear Polygon",
+      "saveBoundaries": "Save Boundaries",
+      "saving": "Saving...",
+      "searchPlaceholder": "Search city, street...",
+      "referenceArea": "Reference, Cannot draw here",
+      "pointTooltip": "Point",
+      "instructions": {
+        "step1": "👆 Click map to set starting point",
+        "step2": "📏 Click again to draw a line",
+        "step3": "📐 Click a third time to close the shape",
+        "complete": "✅ Polygon established. Keep clicking to refine shape.",
+        "conflictMessage": "These boundaries conflict with area {areaName}"
+      },
+      "coordinatesPanel": {
+        "title": "Coordinates",
+        "points": "Points",
+        "warning": "⚠️ A valid polygon requires at least 3 points.",
+        "empty": "No coordinates set yet. Start clicking on the map!",
+        "lat": "Lat",
+        "lng": "Lng",
+        "removeTitle": "Remove point"
+      }
+    },
+    "modal": {
+      "titleEdit": "Edit Area Details",
+      "titleAdd": "Add New Area",
+      "subtitleEdit": "Update the details for this zone.",
+      "subtitleAdd": "Define a specific zone within an area.",
+      "nameLabel": "Area Name",
+      "namePlaceholder": "e.g. Central Park East",
+      "descLabel": "Description (Optional)",
+      "descPlaceholder": "Briefly describe the area...",
+      "saveArea": "Save Area"
+    }
+  },
+  "departments": {
+    "index": {
+      "title": "Department Management",
+      "subtitle": "Manage and monitor all administrative departments.",
+      "count": "1 Department | {count} Departments",
+      "addNew": "Add New Department",
+      "defineNew": "Define New Department",
+      "defineNewDesc": "Create and configure a new administrative department.",
+      "empty": {
+        "title": "No Departments Yet",
+        "subtitle": "Start by creating your first department to organize your resources.",
+        "button": "Create Department",
+        "noFilterResults": "No {filter} found."
+      },
+      "filters": {
+        "all": "All Departments",
+        "active": "Active",
+        "inactive": "Inactive"
+      }
+    },
+    "card": {
+      "id": "ID",
+      "details": "Details",
+      "pending": "Initialization pending...",
+      "launch": "Launch",
+      "tbd": "TBD",
+      "setup": "Setup",
+      "stats": {
+        "staff": "Staff",
+        "managers": "Managers",
+        "issues": "Issues"
+      }
+    },
+    "details": {
+      "unknownStatus": "Unknown",
+      "workersTitle": "Department Workers",
+      "workersSubtitle": "Manage personnel assigned to this department.",
+      "workersCount": "{count} Workers",
+      "verified": "Verified",
+      "unverified": "Unverified",
+      "age": "Age {0}",
+      "emptyWorkers": {
+        "title": "No Workers Assigned",
+        "subtitle": "This department currently has no personnel. Add workers to start managing this team."
+      },
+      "deleteModal": {
+        "title": "Delete Department?",
+        "warning": "Are you sure you want to permanently delete",
+        "consequence": "? This action cannot be undone.",
+        "confirm": "Yes, Delete",
+        "deleting": "Deleting..."
+      }
+    },
+    "modal": {
+      "titleEdit": "Edit Department",
+      "titleAdd": "Add New Department",
+      "nameLabel": "Department Name",
+      "namePlaceholder": "e.g. Engineering",
+      "descLabel": "Description (Optional)",
+      "descPlaceholder": "Briefly describe the department's function...",
+      "saveChanges": "Save Changes",
+      "createDept": "Create Department"
+    }
+  },
+
+  "categories": {
+    "index": {
+      "title": "Category Management",
+      "subtitle": "Classify resources and manage taxonomies.",
+      "count": "1 Category | {count} Categories",
+      "addNew": "Add New Category",
+      "defineNew": "Define New Category",
+      "defineNewDesc": "Set up a sub-zone to manage teams and monitor local issues.",
+      "empty": {
+        "noFilterResults": "No {filter} found."
+      },
+      "filters": {
+        "all": "All Categories",
+        "active": "Active",
+        "inactive": "Inactive"
+      }
+    },
+    "card": {
+      "id": "ID",
+      "department": "Department",
+      "reports": "Reports",
+      "details": "Details",
+      "active": "Active",
+      "inactive": "Inactive"
+    },
+    "modal": {
+      "titleEdit": "Edit Category",
+      "titleAdd": "Add New Category",
+      "nameLabel": "Category Name",
+      "namePlaceholder": "e.g. Central Park East",
+      "descLabel": "Description (Optional)",
+      "descPlaceholder": "Briefly describe the area boundaries...",
+      "deptLabel": "Select Department",
+      "deptPlaceholder": "Choose or search a department...",
+      "noDeptMatch": "No departments match '{0}'",
+      "infoActive": "New categories are set to {strong} by default and will be visible to all managers immediately.",
+      "strongActive": "Active",
+      "saveChanges": "Save Changes",
+      "createCat": "Create Category"
+    },
+    "details": {
+      "unknownStatus": "Unknown",
+      "department": "Department:",
+      "reportsTitle": "Linked Reports",
+      "reportsSubtitle": "Manage all issues filed under this category.",
+      "reportsCount": "{count} Reports",
+      "emptyReports": {
+        "title": "No Reports Found",
+        "subtitle": "This category is currently empty. Any newly filed reports under this category will appear here."
+      },
+      "deleteModal": {
+        "title": "Delete Category?",
+        "warning": "Are you sure you want to permanently delete",
+        "consequence": "? This action cannot be undone.",
+        "confirm": "Yes, Delete",
+        "deleting": "Deleting..."
+      }
+    }
+  },
+
+  "users": {
+    "title": "User Management",
+    "search": "Search users...",
+    "filters": "Filters",
+    "filterSections": {
+      "role": "Role"
+    },
+    "filterOptions": {
+      "citizens": "Citizens",
+      "workers": "Workers",
+      "managers": "Managers"
+    },
+    "status": "Status",
+    "allStatuses": "All Statuses",
+    "active": "Active",
+    "suspended": "Suspended",
+    "allUsers": "All Users",
+    "count": "1 user | {count} users",
+    "export": "Export",
+    "exporting": "Exporting...",
+    "addManager": "Add New Manager",
+    "table": {
+      "user": "User",
+      "role": "Role",
+      "address": "Address",
+      "status": "Status",
+      "lastActive": "Last Active"
+    },
+    "verified": "Verified",
+    "unverified": "Unverified",
+    "noActivity": "No activity",
+    "modal": {
+      "title": "Add New Manager",
+      "subtitle": "Fill in the details to invite a new manager.",
+      "fullName": "Full Name",
+      "fullNamePlaceholder": "e.g. Sarah Connor",
+      "email": "Email Address",
+      "emailPlaceholder": "e.g. ",
+      "nationalId": "National ID",
+      "nationalIdPlaceholder": "14-digit National ID",
+      "phone": "Phone Number",
+      "phonePlaceholder": "e.g. 01000000000",
+      "address": "Address",
+      "addressPlaceholder": "e.g. 123 Main St, Damietta",
+      "systemAccess": "System Access",
+      "systemAccessDesc": "This user will be granted standard manager rights.",
+      "welcomeEmail": "We will send a {strong} immediately",
+      "welcomeEmailStrong": "welcome email",
+      "createBtn": "Create Manager",
+      "creatingBtn": "Creating...",
+      "failError": "Failed to create manager."
+    },
+    "details": {
+      "profileTitle": "User Profile",
+      "profileSubtitle": "View user details and history.",
+      "notFoundTitle": "User Not Found",
+      "notFoundDesc": "The user you are looking for does not exist or could not be loaded.",
+      "deactivate": "Deactivate",
+      "reactivate": "Reactivate",
+      "deleteUser": "Delete User",
+      "personalDetails": "Personal Details",
+      "phoneNumber": "Phone Number",
+      "nationalId": "National ID",
+      "address": "Address",
+      "dob": "DOB",
+      "age": "Age",
+      "na": "N/A",
+      "workerDeptId": "Worker Dept ID",
+      "workerAreaId": "Worker Area ID",
+      "managerArea": "Manager Area",
+      "areaPrefix": "Area #{0}",
+      "managedDepts": "Managed Departments",
+      "departmentsCount": "{count} Departments",
+      "noManagedDepts": "This manager is not assigned to oversee any departments.",
+      "workersCount": "{count} Workers",
+      "totalReports": "{count} Total",
+      "noReports": "No reports found for this user.",
+      "untitledReport": "Untitled Report",
+      "reports": "Reports",
+      "assignedReports": "Assigned Reports",
+      "deleteModal": {
+        "title": "Delete User?",
+        "warning": "Are you sure you want to permanently delete user",
+        "consequence": "? This action cannot be undone.",
+        "confirm": "Yes, Delete",
+        "deleting": "Deleting..."
+      }
+    }
+  },
+
+  "reports": {
+    "index": {
+      "title": "City Reports",
+      "subtitle": "Monitor and review issues reported by citizens.",
+      "count": "1 Report | {count} Reports",
+      "filters": {
+        "all": "All Reports",
+        "active": "Active",
+        "resolved": "Resolved",
+        "pending": "Pending"
+      },
+      "empty": {
+        "title": "No Reports Yet",
+        "subtitle": "Everything looks good! Newly filed reports will appear here.",
+        "noFilterResults": "No {filter} reports found."
+      }
+    },
+    "card": {
+      "untitled": "Untitled Report",
+      "review": "Review"
+    },
+    "details": {
+      "title": "Report Details",
+      "subtitle": "Review and manage this specific issue.",
+      "notFound": "Report Not Found",
+      "notFoundDesc": "The report you are looking for does not exist or could not be loaded.",
+      "info": "Report Information",
+      "category": "Category",
+      "department": "Department",
+      "date": "Reported On",
+      "reporter": "Reporter Details",
+      "citizenName": "Citizen Name",
+      "citizenId": "Citizen ID",
+      "location": "Location Details",
+      "address": "Address",
+      "coordinates": "Coordinates",
+      "description": "Issue Description",
+      "images": "Attached Images",
+      "noImages": "No images were attached to this report.",
+      "actions": {
+        "updateStatus": "Update Status",
+        "deleteReport": "Delete Report"
+      },
+      "deleteModal": {
+        "title": "Delete Report?",
+        "warning": "Are you sure you want to permanently delete Report",
+        "consequence": "? This action cannot be undone.",
+        "confirm": "Yes, Delete",
+        "deleting": "Deleting..."
+      }
+    }
+  },
+
+  "$vuetify": {
+    "loading": "Loading...",
+    "input": {
+      "appendAction": "Append action",
+      "prependAction": "Prepend action",
+      "clear": "Clear"
+    },
+    "pagination": {
+      "ariaLabel": {
+        "root": "Pagination Navigation",
+        "next": "Next page",
+        "previous": "Previous page",
+        "page": "Go to page {0}",
+        "currentPage": "Current page, Page {0}"
+      }
+    }
+  }
+}

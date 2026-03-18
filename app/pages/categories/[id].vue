@@ -109,9 +109,11 @@ const executeDeleteCategory = async () => {
 
             <div>
                 <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
-                    <NuxtLink to="/">Home</NuxtLink> <span class="mx-1">></span>
-                    <NuxtLink to="/departments">Categories</NuxtLink> <span class="mx-1">></span>
-                    <span class="text-emerald-600 pointer-events-none">{{ categoryStore?.name }}</span>
+                    <NuxtLink to="/">{{ $t('common.home') }}</NuxtLink>
+                    <span class="mx-1">></span>
+                            <NuxtLink to="/categories">{{ $t('nav.categories') }}</NuxtLink>
+                            <span class="mx-1">></span>
+                                    <span class="text-emerald-600 pointer-events-none">{{ categoryStore?.name }}</span>
                 </div>
             </div>
 
@@ -131,7 +133,7 @@ const executeDeleteCategory = async () => {
                             </h1>
                             <span
                                 class="px-2.5 py-1 bg-slate-100 text-slate-500 text-[10px] font-mono rounded-lg uppercase tracking-widest border border-slate-200">
-                                ID: {{ id }}
+                                {{ $t('common.id') }}: {{ id }}
                             </span>
 
                             <button @click="toggleStatus" :disabled="isTogglingStatus" :class="[
@@ -144,7 +146,8 @@ const executeDeleteCategory = async () => {
                                 <span v-if="isTogglingStatus"
                                     class="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
 
-                                {{ categoryStore.status }}
+                                {{ categoryStore.status ? $t('common.filters.' + categoryStore.status.toLowerCase()) :
+                                    $t('categories.details.unknownStatus') }}
                             </button>
                         </div>
 
@@ -154,21 +157,21 @@ const executeDeleteCategory = async () => {
 
                         <div
                             class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-xl">
-                            <span class="text-xs text-blue-400 uppercase font-bold tracking-wider">Department:</span>
+                            <span class="text-xs text-blue-400 uppercase font-bold tracking-wider">{{
+                                $t('categories.details.department') }}</span>
                             <span class="text-sm font-bold text-blue-700">{{ categoryStore.departmentName }}</span>
                         </div>
                     </div>
 
                     <div class="flex gap-3 shrink-0">
-
                         <button @click="isCatModalOpen = true"
                             class="px-5 py-2.5 text-sm font-bold bg-white text-slate-700 border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm flex items-center gap-2">
-                            <span>✏️</span> Edit
+                            <span>✏️</span> {{ $t('common.edit') }}
                         </button>
 
                         <button @click="promptDeleteCategory"
                             class="px-5 py-2.5 text-sm font-bold bg-red-50 text-red-600 rounded-xl hover:bg-red-100 transition-all flex items-center gap-2">
-                            <span><v-icon icon="mdi-delete"></v-icon></span> Delete
+                            <span><v-icon icon="mdi-delete"></v-icon></span> {{ $t('common.delete') }}
                         </button>
                     </div>
                 </div>
@@ -178,14 +181,14 @@ const executeDeleteCategory = async () => {
 
             <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                 <div>
-                    <h2 class="text-2xl font-bold text-slate-800">Linked Reports</h2>
-                    <p class="text-sm text-slate-500 mt-1">Manage all issues filed under this category.</p>
+                    <h2 class="text-2xl font-bold text-slate-800">{{ $t('categories.details.reportsTitle') }}</h2>
+                    <p class="text-sm text-slate-500 mt-1">{{ $t('categories.details.reportsSubtitle') }}</p>
                 </div>
 
                 <div style="background-color: rgb(50, 50, 50)"
                     class="text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                    {{ categoryStore?.reports?.length || 0 }} Reports
+                    {{ $t('categories.details.reportsCount', { count: categoryStore?.reports?.length || 0 }) }}
                 </div>
             </div>
 
@@ -227,7 +230,8 @@ const executeDeleteCategory = async () => {
 
                         <div
                             class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-blue-50 transition-colors">
-                            <span class="text-slate-400 group-hover:text-blue-500 transition-colors">→</span>
+                            <span
+                                class="text-slate-400 group-hover:text-blue-500 transition-colors rtl:rotate-180">→</span>
                         </div>
                     </div>
 
@@ -237,11 +241,11 @@ const executeDeleteCategory = async () => {
             <div v-else style="background-color: rgb(50, 50, 50)"
                 class="flex flex-col items-center text-white justify-center py-24 text-center rounded-3xl">
                 <div class="w-20 h-20 bg-slate-50 rounded-2xl flex items-center justify-center shadow-inner mb-5">
-                    <span class="text-4xl">📝</span>
+                    <span class="text-4xl opacity-80">📝</span>
                 </div>
-                <h3 class="text-xl font-bold">No Reports Found</h3>
+                <h3 class="text-xl font-bold">{{ $t('categories.details.emptyReports.title') }}</h3>
                 <p class="text-sm mt-2 max-w-sm">
-                    This category is currently empty. Any newly filed reports under this category will appear here.
+                    {{ $t('categories.details.emptyReports.subtitle') }}
                 </p>
             </div>
 
@@ -265,23 +269,24 @@ const executeDeleteCategory = async () => {
                             ⚠️
                         </div>
 
-                        <h3 class="text-2xl font-bold text-slate-800 mb-2">Delete Category?</h3>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-2">{{ $t('categories.details.deleteModal.title')
+                            }}</h3>
                         <p class="text-sm text-gray-500 leading-relaxed mb-8">
-                            Are you sure you want to permanently delete <strong class="text-slate-700">{{
-                                categoryStore.name
-                            }}</strong>? This action cannot be undone.
+                            {{ $t('categories.details.deleteModal.warning') }} <strong class="text-slate-700">{{
+                                categoryStore.name }}</strong>{{ $t('categories.details.deleteModal.consequence') }}
                         </p>
 
                         <div class="flex items-center gap-3 w-full">
                             <button @click="isDeleteModalOpen = false" :disabled="isDeleting"
                                 class="flex-1 py-3 rounded-xl font-bold text-gray-500 bg-gray-50 hover:bg-gray-100 hover:text-slate-700 transition-colors disabled:opacity-50">
-                                Cancel
+                                {{ $t('common.cancel') }}
                             </button>
                             <button @click="executeDeleteCategory" :disabled="isDeleting"
                                 class="flex-1 py-3 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 shadow-lg shadow-red-500/30 transition-all active:scale-95 disabled:opacity-70 flex items-center justify-center gap-2">
                                 <span v-if="isDeleting"
                                     class="w-4 h-4 border-2 border-red-200 border-t-white rounded-full animate-spin"></span>
-                                {{ isDeleting ? 'Deleting...' : 'Yes, Delete' }}
+                                {{ isDeleting ? $t('categories.details.deleteModal.deleting') :
+                                    $t('categories.details.deleteModal.confirm') }}
                             </button>
                         </div>
                     </div>

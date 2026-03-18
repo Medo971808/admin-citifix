@@ -106,8 +106,8 @@ const executeDeleteUser = async () => {
 
         <div>
             <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
-                <NuxtLink to="/">Home</NuxtLink> <span class="mx-1">></span>
-                <NuxtLink to="/user_management">User Management</NuxtLink> <span class="mx-1">></span>
+                <NuxtLink to="/">{{ $t('common.home') }}</NuxtLink> <span class="mx-1">></span>
+                <NuxtLink to="/user_management">{{ $t('users.title') }}</NuxtLink> <span class="mx-1">></span>
                 <span class="text-emerald-600 pointer-events-none">{{ user?.fullName }}</span>
             </div>
         </div>
@@ -115,14 +115,14 @@ const executeDeleteUser = async () => {
         <div class="mb-8 flex items-center gap-4">
             <button @click="$router.back()"
                 class="p-2 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-gray-500">
-                <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <svg class="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                     <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                         d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                 </svg>
             </button>
             <div>
-                <h1 class="text-2xl font-bold text-slate-900">User Profile</h1>
-                <p class="text-sm text-gray-500">View user details and history.</p>
+                <h1 class="text-2xl font-bold text-slate-900">{{ $t('users.details.profileTitle') }}</h1>
+                <p class="text-sm text-gray-500">{{ $t('users.details.profileSubtitle') }}</p>
             </div>
         </div>
 
@@ -133,8 +133,8 @@ const executeDeleteUser = async () => {
         <div v-else-if="!user" class="rounded-2xl p-10 text-center text-white shadow-sm"
             style="background-color: rgb(50, 50, 50)">
             <span class="text-4xl mb-4 block">🔍</span>
-            <h3 class="text-lg font-bold">User Not Found</h3>
-            <p class="mt-1">The user you are looking for does not exist or could not be loaded.</p>
+            <h3 class="text-lg font-bold">{{ $t('users.details.notFoundTitle') }}</h3>
+            <p class="mt-1">{{ $t('users.details.notFoundDesc') }}</p>
         </div>
 
         <div v-else class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -150,13 +150,13 @@ const executeDeleteUser = async () => {
 
                     <div class="flex gap-2 mb-6">
                         <span class="px-3 py-1 bg-gray-100 text-gray-700 text-xs font-bold rounded-md">
-                            {{ user.role }}
+                            {{ $t('users.filterOptions.' + user.role.toLowerCase() + 's') }}
                         </span>
                         <span :class="[
                             'px-3 py-1 text-xs font-bold rounded-md border',
                             user.verified ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-yellow-50 text-yellow-700 border-yellow-200'
                         ]">
-                            {{ user.verified ? 'Verified' : 'Unverified' }}
+                            {{ user.verified ? $t('users.verified') : $t('users.unverified') }}
                         </span>
                     </div>
 
@@ -164,40 +164,46 @@ const executeDeleteUser = async () => {
                         <button @click="toggleStatus" :disabled="isUpdating"
                             class="w-full py-2 px-3 rounded-lg text-sm font-bold transition-all disabled:opacity-50"
                             :class="user.isActive ? 'bg-red-600 hover:bg-red-500 text-white' : 'bg-emerald-600 hover:bg-emerald-500 text-white'">
-                            {{ user.isActive ? 'Deactivate' : 'Reactivate' }}
+                            {{ user.isActive ? $t('users.details.deactivate') : $t('users.details.reactivate') }}
                         </button>
 
                         <button @click="promptDeleteUser" :disabled="isUpdating"
                             class="w-full py-2 px-3 bg-red-500/10 text-red-400 border border-red-500/30 hover:bg-red-500 hover:text-white rounded-lg text-sm font-bold transition-all disabled:opacity-50">
-                            Delete User
+                            {{ $t('users.details.deleteUser') }}
                         </button>
                     </div>
                 </div>
 
                 <div class="text-white rounded-2xl p-6 border border-gray-100 shadow-sm"
                     style="background-color: rgb(50, 50, 50)">
-                    <h3 class="font-bold mb-4 pb-4 border-b border-gray-50">Personal Details</h3>
+                    <h3 class="font-bold mb-4 pb-4 border-b border-gray-50">{{ $t('users.details.personalDetails') }}
+                    </h3>
                     <div class="space-y-4">
                         <div>
-                            <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">Phone Number</p>
-                            <p class="text-sm font-medium">{{ user.phoneNumber || 'N/A' }}</p>
+                            <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">{{
+                                $t('users.details.phoneNumber') }}</p>
+                            <p class="text-sm font-medium">{{ user.phoneNumber || $t('users.details.na') }}</p>
                         </div>
                         <div>
-                            <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">National ID</p>
-                            <p class="text-sm font-medium">{{ user.nationalId || 'N/A' }}</p>
+                            <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">{{
+                                $t('users.details.nationalId') }}</p>
+                            <p class="text-sm font-medium">{{ user.nationalId || $t('users.details.na') }}</p>
                         </div>
                         <div>
-                            <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">Address</p>
-                            <p class="text-sm font-medium">{{ user.address || 'N/A' }}</p>
+                            <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">{{
+                                $t('users.details.address') }}</p>
+                            <p class="text-sm font-medium">{{ user.address || $t('users.details.na') }}</p>
                         </div>
                         <div class="grid grid-cols-2 gap-4">
                             <div>
-                                <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">DOB</p>
-                                <p class="text-sm font-medium">{{ user.dateOfBirth || 'N/A' }}</p>
+                                <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">{{
+                                    $t('users.details.dob') }}</p>
+                                <p class="text-sm font-medium">{{ user.dateOfBirth || $t('users.details.na') }}</p>
                             </div>
                             <div>
-                                <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">Age</p>
-                                <p class="text-sm font-medium">{{ user.age || 'N/A' }}</p>
+                                <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">{{
+                                    $t('users.details.age') }}</p>
+                                <p class="text-sm font-medium">{{ user.age || $t('users.details.na') }}</p>
                             </div>
                         </div>
 
@@ -205,16 +211,23 @@ const executeDeleteUser = async () => {
                             class="grid grid-cols-2 gap-4 pt-4 border-t border-gray-50"
                             style="background-color: rgb(50, 50, 50)">
                             <div v-if="user.departmentId">
-                                <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">Worker Dept ID</p>
+                                <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">{{
+                                    $t('users.details.workerDeptId') }}</p>
                                 <p class="text-sm font-bold text-primary-600">#{{ user.departmentId }}</p>
                             </div>
                             <div v-if="user.areaId">
-                                <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">Worker Area ID</p>
+                                <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">{{
+                                    $t('users.details.workerAreaId') }}</p>
                                 <p class="text-sm font-bold text-primary-600">#{{ user.areaId }}</p>
                             </div>
                             <div v-if="user.role === 'Manager' && user.managedAreaId !== undefined">
-                                <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">Managed Area ID</p>
-                                <p class="text-sm font-bold text-primary-600">#{{ user.managedAreaId }}</p>
+                                <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">{{
+                                    $t('users.details.managerArea') }}</p>
+                                <p class="text-sm font-bold text-primary-600">
+                                    {{ user.managedAreaName || (user.areaDepartments && user.areaDepartments[0] ?
+                                        user.areaDepartments[0].areaName : $t('users.details.areaPrefix',
+                                            [user.managedAreaId])) }}
+                                </p>
                             </div>
                         </div>
                     </div>
@@ -226,15 +239,15 @@ const executeDeleteUser = async () => {
                     class="text-white rounded-2xl p-6 border border-gray-100 shadow-sm min-h-full"
                     style="background-color: rgb(50, 50, 50)">
                     <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-50">
-                        <h3 class="font-bold text-lg">Managed Departments</h3>
+                        <h3 class="font-bold text-lg">{{ $t('users.details.managedDepts') }}</h3>
                         <span class="bg-primary-50 text-primary-700 text-xs font-bold px-3 py-1 rounded-full">
-                            {{ user.areaDepartments?.length || 0 }} Departments
+                            {{ $t('users.details.departmentsCount', { count: user.areaDepartments?.length || 0 }) }}
                         </span>
                     </div>
 
                     <div v-if="!user.areaDepartments || user.areaDepartments.length === 0"
                         class="text-center py-10 text-gray-400">
-                        This manager is not assigned to oversee any departments.
+                        {{ $t('users.details.noManagedDepts') }}
                     </div>
 
                     <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -243,18 +256,20 @@ const executeDeleteUser = async () => {
 
                             <div class="flex justify-between items-start mb-3">
                                 <span
-                                    :class="['text-[10px] font-bold px-2 py-1 rounded-md border uppercase', dept.status === 'Active' ? 'bg-emerald-50 text-emerald-700 border-emerald-200' : 'bg-gray-50 text-gray-700 border-gray-200']">
+                                    :class="['text-[10px] font-bold px-2 py-1 rounded-md border uppercase', dept.status === 'Active' ? 'bg-primary-500 text-white' : 'bg-red-500 text-white']">
                                     {{ dept.status }}
                                 </span>
-                                <span class="text-xs text-gray-400 font-medium">Area #{{ dept.areaId }}</span>
+                                <span class="text-xs text-gray-400 font-medium">{{ $t('users.details.areaPrefix',
+                                    [dept.areaId]) }}</span>
                             </div>
 
-                            <h4 class="font-bold text-base mb-1">{{ dept.departmentName }}</h4>
-                            <p class="text-sm text-gray-500 mb-4">{{ dept.areaName }}</p>
+                            <h4 class="font-bold text-base mb-1">{{ dept.departmentName || `Department Id:
+                                ${dept.departmentId}` }}</h4>
+                            <p class="text-sm text-gray-500 mb-4">{{ dept.areaName || `Area Id: ${dept.areaId}` }}</p>
 
                             <div class="pt-3 border-t border-gray-50 flex items-center justify-between">
                                 <span class="text-xs font-bold text-primary-600 bg-primary-50 px-2 py-1 rounded">
-                                    👷 {{ dept.workers?.length || 0 }} Workers
+                                    👷 {{ $t('users.details.workersCount', { count: dept.workers?.length || 0 }) }}
                                 </span>
                             </div>
                         </div>
@@ -264,14 +279,15 @@ const executeDeleteUser = async () => {
                 <div v-else class="text-white rounded-2xl p-6 border border-gray-100 shadow-sm min-h-full"
                     style="background-color: rgb(50, 50, 50)">
                     <div class="flex justify-between items-center mb-6 pb-4 border-b border-gray-50">
-                        <h3 class="font-bold text-lg">{{ reportsTitle }}</h3>
+                        <h3 class="font-bold text-lg">{{ reportsTitle === 'Reports' ? $t('users.details.reports') :
+                            $t('users.details.assignedReports') }}</h3>
                         <span class="bg-primary-50 text-primary-700 text-xs font-bold px-3 py-1 rounded-full">
-                            {{ userReports.length }} Total
+                            {{ $t('users.details.totalReports', { count: userReports.length }) }}
                         </span>
                     </div>
 
                     <div v-if="userReports.length === 0" class="text-center py-10 text-gray-400">
-                        No reports found for this user.
+                        {{ $t('users.details.noReports') }}
                     </div>
 
                     <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -288,7 +304,8 @@ const executeDeleteUser = async () => {
                                     }}</span>
                             </div>
 
-                            <h4 class="font-bold text-sm mb-1 truncate">{{ report.title || 'Untitled Report' }}</h4>
+                            <h4 class="font-bold text-sm mb-1 truncate">{{ report.title ||
+                                $t('users.details.untitledReport') }}</h4>
                             <p class="text-xs text-gray-500 line-clamp-2 mb-4">{{ report.description }}</p>
 
                             <div v-if="report.imagesUrls?.length" class="flex gap-2">
@@ -321,23 +338,24 @@ const executeDeleteUser = async () => {
                             ⚠️
                         </div>
 
-                        <h3 class="text-2xl font-bold text-slate-800 mb-2">Delete User?</h3>
+                        <h3 class="text-2xl font-bold text-slate-800 mb-2">{{ $t('users.details.deleteModal.title') }}
+                        </h3>
                         <p class="text-sm text-gray-500 leading-relaxed mb-8">
-                            Are you sure you want to permanently delete user <strong class="text-slate-700">{{
-                                user.fullName
-                            }}</strong>? This action cannot be undone.
+                            {{ $t('users.details.deleteModal.warning') }} <strong class="text-slate-700">{{
+                                user.fullName }}</strong>{{ $t('users.details.deleteModal.consequence') }}
                         </p>
 
                         <div class="flex items-center gap-3 w-full">
                             <button @click="isDeleteModalOpen = false" :disabled="isDeleting"
                                 class="flex-1 py-3 rounded-xl font-bold text-gray-500 bg-gray-50 hover:bg-gray-100 hover:text-slate-700 transition-colors disabled:opacity-50">
-                                Cancel
+                                {{ $t('common.cancel') }}
                             </button>
                             <button @click="executeDeleteUser" :disabled="isDeleting"
                                 class="flex-1 py-3 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 shadow-lg shadow-red-500/30 transition-all active:scale-95 disabled:opacity-70 flex items-center justify-center gap-2">
                                 <span v-if="isDeleting"
                                     class="w-4 h-4 border-2 border-red-200 border-t-white rounded-full animate-spin"></span>
-                                {{ isDeleting ? 'Deleting...' : 'Yes, Delete' }}
+                                {{ isDeleting ? $t('users.details.deleteModal.deleting') :
+                                    $t('users.details.deleteModal.confirm') }}
                             </button>
                         </div>
                     </div>

@@ -7,9 +7,12 @@ const { getDepartmentsList } = useAdminDepartment()
 const categories = ref<any>([])
 const departmentsStore = useState<any>("departmentsItems", () => [])
 
+// --- View State ---
+const viewMode = ref<'grid' | 'list'>('grid')
+
 // --- Filtering State ---
-const filters = ['All Categories', 'Active', 'Inactive']
-const currentFilter = ref('All Categories')
+const filterButtons = ['all', 'active', 'inactive'];
+const currentFilter = ref('All Categories');
 
 const filteredCategories = computed(() => {
     if (currentFilter.value === 'All Categories') {
@@ -21,7 +24,6 @@ const filteredCategories = computed(() => {
             return cat.status.toLowerCase() === currentFilter.value.toLowerCase()
         }
 
-        // If it sends a boolean like isActive: true/false:
         if (currentFilter.value === 'Active') return cat.isActive === true;
         if (currentFilter.value === 'Inactive') return cat.isActive === false;
 
@@ -41,7 +43,6 @@ const loading = ref(false)
 const loadCategories = async () => {
     loading.value = true
 
-    // Fetch categories (add filter parameter here if your API handles filtering backend-side)
     const res = await getAllCategories(currentPage.value, pageSize.value)
     if (res.success) {
         categories.value = res.categories
@@ -58,7 +59,6 @@ const loadDepartments = async () => {
     departmentsStore.value = res
 }
 
-// Watch for filter changes to reset pagination (if filtering via API)
 watch(currentFilter, () => {
     currentPage.value = 1
     loadCategories()
@@ -74,7 +74,7 @@ const addNewCategory = async (newCat: any) => {
 
     if (res.success) {
         isCatModalOpen.value = false;
-        currentFilter.value = 'All Categories'; // Reset filter to show the new item
+        currentFilter.value = 'All Categories';
         currentPage.value = 1;
         await loadCategories();
     } else {
@@ -92,70 +92,120 @@ onMounted(() => {
     <div class="min-h-screen bg-white p-10 font-sans">
 
         <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
-            <NuxtLink to="/">Home</NuxtLink> <span class="mx-1">></span>
-            <span class="text-emerald-600 pointer-events-none">Categories</span>
+            <NuxtLink to="/">{{ $t('common.home') }}</NuxtLink>
+            <span class="mx-1">></span>
+            <span class="text-emerald-600 pointer-events-none">{{ $t('nav.categories') }}</span>
         </div>
 
         <header class="flex justify-between items-start mb-8">
             <div>
                 <div class="flex items-center gap-3 mb-2">
-                    <h1 class="text-3xl font-bold text-slate-900 tracking-tight">Category Management</h1>
+                    <h1 class="text-3xl font-bold text-slate-900 tracking-tight">{{ $t('categories.index.title') }}</h1>
                     <div v-if="totalCount" style="background-color: rgb(50, 50, 50)"
                         class="text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                        {{ totalCount > 1 ? `${totalCount} Categories` : '1 Category' }}
+                        {{ $t('categories.index.count', { count: totalCount }, totalCount) }}
                     </div>
                 </div>
-                <p class="text-sm text-gray-500 mt-1">Classify resources and manage taxonomies.</p>
+                <p class="text-sm text-gray-500 mt-1">{{ $t('categories.index.subtitle') }}</p>
             </div>
 
             <div class="flex items-center gap-4">
                 <button @click="isCatModalOpen = true"
-                    class="bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-primary-500/30 transition-all flex items-center gap-2 active:scale-95">
-                    <span class="text-xl">+</span> Add New Category
+                    class="bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-primary-500/30 transition-all flex items-center gap-2 active:scale-95 shrink-0">
+                    <span class="text-xl">+</span> {{ $t('categories.index.addNew') }}
                 </button>
             </div>
         </header>
 
-        <div class="flex items-center justify-between mb-10">
-            <div class="flex bg-white p-1 rounded-xl border border-gray-100 shadow-sm overflow-x-auto">
-                <button v-for="filter in filters" :key="filter" @click="currentFilter = filter" :class="[
-                    'px-5 py-2 rounded-lg text-sm transition-all whitespace-nowrap',
-                    currentFilter === filter
-                        ? 'bg-primary-50 text-primary-700 font-bold'
-                        : 'text-gray-400 font-medium hover:text-gray-600'
-                ]">
-                    {{ filter }}
+        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-10">
+            <div class="flex bg-white p-1 rounded-xl border border-gray-100 shadow-sm overflow-x-auto w-full sm:w-auto">
+                <button v-for="filter in filterButtons" :key="filter"
+                    @click="currentFilter = filter === 'all' ? 'All Categories' : filter.charAt(0).toUpperCase() + filter.slice(1)"
+                    :class="[
+                        'px-5 py-2 rounded-lg text-sm transition-all whitespace-nowrap',
+                        (currentFilter === 'All Categories' && filter === 'all') || (currentFilter.toLowerCase() === filter)
+                            ? 'bg-primary-50 text-primary-700 font-bold'
+                            : 'text-gray-400 font-medium hover:text-gray-600'
+                    ]">
+                    {{ $t('categories.index.filters.' + filter) }}
+                </button>
+            </div>
+
+            <div class="flex bg-white p-1 rounded-xl border border-gray-100 shadow-sm shrink-0">
+                <button @click="viewMode = 'grid'" :class="[
+                    'p-2 rounded-lg transition-colors',
+                    viewMode === 'grid' ? 'bg-gray-100 text-gray-800' : 'text-gray-400 hover:text-gray-600'
+                ]" title="Grid View">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                    </svg>
+                </button>
+                <button @click="viewMode = 'list'" :class="[
+                    'p-2 rounded-lg transition-colors',
+                    viewMode === 'list' ? 'bg-gray-100 text-gray-800' : 'text-gray-400 hover:text-gray-600'
+                ]" title="List View">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M4 6h16M4 12h16M4 18h16" />
+                    </svg>
                 </button>
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10" v-if="loading">
-            <div v-for="_ in 6" :key="_">
-                <v-skeleton-loader type="card" style="background: transparent;"></v-skeleton-loader>
-            </div>
+        <div v-if="loading"
+            :class="viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10' : 'flex flex-col gap-4 mb-10'">
+            <v-skeleton-loader v-for="_ in 6" :key="_"
+                :type="viewMode === 'grid' ? 'card' : 'list-item-avatar-two-line'" class="rounded-3xl"
+                style="background: transparent;"></v-skeleton-loader>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10" v-if="!loading">
+        <div v-if="!loading"
+            :class="viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mb-10 stagger-grid' : 'flex flex-col gap-4 mb-10 stagger-grid'">
 
-            <CategoryCard v-for="cat in filteredCategories" :key="cat.id" :category="cat" />
+            <template v-if="viewMode === 'grid'">
+                <CategoryCard v-for="cat in filteredCategories" :key="`grid-${cat.id}`" :category="cat" />
+            </template>
+            <template v-else>
+                <CategoryListItem v-for="cat in filteredCategories" :key="`list-${cat.id}`" :category="cat" />
+            </template>
 
-            <div v-if="filteredCategories.length === 0" class="col-span-full py-12 text-center text-slate-500">
+            <div v-if="filteredCategories.length === 0"
+                :class="viewMode === 'grid' ? 'col-span-full py-12 text-center text-slate-500' : 'py-12 text-center text-slate-500 bg-slate-50 rounded-2xl border border-dashed border-slate-200'">
                 <span class="text-4xl block mb-3">📭</span>
-                <p class="font-bold text-lg text-slate-700">No {{ currentFilter.toLowerCase() }} found.</p>
+                <p class="font-bold text-lg text-slate-700">
+                    {{ $t('categories.index.empty.noFilterResults', {
+                        filter: $t('categories.index.filters.' +
+                            (currentFilter === 'All Categories' ? 'all' : currentFilter.toLowerCase()))
+                    }) }}
+                </p>
             </div>
 
-            <button @click="isCatModalOpen = true" v-if="filteredCategories.length > 0"
+            <button @click="isCatModalOpen = true"
+                v-if="viewMode === 'grid' && (currentPage === totalPages || totalPages === 0) && filteredCategories.length !== 0"
                 class="border-2 border-dashed border-gray-200 rounded-2xl flex flex-col items-center justify-center p-10 bg-white/40 hover:bg-white hover:border-primary-400 transition-all group min-h-[350px]">
                 <div
                     class="w-16 h-16 bg-gray-50 rounded-full flex items-center justify-center mb-4 group-hover:scale-110 group-hover:bg-primary-50 transition-all shadow-sm">
                     <span class="text-3xl text-gray-300 group-hover:text-primary-500">📂</span>
                 </div>
-                <h3 class="font-bold text-slate-700 text-lg">Define New Category</h3>
+                <h3 class="font-bold text-slate-700 text-lg">{{ $t('categories.index.defineNew') }}</h3>
                 <p class="text-sm text-gray-400 mt-2 max-w-[220px] text-center leading-relaxed">
-                    Set up a sub-zone to manage teams and monitor local issues.
+                    {{ $t('categories.index.defineNewDesc') }}
                 </p>
             </button>
+
+            <button @click="isCatModalOpen = true"
+                v-if="viewMode === 'list' && (currentPage === totalPages || totalPages === 0) && filteredCategories.length !== 0"
+                class="w-full bg-white rounded-2xl p-4 flex items-center justify-center gap-3 border-2 border-dashed border-slate-200 shadow-sm hover:shadow-md hover:border-primary-300 hover:bg-primary-50/30 transition-all duration-300 group">
+                <div
+                    class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-primary-100 transition-colors">
+                    <span class="text-xl text-slate-400 group-hover:text-primary-600">+</span>
+                </div>
+                <span class="font-bold text-slate-600 group-hover:text-primary-700">{{ $t('categories.index.defineNew')
+                    }}</span>
+            </button>
+
         </div>
 
         <v-pagination v-if="totalPages > 0" v-model="currentPage" :length="totalPages"
@@ -166,8 +216,21 @@ onMounted(() => {
 </template>
 
 <style scoped>
-.grid>* {
-    animation: slideUp 0.4s ease-out forwards
+.stagger-grid>* {
+    animation: slideUp 0.4s ease-out forwards;
+    opacity: 0;
+}
+
+.stagger-grid>*:nth-child(1) {
+    animation-delay: 0.05s;
+}
+
+.stagger-grid>*:nth-child(2) {
+    animation-delay: 0.1s;
+}
+
+.stagger-grid>*:nth-child(3) {
+    animation-delay: 0.15s;
 }
 
 @keyframes slideUp {

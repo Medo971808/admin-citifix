@@ -1,0 +1,559 @@
+{
+  "brand": {
+    "title": "سيتيفيكس",
+    "subtitle": "لوحة تحكم الإدارة"
+  },
+  "nav": {
+    "dashboard": "لوحة التحكم",
+    "areas": "المناطق",
+    "departments": "الإدارات",
+    "categories": "الأقسام",
+    "reports": "التقارير",
+    "users": "المستخدمين",
+    "settings": "الإعدادات"
+  },
+  "auth": {
+    "signOut": "تسجيل خروج",
+    "login": {
+      "title": "دخول الإدارة",
+      "emailLabel": "البريد الإلكتروني",
+      "passwordLabel": "كلمة المرور",
+      "loginBtn": "تسجيل الدخول",
+      "success": "تم تسجيل الدخول بنجاح!",
+      "errors": {
+        "unconfirmed": "البريد الإلكتروني غير مفعل. يرجى مراجعة بريدك لتفعيل الحساب."
+      }
+    }
+  },
+  "authLayout": {
+    "badge": "إدارة سيتيفيكس",
+    "heroTitle": "إدارة مدن",
+    "heroSubtitle": "آمنة وذكية",
+    "heroDescription": "قم بالوصول إلى لوحة التحكم المركزية لمراقبة العمليات، وإدارة التقارير، والحفاظ على التحكم الكامل في سير عمل النظام.",
+    "footer": "نظام إدارة سيتيفيكس"
+  },
+  "validation": {
+    "required": "هذا الحقل مطلوب",
+    "email": "يرجى إدخال بريد إلكتروني صحيح",
+    "password": {
+      "min": "يجب أن تتكون كلمة المرور من 8 أحرف على الأقل",
+      "upper": "يجب أن تحتوي على حرف كبير واحد على الأقل",
+      "lower": "يجب أن تحتوي على حرف صغير واحد على الأقل",
+      "number": "يجب أن تحتوي على رقم واحد على الأقل",
+      "special": "يجب أن تحتوي على رمز خاص واحد على الأقل (!#$...)"
+    },
+    "manager": {
+      "fullName": "يجب أن يتكون الاسم من كلمتين على الأقل، كل كلمة حرفين فأكثر",
+      "nationalId": "يجب أن يتكون الرقم القومي من 14 رقماً بالضبط",
+      "phone": "يجب أن يتكون رقم الهاتف من 11 رقماً بالضبط",
+      "address": "يجب أن يتكون العنوان من حرفين على الأقل"
+    }
+  },
+  "common": {
+    "home": "الرئيسية",
+    "loading": "جاري التحميل...",
+    "oops": "عذراً!",
+    "back": "رجوع",
+    "edit": "تعديل",
+    "refresh": "تحديث",
+    "delete": "حذف",
+    "cancel": "إلغاء",
+    "discard": "تجاهل",
+    "save": "حفظ",
+    "saveChanges": "حفظ التغييرات",
+    "clear": "مسح",
+    "search": "بحث",
+    "total": "الإجمالي",
+    "id": "المعرف",
+    "manager": "المدير",
+    "unassigned": "غير معين",
+    "filters": {
+      "all": "كل المناطق",
+      "active": "نشط",
+      "inactive": "غير نشط",
+      "planned": "مخطط لها",
+      "maintenance": "صيانة"
+    }
+  },
+
+  "dashboard": {
+    "header": {
+      "title": "نظرة عامة على لوحة القيادة",
+      "subtitle": "مرحباً بعودتك، إليك ما يحدث في جميع أنحاء المدينة اليوم.",
+      "searchPlaceholder": "ابحث عن المناطق، المديرين، أو المشكلات..."
+    },
+    "actions": {
+      "exportReport": "تصدير التقرير",
+      "addManager": "إضافة مدير",
+      "viewAll": "عرض الكل"
+    },
+    "metrics": {
+      "managers": {
+        "title": "إجمالي المديرين",
+        "subtitle": "نشطون في جميع المناطق"
+      },
+      "areas": {
+        "title": "المناطق النشطة",
+        "subtitle": "تعمل بكامل طاقتها",
+        "noChange": "لا تغيير"
+      },
+      "issues": {
+        "title": "المشكلات المفتوحة",
+        "subtitle": "مقارنة بالأسبوع الماضي"
+      },
+      "resolved": {
+        "title": "تم حلها اليوم",
+        "subtitle": "معدل كفاءة عالي"
+      }
+    },
+    "map": {
+      "title": "النشاط المناطقي",
+      "standardIssues": "مشكلات عادية",
+      "criticalIssues": "حرجة / ذات أولوية عالية"
+    },
+    "recentActions": {
+      "title": "أحدث إجراءات المديرين",
+      "columns": {
+        "manager": "المدير",
+        "action": "الإجراء",
+        "time": "الوقت"
+      }
+    },
+    "dummyData": {
+      "areas": {
+        "north": "المنطقة الشمالية",
+        "south": "المنطقة الجنوبية",
+        "central": "المنطقة الوسطى",
+        "east": "المنطقة الشرقية"
+      },
+      "actions": {
+        "approved": "الموافقة على الإصلاح",
+        "flagged": "الإبلاغ عن مشكلة",
+        "assigned": "تعيين فريق",
+        "updated": "تحديث الحالة"
+      },
+      "status": {
+        "resolved": "تم الحل",
+        "critical": "حرج",
+        "pending": "قيد الانتظار",
+        "inProgress": "قيد التنفيذ"
+      },
+      "time": {
+        "minutesAgo": "منذ {0} دقيقة"
+      }
+    }
+  },
+
+  "home": {
+    "welcome": {
+      "title": "مرحباً بعودتك، أيها المدير 👋",
+      "subtitle": "إليك ما يحدث اليوم في منصة سيتيفيكس.",
+      "viewReports": "عرض التقارير",
+      "manageUsers": "إدارة المستخدمين"
+    },
+    "stats": {
+      "totalUsers": "إجمالي المستخدمين",
+      "activeServices": "الخدمات النشطة",
+      "pendingRequests": "الطلبات المعلقة",
+      "needsAttention": "تحتاج إلى انتباه",
+      "userGrowth": "+12% هذا الشهر",
+      "serviceGrowth": "+5 جديدة اليوم"
+    },
+    "activity": {
+      "title": "أحدث النشاطات",
+      "approved": "تمت الموافقة",
+      "pending": "قيد الانتظار",
+      "demoService": "طلب أحمد خدمة سباكة",
+      "demoUser": "تم تسجيل مستخدم جديد",
+      "hoursAgo": "منذ {0} ساعات"
+    }
+  },
+
+  "areas": {
+    "index": {
+      "title": "إدارة المناطق",
+      "subtitle": "قم بتهيئة ومراقبة النطاقات المحددة داخل مناطقك النشطة.",
+      "areaCount": "منطقة واحدة | {count} مناطق",
+      "searchPlaceholder": "البحث عن مناطق...",
+      "noAreasFound": "لم يتم العثور على مناطق",
+      "tryDifferentSearch": "حاول البحث باستخدام اسم مختلف",
+      "addNewAreaBtn": "إضافة منطقة جديدة",
+      "defineNewArea": "تحديد منطقة جديدة",
+      "defineNewAreaDesc": "قم بإنشاء نطاق فرعي لتعيين فرق إدارة متخصصة وتتبع المشكلات المحلية.",
+      "filters": {
+        "all": "كل المناطق",
+        "active": "نشط",
+        "inactive": "غير نشط",
+        "planned": "مخطط لها",
+        "maintenance": "صيانة"
+      }
+    },
+    "card": {
+      "id": "المعرف",
+      "depts": "الأقسام",
+      "reports": "البلاغات",
+      "manager": "المدير",
+      "pending": "بانتظار التهيئة...",
+      "launchDate": "تاريخ الإطلاق",
+      "setup": "إعداد",
+      "details": "التفاصيل",
+      "unassigned": "غير معين"
+    },
+    "details": {
+      "loadingMsg": "جاري تحميل بيانات المنطقة...",
+      "backToAreas": "العودة للمناطق",
+      "boundaries": "الحدود",
+      "stats": {
+        "departments": "الإدارات",
+        "managers": "المديرين",
+        "totalReports": "إجمالي التقارير"
+      },
+      "about": {
+        "title": "عن هذه المنطقة",
+        "noDescription": "لا يوجد وصف متاح لهذه المنطقة."
+      },
+      "assignedDepts": {
+        "title": "الإدارات المعينة",
+        "empty": "لا توجد إدارات معينة لهذه المنطقة حتى الآن.",
+        "managerId": "معرف المدير",
+        "workers": "عمال"
+      },
+      "geography": {
+        "title": "الحدود الجغرافية",
+        "definedBy": "محددة بواسطة",
+        "coordinatePoints": "نقاط إحداثية.",
+        "viewOnMap": "عرض على الخريطة"
+      },
+      "deleteModal": {
+        "title": "حذف المنطقة؟",
+        "warning": "هل أنت متأكد من رغبتك في الحذف النهائي للمنطقة",
+        "consequence": "؟ هذا الإجراء لا يمكن التراجع عنه وسيحذف كافة الحدود والتعيينات المرتبطة.",
+        "confirm": "نعم، احذف",
+        "deleting": "جاري الحذف..."
+      }
+    },
+    "map": {
+      "breadcrumb": "الخريطة",
+      "title": "تعديل حدود المنطقة",
+      "subtitle": "تعديل الحدود الجغرافية للمنطقة ذات المعرف:",
+      "clearPolygon": "مسح المضلع",
+      "saveBoundaries": "حفظ الحدود",
+      "saving": "جاري الحفظ...",
+      "searchPlaceholder": "ابحث عن مدينة، شارع...",
+      "referenceArea": "للمرجعية، لا يمكن الرسم هنا",
+      "pointTooltip": "نقطة",
+      "instructions": {
+        "step1": "👆 انقر على الخريطة لتحديد نقطة البداية",
+        "step2": "📏 انقر مرة أخرى لرسم خط",
+        "step3": "📐 انقر مرة ثالثة لإغلاق الشكل",
+        "complete": "✅ تم إنشاء المضلع. استمر في النقر لتحسين الشكل.",
+        "conflictMessage": "هذه الحدود تتعارض مع منطقة {areaName}"
+      },
+      "coordinatesPanel": {
+        "title": "الإحداثيات",
+        "points": "نقاط",
+        "warning": "⚠️ يتطلب المضلع الصحيح 3 نقاط على الأقل.",
+        "empty": "لم يتم تعيين أي إحداثيات بعد. ابدأ بالنقر على الخريطة!",
+        "lat": "خط العرض",
+        "lng": "خط الطول",
+        "removeTitle": "إزالة النقطة"
+      }
+    },
+    "modal": {
+      "titleEdit": "تعديل تفاصيل المنطقة",
+      "titleAdd": "إضافة منطقة جديدة",
+      "subtitleEdit": "تحديث التفاصيل الخاصة بهذه المنطقة.",
+      "subtitleAdd": "تحديد نطاق جديد داخل المنطقة.",
+      "nameLabel": "اسم المنطقة",
+      "namePlaceholder": "مثال: سنترال بارك الشرقي",
+      "descLabel": "الوصف (اختياري)",
+      "descPlaceholder": "قم بوصف المنطقة بإيجاز...",
+      "saveArea": "حفظ المنطقة"
+    }
+  },
+  "departments": {
+    "index": {
+      "title": "إدارة الأقسام",
+      "subtitle": "إدارة ومراقبة جميع الأقسام الإدارية.",
+      "count": "قسم واحد | {count} أقسام",
+      "addNew": "إضافة قسم جديد",
+      "defineNew": "تعريف قسم جديد",
+      "defineNewDesc": "إنشاء وتكوين قسم إداري جديد.",
+      "empty": {
+        "title": "لا توجد أقسام بعد",
+        "subtitle": "ابدأ بإنشاء قسمك الأول لتنظيم مواردك.",
+        "button": "إنشاء قسم",
+        "noFilterResults": "لم يتم العثور على أقسام {filter}."
+      },
+      "filters": {
+        "all": "كل الإدارات",
+        "active": "نشط",
+        "inactive": "غير نشط"
+      }
+    },
+    "card": {
+      "id": "المعرف",
+      "details": "التفاصيل",
+      "pending": "بانتظار التهيئة...",
+      "launch": "الإطلاق",
+      "tbd": "قريباً",
+      "setup": "إعداد",
+      "stats": {
+        "staff": "الموظفين",
+        "managers": "المديرين",
+        "issues": "البلاغات"
+      }
+    },
+    "details": {
+      "unknownStatus": "غير معروف",
+      "workersTitle": "موظفي القسم",
+      "workersSubtitle": "إدارة الأفراد المعينين في هذا القسم.",
+      "workersCount": "{count} موظفين",
+      "verified": "موثق",
+      "unverified": "غير موثق",
+      "age": "العمر {0}",
+      "emptyWorkers": {
+        "title": "لا يوجد موظفين معينين",
+        "subtitle": "هذا القسم لا يحتوي على أي موظفين حالياً. أضف موظفين لبدء إدارة هذا الفريق."
+      },
+      "deleteModal": {
+        "title": "حذف القسم؟",
+        "warning": "هل أنت متأكد من رغبتك في الحذف النهائي للقسم",
+        "consequence": "؟ هذا الإجراء لا يمكن التراجع عنه.",
+        "confirm": "نعم، احذف",
+        "deleting": "جاري الحذف..."
+      }
+    },
+    "modal": {
+      "titleEdit": "تعديل القسم",
+      "titleAdd": "إضافة قسم جديد",
+      "nameLabel": "اسم القسم",
+      "namePlaceholder": "مثال: قسم الهندسة",
+      "descLabel": "الوصف (اختياري)",
+      "descPlaceholder": "قم بوصف وظيفة القسم بإيجاز...",
+      "saveChanges": "حفظ التغييرات",
+      "createDept": "إنشاء القسم"
+    }
+  },
+
+  "categories": {
+    "index": {
+      "title": "إدارة الأقسام الفرعية",
+      "subtitle": "تصنيف الموارد وإدارة التصنيفات.",
+      "count": "قسم واحد | {count} أقسام",
+      "addNew": "إضافة قسم جديد",
+      "defineNew": "تعريف قسم جديد",
+      "defineNewDesc": "إعداد منطقة فرعية لإدارة الفِرق ومراقبة المشكلات المحلية.",
+      "empty": {
+        "noFilterResults": "لم يتم العثور على أقسام {filter}."
+      },
+      "filters": {
+        "all": "كل الأقسام",
+        "active": "نشط",
+        "inactive": "غير نشط"
+      }
+    },
+    "card": {
+      "id": "المعرف",
+      "department": "القسم",
+      "reports": "البلاغات",
+      "details": "التفاصيل",
+      "active": "نشط",
+      "inactive": "غير نشط"
+    },
+    "modal": {
+      "titleEdit": "تعديل القسم الفرعي (التصنيف)",
+      "titleAdd": "إضافة قسم فرعي جديد",
+      "nameLabel": "اسم القسم الفرعي",
+      "namePlaceholder": "مثال: سنترال بارك الشرقي",
+      "descLabel": "الوصف (اختياري)",
+      "descPlaceholder": "قم بوصف حدود المنطقة بإيجاز...",
+      "deptLabel": "اختر الإدارة",
+      "deptPlaceholder": "اختر أو ابحث عن إدارة...",
+      "noDeptMatch": "لا توجد إدارات تطابق '{0}'",
+      "infoActive": "يتم تعيين الأقسام الفرعية الجديدة إلى {strong} بشكل افتراضي وستكون مرئية لجميع المديرين على الفور.",
+      "strongActive": "نشط",
+      "saveChanges": "حفظ التغييرات",
+      "createCat": "إنشاء القسم الفرعي"
+    },
+    "details": {
+      "unknownStatus": "غير معروف",
+      "department": "القسم:",
+      "reportsTitle": "البلاغات المرتبطة",
+      "reportsSubtitle": "إدارة جميع المشكلات المسجلة تحت هذا القسم الفرعي.",
+      "reportsCount": "{count} بلاغات",
+      "emptyReports": {
+        "title": "لا توجد بلاغات",
+        "subtitle": "هذا القسم الفرعي فارغ حالياً. أي بلاغات جديدة تُسجل تحته ستظهر هنا."
+      },
+      "deleteModal": {
+        "title": "حذف القسم الفرعي؟",
+        "warning": "هل أنت متأكد من رغبتك في الحذف النهائي",
+        "consequence": "؟ هذا الإجراء لا يمكن التراجع عنه.",
+        "confirm": "نعم، احذف",
+        "deleting": "جاري الحذف..."
+      }
+    }
+  },
+
+  "users": {
+    "title": "إدارة المستخدمين",
+    "search": "البحث عن مستخدمين...",
+    "filters": "تصفية",
+    "filterSections": {
+      "role": "الدور"
+    },
+    "filterOptions": {
+      "citizens": "مواطنين",
+      "workers": "عمال",
+      "managers": "مديرين"
+    },
+    "status": "الحالة",
+    "allStatuses": "كل الحالات",
+    "active": "نشط",
+    "suspended": "موقوف",
+    "allUsers": "كل المستخدمين",
+    "count": "مستخدم واحد | {count} مستخدمين",
+    "export": "تصدير",
+    "exporting": "جاري التصدير...",
+    "addManager": "إضافة مدير جديد",
+    "table": {
+      "user": "المستخدم",
+      "role": "الدور",
+      "address": "العنوان",
+      "status": "الحالة",
+      "lastActive": "آخر نشاط"
+    },
+    "verified": "موثق",
+    "unverified": "غير موثق",
+    "noActivity": "لا يوجد نشاط",
+    "modal": {
+      "title": "إضافة مدير جديد",
+      "subtitle": "قم بملء التفاصيل لدعوة مدير جديد.",
+      "fullName": "الاسم الكامل",
+      "fullNamePlaceholder": "مثال: أحمد محمود",
+      "email": "البريد الإلكتروني",
+      "emailPlaceholder": "مثال: ",
+      "nationalId": "الرقم القومي",
+      "nationalIdPlaceholder": "رقم قومي مكون من 14 رقماً",
+      "phone": "رقم الهاتف",
+      "phonePlaceholder": "مثال: 01000000000",
+      "address": "العنوان",
+      "addressPlaceholder": "مثال: 123 شارع الرئيسي، دمياط",
+      "systemAccess": "صلاحيات النظام",
+      "systemAccessDesc": "سيتم منح هذا المستخدم صلاحيات إدارة قياسية.",
+      "welcomeEmail": "سنقوم بإرسال {strong} على الفور",
+      "welcomeEmailStrong": "بريد ترحيبي",
+      "createBtn": "إنشاء مدير",
+      "creatingBtn": "جاري الإنشاء...",
+      "failError": "فشل في إنشاء المدير."
+    },
+    "details": {
+      "profileTitle": "الملف الشخصي للمستخدم",
+      "profileSubtitle": "عرض تفاصيل المستخدم وسجله.",
+      "notFoundTitle": "المستخدم غير موجود",
+      "notFoundDesc": "المستخدم الذي تبحث عنه غير موجود أو تعذر تحميله.",
+      "deactivate": "إلغاء التنشيط",
+      "reactivate": "إعادة التنشيط",
+      "deleteUser": "حذف المستخدم",
+      "personalDetails": "التفاصيل الشخصية",
+      "phoneNumber": "رقم الهاتف",
+      "nationalId": "الرقم القومي",
+      "address": "العنوان",
+      "dob": "تاريخ الميلاد",
+      "age": "العمر",
+      "na": "غير متوفر",
+      "workerDeptId": "معرف قسم العامل",
+      "workerAreaId": "معرف منطقة العامل",
+      "managerArea": "منطقة المدير",
+      "areaPrefix": "منطقة #{0}",
+      "managedDepts": "الأقسام المدارة",
+      "departmentsCount": "{count} أقسام",
+      "noManagedDepts": "هذا المدير غير مكلف بالإشراف على أي أقسام.",
+      "workersCount": "{count} عمال",
+      "totalReports": "الإجمالي {count}",
+      "noReports": "لم يتم العثور على بلاغات لهذا المستخدم.",
+      "untitledReport": "بلاغ بدون عنوان",
+      "reports": "البلاغات",
+      "assignedReports": "البلاغات المعينة",
+      "deleteModal": {
+        "title": "حذف المستخدم؟",
+        "warning": "هل أنت متأكد من رغبتك في الحذف النهائي للمستخدم",
+        "consequence": "؟ هذا الإجراء لا يمكن التراجع عنه.",
+        "confirm": "نعم، احذف",
+        "deleting": "جاري الحذف..."
+      }
+    }
+  },
+
+  "reports": {
+    "index": {
+      "title": "بلاغات المدينة",
+      "subtitle": "مراقبة ومراجعة المشكلات المبلغ عنها من قبل المواطنين.",
+      "count": "بلاغ واحد | {count} بلاغات",
+      "filters": {
+        "all": "كل البلاغات",
+        "active": "نشط",
+        "resolved": "تم الحل",
+        "pending": "حرج"
+      },
+      "empty": {
+        "title": "لا توجد بلاغات بعد",
+        "subtitle": "كل شيء يبدو جيداً! ستظهر البلاغات الجديدة هنا.",
+        "noFilterResults": "لم يتم العثور على بلاغات {filter}."
+      }
+    },
+    "card": {
+      "untitled": "بلاغ بدون عنوان",
+      "review": "مراجعة"
+    },
+    "details": {
+      "title": "تفاصيل البلاغ",
+      "subtitle": "مراجعة وإدارة هذه المشكلة المحددة.",
+      "notFound": "البلاغ غير موجود",
+      "notFoundDesc": "البلاغ الذي تبحث عنه غير موجود أو تعذر تحميله.",
+      "info": "معلومات البلاغ",
+      "category": "القسم الفرعي",
+      "department": "الإدارة",
+      "date": "تاريخ البلاغ",
+      "reporter": "بيانات المُبلغ",
+      "citizenName": "اسم المواطن",
+      "citizenId": "معرف المواطن",
+      "location": "تفاصيل الموقع",
+      "address": "العنوان",
+      "coordinates": "الإحداثيات",
+      "description": "وصف المشكلة",
+      "images": "الصور المرفقة",
+      "noImages": "لم يتم إرفاق أي صور بهذا البلاغ.",
+      "actions": {
+        "updateStatus": "تحديث الحالة",
+        "deleteReport": "حذف البلاغ"
+      },
+      "deleteModal": {
+        "title": "حذف البلاغ؟",
+        "warning": "هل أنت متأكد من رغبتك في الحذف النهائي للبلاغ",
+        "consequence": "؟ هذا الإجراء لا يمكن التراجع عنه.",
+        "confirm": "نعم، احذف",
+        "deleting": "جاري الحذف..."
+      }
+    }
+  },
+
+  "$vuetify": {
+    "loading": "جاري التحميل...",
+    "input": {
+      "appendAction": "إجراء إضافي",
+      "prependAction": "إجراء بادئ",
+      "clear": "مسح"
+    },
+    "pagination": {
+      "ariaLabel": {
+        "root": "التنقل بين الصفحات",
+        "next": "الصفحة التالية",
+        "previous": "الصفحة السابقة",
+        "page": "الذهاب إلى صفحة {0}",
+        "currentPage": "الصفحة الحالية، صفحة {0}"
+      }
+    }
+  }
+}

@@ -25,7 +25,6 @@ interface GetAllCategories {
 
 export const useAdminCategory = () => {
   const accessToken = useCookie<string | undefined | null>("accessToken", {
-    maxAge: 59 * 60,
     secure: true,
     // sameSite: 'lax',
   });
@@ -51,13 +50,14 @@ export const useAdminCategory = () => {
     }
   };
 
-  const getAllCategories = async (page: number, pageSize: number) => {
+  const getAllCategories = async (page: number, pageSize: number, status? : string) => {
     try {
       const data = await $fetch<GetAllCategories>(apiAdminCategories, {
         method: "GET",
         query: {
           page,
           pageSize,
+          status,
         },
         headers: {
           Authorization: `Bearer ${accessToken.value}`,
