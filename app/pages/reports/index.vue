@@ -192,10 +192,10 @@ onMounted(() => {
         </header>
 
         <div class="flex flex-col xl:flex-row items-start xl:items-center justify-between gap-4 mb-8">
-            <div class="w-full xl:w-auto overflow-x-auto hide-scrollbar pb-1 -mb-1">
-                <div class="flex bg-white p-1 rounded-xl border border-gray-100 shadow-sm w-max min-w-full sm:min-w-0">
+            <div class="w-full xl:w-auto overflow-x-auto pb-2 -mb-2">
+                <div class="flex bg-white p-1 rounded-xl border border-gray-100 shadow-sm w-max min-w-full">
                     <button v-for="filter in filters" :key="filter" @click="currentFilter = filter" :class="[
-                        'px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm transition-all whitespace-nowrap flex-1 sm:flex-none text-center',
+                        'shrink-0 px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm transition-all whitespace-nowrap text-center flex-1 sm:flex-none',
                         currentFilter === filter
                             ? 'bg-primary-50 text-primary-700 font-bold'
                             : 'text-gray-400 font-medium hover:text-gray-600'

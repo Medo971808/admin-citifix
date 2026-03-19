@@ -212,23 +212,25 @@ const handleRestrictedClick = (areaName: string) => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-white p-6 lg:p-10 font-sans flex flex-col gap-6">
+    <div class="min-h-screen bg-white p-4 sm:p-6 lg:p-10 font-sans flex flex-col gap-4 sm:gap-6 pb-20 lg:pb-10">
 
-        <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
-            <NuxtLink to="/">{{ $t('common.home') }}</NuxtLink>
-            <span class="mx-1">></span>
-                    <NuxtLink to="/areas">{{ $t('nav.areas') }}</NuxtLink>
-                    <span class="mx-1">></span>
-                            <NuxtLink :to="`/areas/${areaId}`">{{ currentAreaName }}</NuxtLink>
-                            <span class="mx-1">></span>
-                                    <span class="text-emerald-600 pointer-events-none">{{ $t('areas.map.breadcrumb')
-                                    }}</span>
+        <div
+            class="flex flex-wrap items-center gap-1 text-[10px] sm:text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
+            <NuxtLink to="/" class="hover:text-gray-600 transition-colors">{{ $t('common.home') }}</NuxtLink>
+            <span class="pointer-events-none">></span>
+            <NuxtLink to="/areas" class="hover:text-gray-600 transition-colors">{{ $t('nav.areas') }}</NuxtLink>
+            <span class="pointer-events-none">></span>
+            <NuxtLink :to="`/areas/${areaId}`"
+                class="hover:text-gray-600 transition-colors truncate max-w-[100px] sm:max-w-[200px]">{{ currentAreaName
+                }}</NuxtLink>
+            <span class="pointer-events-none">></span>
+            <span class="text-emerald-600 pointer-events-none shrink-0">{{ $t('areas.map.breadcrumb') }}</span>
         </div>
 
-        <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4">
-            <div class="flex items-center gap-4">
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center gap-4 sm:gap-5">
+            <div class="flex items-start sm:items-center gap-3 sm:gap-4 w-full md:w-auto">
                 <button @click="$router.back()"
-                    class="w-10 h-10 flex items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-slate-800 transition-all shadow-sm active:scale-95"
+                    class="w-10 h-10 flex items-center justify-center rounded-xl border border-gray-200 bg-white text-gray-500 hover:bg-gray-50 hover:text-slate-800 transition-all shadow-sm active:scale-95 shrink-0 mt-1 sm:mt-0"
                     :title="$t('common.back')">
                     <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2"
                         stroke="currentColor" class="w-5 h-5 rtl:rotate-180">
@@ -236,36 +238,37 @@ const handleRestrictedClick = (areaName: string) => {
                     </svg>
                 </button>
 
-                <div>
-                    <h1 class="text-2xl font-bold text-slate-900 tracking-tight">{{ $t('areas.map.title') }}</h1>
-                    <p class="text-sm text-gray-500 mt-1">
+                <div class="min-w-0">
+                    <h1 class="text-xl sm:text-2xl font-bold text-slate-900 tracking-tight truncate">{{
+                        $t('areas.map.title') }}</h1>
+                    <p class="text-xs sm:text-sm text-gray-500 mt-1 truncate">
                         {{ $t('areas.map.subtitle') }} <span class="font-mono font-bold">{{ areaId }}</span>
                     </p>
                 </div>
             </div>
 
-            <div class="flex items-center gap-3">
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full md:w-auto shrink-0">
                 <button @click="polygonPoints = []" :disabled="isSaving"
-                    class="px-5 py-2.5 rounded-xl border border-gray-200 text-gray-600 font-bold hover:bg-gray-50 transition-all disabled:opacity-50">
+                    class="w-full sm:w-auto justify-center px-5 py-2.5 rounded-xl border border-gray-200 text-gray-600 font-bold hover:bg-gray-50 transition-all disabled:opacity-50 flex items-center gap-2">
                     {{ $t('areas.map.clearPolygon') }}
                 </button>
 
                 <button @click="saveBoundaries" :disabled="polygonPoints.length < 3 || isSaving"
-                    :class="['px-6 py-2.5 rounded-xl font-bold shadow-lg transition-all active:scale-95 flex items-center gap-2',
-                        polygonPoints.length < 3 || isSaving ? 'bg-gray-300 text-gray-500 cursor-not-allowed shadow-none' : 'bg-primary-500 hover:bg-primary-600 text-white shadow-primary-500/30']">
+                    :class="['w-full sm:w-auto justify-center px-6 py-2.5 rounded-xl font-bold transition-all active:scale-95 flex items-center gap-2',
+                        polygonPoints.length < 3 || isSaving ? 'bg-gray-300 text-gray-500 cursor-not-allowed shadow-none' : 'bg-primary-500 hover:bg-primary-600 text-white shadow-lg shadow-primary-500/30']">
                     <span v-if="isSaving"
-                        class="w-4 h-4 border-2 border-gray-400 border-t-white rounded-full animate-spin"></span>
+                        class="w-4 h-4 border-2 border-gray-400 border-t-white rounded-full animate-spin shrink-0"></span>
                     {{ isSaving ? $t('areas.map.saving') : $t('areas.map.saveBoundaries') }}
                 </button>
             </div>
         </header>
 
-        <div class="grid grid-cols-1 lg:grid-cols-4 gap-6 flex-grow h-[calc(100vh-180px)]">
+        <div class="flex flex-col lg:grid lg:grid-cols-4 gap-4 sm:gap-6 flex-grow">
 
             <div
-                class="lg:col-span-3 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden relative z-0">
+                class="h-[50vh] min-h-[400px] lg:h-[calc(100vh-200px)] lg:min-h-[600px] lg:col-span-3 bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden relative z-0 flex flex-col">
 
-                <div class="absolute top-4 right-4 z-[1000] w-64 md:w-80">
+                <div class="absolute top-4 left-4 right-4 sm:left-auto sm:right-4 z-[1000] sm:w-80">
                     <div class="relative flex items-center">
                         <div class="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                             <svg v-if="!isSearching" xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 text-gray-400"
@@ -298,37 +301,41 @@ const handleRestrictedClick = (areaName: string) => {
                     </ul>
                 </div>
 
-                <ClientOnly fallback="Loading map...">
-                    <LMap v-model:zoom="zoom" v-model:center="center" :use-global-leaflet="false" @click="onMapClick">
-                        <LTileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" layer-type="base"
-                            name="OpenStreetMap" />
+                <div class="flex-grow z-0">
+                    <ClientOnly fallback="Loading map...">
+                        <LMap v-model:zoom="zoom" v-model:center="center" :use-global-leaflet="false"
+                            @click="onMapClick" style="height: 100%; width: 100%;">
+                            <LTileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" layer-type="base"
+                                name="OpenStreetMap" />
 
-                        <LPolygon v-for="area in otherAreas" :key="'context-area-' + area.id" :lat-lngs="area.points"
-                            :options="{ bubblingMouseEvents: false }" color="#94a3b8" fill-color="#94a3b8"
-                            :fill-opacity="0.3" :weight="2" dash-array="5, 5" @click="handleRestrictedClick(area.name)">
+                            <LPolygon v-for="area in otherAreas" :key="'context-area-' + area.id"
+                                :lat-lngs="area.points" :options="{ bubblingMouseEvents: false }" color="#94a3b8"
+                                fill-color="#94a3b8" :fill-opacity="0.3" :weight="2" dash-array="5, 5"
+                                @click="handleRestrictedClick(area.name)">
+                                <LTooltip>{{ area.name }} ({{ $t('areas.map.referenceArea') }})</LTooltip>
+                            </LPolygon>
 
-                            <LTooltip>{{ area.name }} ({{ $t('areas.map.referenceArea') }})</LTooltip>
-                        </LPolygon>
+                            <LPolyline v-if="polygonPoints.length === 2" :lat-lngs="polygonPoints" color="#3b82f6"
+                                :weight="3" />
+                            <LPolygon v-if="polygonPoints.length >= 3" :lat-lngs="polygonPoints" color="#3b82f6"
+                                fill-color="#3b82f6" :fill-opacity="0.3" :weight="3" />
 
-                        <LPolyline v-if="polygonPoints.length === 2" :lat-lngs="polygonPoints" color="#3b82f6"
-                            :weight="3" />
-                        <LPolygon v-if="polygonPoints.length >= 3" :lat-lngs="polygonPoints" color="#3b82f6"
-                            fill-color="#3b82f6" :fill-opacity="0.3" :weight="3" />
-
-                        <LMarker v-for="(point, index) in polygonPoints" :key="'marker-' + index" :lat-lng="point"
-                            :draggable="true" @dragend="updatePoint(index, $event)" @click.stop>
-                            <LIcon :icon-size="[16, 16]" :icon-anchor="[8, 8]" class-name="bg-transparent border-none">
-                                <div
-                                    class="w-full h-full bg-green-500 border-2 border-white rounded-full shadow-md cursor-grab active:cursor-grabbing">
-                                </div>
-                            </LIcon>
-                            <LTooltip>{{ $t('areas.map.pointTooltip') }} {{ index + 1 }}</LTooltip>
-                        </LMarker>
-                    </LMap>
-                </ClientOnly>
+                            <LMarker v-for="(point, index) in polygonPoints" :key="'marker-' + index" :lat-lng="point"
+                                :draggable="true" @dragend="updatePoint(index, $event)" @click.stop>
+                                <LIcon :icon-size="[16, 16]" :icon-anchor="[8, 8]"
+                                    class-name="bg-transparent border-none">
+                                    <div
+                                        class="w-full h-full bg-green-500 border-2 border-white rounded-full shadow-md cursor-grab active:cursor-grabbing">
+                                    </div>
+                                </LIcon>
+                                <LTooltip>{{ $t('areas.map.pointTooltip') }} {{ index + 1 }}</LTooltip>
+                            </LMarker>
+                        </LMap>
+                    </ClientOnly>
+                </div>
 
                 <div
-                    class="absolute bottom-4 left-1/2 -translate-x-1/2 z-[1000] bg-white/90 backdrop-blur-sm px-4 py-2 rounded-full shadow-md border border-gray-100 text-sm font-medium text-slate-700 pointer-events-none flex items-center gap-2">
+                    class="absolute bottom-4 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-[1000] bg-white/95 backdrop-blur-sm px-4 py-2.5 rounded-xl sm:rounded-full shadow-md border border-gray-100 text-xs sm:text-sm font-medium text-slate-700 pointer-events-none flex items-center justify-center gap-2 text-center">
                     <span v-if="polygonPoints.length === 0">{{ $t('areas.map.instructions.step1') }}</span>
                     <span v-else-if="polygonPoints.length === 1">{{ $t('areas.map.instructions.step2') }}</span>
                     <span v-else-if="polygonPoints.length === 2">{{ $t('areas.map.instructions.step3') }}</span>
@@ -336,43 +343,50 @@ const handleRestrictedClick = (areaName: string) => {
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col h-full overflow-hidden">
-                <div class="flex items-center justify-between mb-4">
-                    <h3 class="font-bold text-slate-800 text-lg">{{ $t('areas.map.coordinatesPanel.title') }}</h3>
-                    <span
-                        :class="['text-[10px] font-bold px-2 py-1 rounded-md', polygonPoints.length >= 3 ? 'bg-primary-50 text-primary-600' : 'bg-amber-50 text-amber-600']">
-                        {{ polygonPoints.length }} {{ $t('areas.map.coordinatesPanel.points') }}
-                    </span>
+            <div
+                class="h-[40vh] sm:h-[45vh] lg:h-[calc(100vh-200px)] lg:min-h-[600px] bg-white rounded-2xl shadow-sm border border-gray-100 p-4 sm:p-5 flex flex-col overflow-hidden">
+                <div class="flex items-center justify-between mb-3 sm:mb-4 shrink-0">
+                    <div class="flex items-center justify-between w-full">
+                        <h3 class="font-bold text-slate-800 text-base sm:text-lg">{{
+                            $t('areas.map.coordinatesPanel.title') }}</h3>
+                        <span
+                            :class="['text-[10px] font-bold px-2 py-1 rounded-md shrink-0 ml-2', polygonPoints.length >= 3 ? 'bg-primary-50 text-primary-600' : 'bg-amber-50 text-amber-600']">
+                            {{ polygonPoints.length }} {{ $t('areas.map.coordinatesPanel.points') }}
+                        </span>
+                    </div>
                 </div>
 
                 <p v-if="polygonPoints.length < 3"
-                    class="text-xs text-amber-500 font-medium mb-4 bg-amber-50 p-3 rounded-lg border border-amber-100">
+                    class="text-[11px] sm:text-xs text-amber-500 font-medium mb-3 sm:mb-4 bg-amber-50 p-2.5 sm:p-3 rounded-lg border border-amber-100 shrink-0">
                     {{ $t('areas.map.coordinatesPanel.warning') }}
                 </p>
 
-                <div class="flex-grow overflow-y-auto pr-2 space-y-2 custom-scrollbar">
-                    <div v-if="polygonPoints.length === 0" class="text-center p-4 text-gray-400 text-sm mt-10">
+                <div class="flex-grow overflow-y-auto pr-1 sm:pr-2 space-y-2 custom-scrollbar">
+                    <div v-if="polygonPoints.length === 0"
+                        class="text-center p-4 text-gray-400 text-xs sm:text-sm mt-6 sm:mt-10">
                         {{ $t('areas.map.coordinatesPanel.empty') }}
                     </div>
 
                     <div v-for="(point, index) in polygonPoints" :key="index" @click="flyToPoint(point)"
-                        class="flex items-center justify-between p-3 rounded-xl border border-gray-100 bg-gray-50/50 hover:border-blue-200 hover:bg-blue-50/50 transition-colors group cursor-pointer">
+                        class="flex items-center justify-between p-2.5 sm:p-3 rounded-xl border border-gray-100 bg-gray-50/50 hover:border-blue-200 hover:bg-blue-50/50 transition-colors group cursor-pointer">
 
-                        <div class="flex items-center gap-3">
+                        <div class="flex items-center gap-2 sm:gap-3">
                             <span
-                                class="w-6 h-6 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-[10px] font-bold text-slate-500 group-hover:text-blue-600 group-hover:border-blue-200 transition-colors">
+                                class="w-5 h-5 sm:w-6 sm:h-6 rounded-full bg-white border border-gray-200 shadow-sm flex items-center justify-center text-[10px] font-bold text-slate-500 group-hover:text-blue-600 group-hover:border-blue-200 transition-colors shrink-0">
                                 {{ index + 1 }}
                             </span>
                             <div class="flex flex-col">
-                                <span class="text-[10px] font-mono text-slate-600">{{
-                                    $t('areas.map.coordinatesPanel.lat') }}: {{ point[0].toFixed(5) }}</span>
-                                <span class="text-[10px] font-mono text-slate-600">{{
-                                    $t('areas.map.coordinatesPanel.lng') }}: {{ point[1].toFixed(5) }}</span>
+                                <span class="text-[9px] sm:text-[10px] font-mono text-slate-600">
+                                    {{ $t('areas.map.coordinatesPanel.lat') }}: {{ point[0].toFixed(5) }}
+                                </span>
+                                <span class="text-[9px] sm:text-[10px] font-mono text-slate-600">
+                                    {{ $t('areas.map.coordinatesPanel.lng') }}: {{ point[1].toFixed(5) }}
+                                </span>
                             </div>
                         </div>
 
                         <button @click.stop="removePoint(index)"
-                            class="text-gray-300 hover:text-red-500 transition-colors p-1"
+                            class="text-gray-300 hover:text-red-500 transition-colors p-1.5 sm:p-1 shrink-0 flex items-center justify-center"
                             :title="$t('areas.map.coordinatesPanel.removeTitle')">
                             ✕
                         </button>

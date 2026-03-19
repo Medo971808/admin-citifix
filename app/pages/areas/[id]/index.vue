@@ -216,23 +216,24 @@ const executeUnassignManager = async () => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-white p-6 lg:p-10 font-sans pb-20">
+    <div class="min-h-screen bg-white p-4 sm:p-6 lg:p-10 font-sans pb-20">
 
-        <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
-            <NuxtLink to="/">{{ $t('common.home') }}</NuxtLink>
-            <span class="mx-1">></span>
-            <NuxtLink to="/areas">{{ $t('nav.areas') }}</NuxtLink>
-            <span class="mx-1">></span>
-            <span class="text-emerald-600 pointer-events-none">{{ area?.name }}</span>
+        <div class="flex flex-wrap items-center gap-1 text-xs font-semibold text-gray-400 mb-4 tracking-wide uppercase">
+            <NuxtLink to="/" class="hover:text-gray-600 transition-colors">{{ $t('common.home') }}</NuxtLink>
+            <span class="pointer-events-none">></span>
+            <NuxtLink to="/areas" class="hover:text-gray-600 transition-colors">{{ $t('nav.areas') }}</NuxtLink>
+            <span class="pointer-events-none">></span>
+            <span class="text-emerald-600 pointer-events-none truncate max-w-[150px] sm:max-w-xs">{{ area?.name
+                }}</span>
         </div>
 
-        <div v-if="isLoading" class="flex flex-col items-center justify-center h-[60vh] gap-4">
+        <div v-if="isLoading" class="flex flex-col items-center justify-center h-[50vh] sm:h-[60vh] gap-4">
             <div class="w-10 h-10 border-4 border-gray-200 border-t-primary-500 rounded-full animate-spin"></div>
             <p class="text-gray-500 font-medium">{{ $t('areas.details.loadingMsg') }}</p>
         </div>
 
         <div v-else-if="errorMessage"
-            class="flex flex-col items-center justify-center h-[60vh] gap-4 text-center max-w-md mx-auto">
+            class="flex flex-col items-center justify-center h-[50vh] sm:h-[60vh] gap-4 text-center max-w-md mx-auto px-4">
             <div class="w-16 h-16 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-2xl mb-2">⚠️
             </div>
             <h2 class="text-xl font-bold text-slate-800">{{ $t('common.oops') }}</h2>
@@ -243,22 +244,24 @@ const executeUnassignManager = async () => {
             </button>
         </div>
 
-        <div v-else-if="area" class="max-w-6xl mx-auto flex flex-col gap-8">
+        <div v-else-if="area" class="max-w-6xl mx-auto flex flex-col gap-6 lg:gap-8">
 
             <header
-                class="flex flex-col md:flex-row md:items-center justify-between gap-6 bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
-                <div class="flex items-start md:items-center gap-5">
+                class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100">
+                <div
+                    class="flex flex-col sm:flex-row items-start sm:items-center gap-4 sm:gap-5 w-full lg:w-auto min-w-0">
                     <div
-                        class="w-16 h-16 bg-[#1e293b] rounded-2xl flex items-center justify-center text-primary-500 shadow-inner border border-primary-100 shrink-0">
-                        <v-icon icon="mdi-map-marker-radius-outline" size="32"></v-icon>
+                        class="w-14 h-14 sm:w-16 sm:h-16 bg-[#1e293b] rounded-2xl flex items-center justify-center text-primary-500 shadow-inner border border-primary-100 shrink-0">
+                        <v-icon icon="mdi-map-marker-radius-outline" size="28" class="sm:text-[32px]"></v-icon>
                     </div>
-                    <div class="flex flex-col">
-                        <div class="flex items-center gap-3 mb-1 flex-wrap">
-                            <h1 class="text-2xl font-extrabold text-slate-900 tracking-tight">{{ area.name }}</h1>
 
+                    <div class="flex flex-col min-w-0 w-full">
+                        <div class="flex items-center gap-3 mb-2 flex-wrap">
+                            <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight break-words">{{
+                                area.name }}</h1>
                             <v-select :model-value="area.status" :items="statusOptions" item-title="title"
                                 item-value="value" @update:model-value="changeAreaStatus" variant="outlined"
-                                density="compact" hide-details="auto" class="status-select"
+                                density="compact" hide-details="auto" class="status-select max-w-[140px]"
                                 :class="[currentStatusClass, 'custom-status-pill']">
                                 <template #selection="{ item }">
                                     {{ $t('areas.index.filters.' + item.value.toLowerCase()) }}
@@ -266,19 +269,19 @@ const executeUnassignManager = async () => {
                             </v-select>
                         </div>
 
-                        <div class="text-sm font-mono text-gray-500 flex items-center gap-2 flex-wrap mt-1">
+                        <div class="text-xs sm:text-sm font-mono text-gray-500 flex items-center gap-2 flex-wrap">
                             <span>{{ $t('common.id') }}: {{ area.id }}</span>
-                            <span class="w-1 h-1 rounded-full bg-gray-300 hidden md:block"></span>
+                            <span class="w-1 h-1 rounded-full bg-gray-300 hidden sm:block"></span>
 
                             <div
-                                class="flex items-center gap-2 bg-slate-50 px-2 py-0.5 rounded-lg border border-slate-100">
+                                class="flex items-center gap-2 bg-slate-50 px-2 py-1 rounded-lg border border-slate-100 flex-wrap sm:flex-nowrap mt-1 sm:mt-0">
                                 <span>{{ $t('common.manager') }}:
                                     <strong :class="area.managerId ? 'text-primary-700' : 'text-slate-400'">
                                         {{ area.managerName || $t('common.unassigned') }}
                                     </strong>
                                 </span>
 
-                                <div class="flex items-center gap-1 border-l border-slate-200 pl-2 ml-1">
+                                <div class="flex items-center gap-1 sm:border-l sm:border-slate-200 sm:pl-2 sm:ml-1">
                                     <button v-if="!area.managerId" @click="openManagerModal"
                                         class="text-[10px] font-bold uppercase tracking-wider bg-primary-50 text-primary-600 px-2 py-1 rounded hover:bg-primary-100 transition-colors">
                                         {{ $t('common.assign') }}
@@ -300,102 +303,118 @@ const executeUnassignManager = async () => {
                     </div>
                 </div>
 
-                <div class="flex items-center gap-3 shrink-0">
+                <div
+                    class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 shrink-0 w-full lg:w-auto mt-2 lg:mt-0">
                     <button @click="promptDeleteArea"
-                        class="px-5 py-2.5 text-sm font-bold bg-red-50 text-red-600 rounded-xl hover:bg-red-100 transition-all flex items-center gap-2">
+                        class="flex-1 sm:flex-none justify-center px-4 sm:px-5 py-2.5 text-sm font-bold bg-red-50 text-red-600 rounded-xl hover:bg-red-100 transition-all flex items-center gap-2 whitespace-nowrap">
                         <span><v-icon icon="mdi-delete"></v-icon></span> {{ $t('common.delete') }}
                     </button>
                     <button @click="isEditModalOpen = true"
-                        class="px-5 py-2.5 rounded-xl border border-gray-200 text-white font-bold bg-[#1e293b] hover:bg-[#274679] hover:border-gray-300 transition-all shadow-sm flex items-center gap-2">
+                        class="flex-1 sm:flex-none justify-center px-4 sm:px-5 py-2.5 rounded-xl border border-gray-200 text-white font-bold bg-[#1e293b] hover:bg-[#274679] hover:border-gray-300 transition-all shadow-sm flex items-center gap-2 whitespace-nowrap">
                         ✏️ {{ $t('common.edit') }}
                     </button>
                     <NuxtLink :to="`/areas/${area.id}/set-coordinates`"
-                        class="bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-primary-500/30 transition-all flex items-center gap-2 active:scale-95">
+                        class="w-full sm:w-auto justify-center bg-primary-500 hover:bg-primary-600 text-white px-5 sm:px-6 py-2.5 rounded-xl font-bold shadow-lg shadow-primary-500/30 transition-all flex items-center gap-2 active:scale-95 whitespace-nowrap">
                         🗺️ {{ $t('areas.details.boundaries') }}
                     </NuxtLink>
                 </div>
             </header>
 
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
-                    <div class="w-12 h-12 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center text-xl">
-                        🏢</div>
-                    <div>
-                        <p class="text-sm text-gray-500 font-medium">{{ $t('areas.details.stats.departments') }}</p>
-                        <p class="text-2xl font-black text-slate-800">{{ stats.departments }}</p>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
+                <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+                    <div
+                        class="w-12 h-12 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center text-xl shrink-0">
+                        🏢
+                    </div>
+                    <div class="min-w-0">
+                        <p class="text-xs sm:text-sm text-gray-500 font-medium truncate">{{
+                            $t('areas.details.stats.departments') }}
+                        </p>
+                        <p class="text-xl sm:text-2xl font-black text-slate-800">{{ stats.departments }}</p>
                     </div>
                 </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+                <div class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
                     <div
-                        class="w-12 h-12 rounded-xl bg-purple-50 text-purple-500 flex items-center justify-center text-xl">
-                        👨‍💼
-                    </div>
-                    <div>
-                        <p class="text-sm text-gray-500 font-medium">{{ $t('areas.details.stats.managers') }}</p>
-                        <p class="text-2xl font-black text-slate-800">{{ stats.managers }}</p>
+                        class="w-12 h-12 rounded-xl bg-purple-50 text-purple-500 flex items-center justify-center text-xl shrink-0">
+                        👨‍💼</div>
+                    <div class="min-w-0">
+                        <p class="text-xs sm:text-sm text-gray-500 font-medium truncate">{{
+                            $t('areas.details.stats.managers') }}
+                        </p>
+                        <p class="text-xl sm:text-2xl font-black text-slate-800">{{ stats.managers }}</p>
                     </div>
                 </div>
-                <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
+                <div
+                    class="bg-white p-4 sm:p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4 sm:col-span-2 md:col-span-1">
                     <div
-                        class="w-12 h-12 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center text-xl">
+                        class="w-12 h-12 rounded-xl bg-orange-50 text-orange-500 flex items-center justify-center text-xl shrink-0">
                         📄</div>
-                    <div>
-                        <p class="text-sm text-gray-500 font-medium">{{ $t('areas.details.stats.totalReports') }}</p>
-                        <p class="text-2xl font-black text-slate-800">{{ stats.reports }}</p>
+                    <div class="min-w-0">
+                        <p class="text-xs sm:text-sm text-gray-500 font-medium truncate">{{
+                            $t('areas.details.stats.totalReports')
+                            }}</p>
+                        <p class="text-xl sm:text-2xl font-black text-slate-800">{{ stats.reports }}</p>
                     </div>
                 </div>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="lg:col-span-2 flex flex-col gap-6">
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-gray-100">
                         <h2 class="text-lg font-bold text-slate-800 mb-3">{{ $t('areas.details.about.title') }}</h2>
-                        <p class="text-slate-600 leading-relaxed">
+                        <p class="text-sm sm:text-base text-slate-600 leading-relaxed break-words">
                             {{ area.description || $t('areas.details.about.noDescription') }}
                         </p>
                     </div>
 
                     <div class="bg-white p-0 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                        <div class="p-6 border-b border-gray-100 flex items-center justify-between">
-                            <h2 class="text-lg font-bold text-slate-800">{{ $t('areas.details.assignedDepts.title') }}
+                        <div class="p-4 sm:p-6 border-b border-gray-100 flex items-center justify-between gap-4">
+                            <h2 class="text-base sm:text-lg font-bold text-slate-800">{{
+                                $t('areas.details.assignedDepts.title') }}
                             </h2>
-                            <span class="bg-gray-100 text-gray-600 px-2 py-1 rounded-md text-xs font-bold">{{
-                                departments.length }}
-                                {{ $t('common.total') }}</span>
+                            <span
+                                class="bg-gray-100 text-gray-600 px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap">
+                                {{ departments.length }} {{ $t('common.total') }}
+                            </span>
                         </div>
 
                         <div class="divide-y divide-gray-50">
-                            <div v-if="departments.length === 0" class="p-8 text-center text-gray-400">
+                            <div v-if="departments.length === 0" class="p-6 sm:p-8 text-center text-sm text-gray-400">
                                 {{ $t('areas.details.assignedDepts.empty') }}
                             </div>
 
                             <div v-for="dept in departments" :key="dept.departmentId"
                                 @click="navigateTo(`/departments/${dept.departmentId}`)"
-                                class="p-5 hover:bg-gray-50 cursor-pointer transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                                <div>
-                                    <div class="flex items-center gap-3 mb-1">
-                                        <h3 class="font-bold text-slate-800">{{ dept.departmentName }}</h3>
-                                        <button @click="toggleDepartmentStatus(dept)"
-                                            :class="['text-[10px] font-bold px-2 py-0.5 rounded-xl uppercase tracking-wider border transition-colors',
+                                class="p-4 sm:p-5 hover:bg-gray-50 cursor-pointer transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+
+                                <div class="min-w-0 flex-1">
+                                    <div class="flex flex-wrap items-center gap-2 sm:gap-3 mb-1.5">
+                                        <h3 class="font-bold text-slate-800 truncate max-w-full">{{ dept.departmentName
+                                            }}</h3>
+                                        <button @click.stop="toggleDepartmentStatus(dept)"
+                                            :class="['text-[10px] font-bold px-2 py-0.5 rounded-xl uppercase tracking-wider border transition-colors shrink-0',
                                                 dept.status === 'Active' ? 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100' : 'bg-red-50 text-red-500 border-red-200 hover:bg-red-100']">
                                             {{ $t('areas.index.filters.' + dept.status.toLowerCase()) }}
                                         </button>
                                     </div>
-                                    <p class="text-xs text-gray-500 font-mono">{{ $t('common.id') }}: {{
-                                        dept.departmentId }} • {{ $t('areas.details.assignedDepts.managerId') }}: {{
-                                            dept.managerId }}</p>
+                                    <p class="text-xs text-gray-500 font-mono break-words">
+                                        {{ $t('common.id') }}: {{ dept.departmentId }} <span
+                                            class="hidden sm:inline">•</span><br class="sm:hidden" />
+                                        {{ $t('areas.details.assignedDepts.managerId') }}: {{ dept.managerId }}
+                                    </p>
                                 </div>
 
-                                <div class="flex items-center gap-3">
-                                    <span class="text-xs font-bold text-gray-400 uppercase">{{ dept.workers?.length || 0
-                                        }} {{
-                                            $t('areas.details.assignedDepts.workers') }}</span>
-                                    <div class="flex -space-x-2">
+                                <div
+                                    class="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto border-t sm:border-none pt-3 sm:pt-0 border-gray-50">
+                                    <span class="text-xs font-bold text-gray-400 uppercase">
+                                        {{ dept.workers?.length || 0 }} {{ $t('areas.details.assignedDepts.workers') }}
+                                    </span>
+                                    <div class="flex -space-x-2 shrink-0">
                                         <div v-for="worker in dept.workers?.slice(0, 3)" :key="worker.workerId"
                                             class="w-8 h-8 rounded-full border-2 border-white bg-gray-200 overflow-hidden"
                                             :title="worker.fullName">
                                             <img :src="`https://ui-avatars.com/api/?name=${worker.fullName}&background=random`"
-                                                alt="worker" />
+                                                alt="worker" class="w-full h-full object-cover" />
                                         </div>
                                         <div v-if="(dept.workers?.length || 0) > 3"
                                             class="w-8 h-8 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center text-[10px] font-bold text-gray-500">
@@ -409,18 +428,18 @@ const executeUnassignManager = async () => {
                 </div>
 
                 <div class="flex flex-col gap-6">
-                    <div class="bg-white p-6 rounded-2xl shadow-sm border border-gray-100">
+                    <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-gray-100">
                         <div
                             class="w-12 h-12 bg-primary-50 text-primary-500 rounded-xl flex items-center justify-center text-xl mb-4">
                             🗺️</div>
                         <h2 class="text-lg font-bold text-slate-800 mb-1">{{ $t('areas.details.geography.title') }}</h2>
-                        <p class="text-sm text-gray-500 mb-4">
-                            {{ $t('areas.details.geography.definedBy') }} <strong class="text-slate-700">{{
-                                area.coordinates?.length
-                                || 0 }}</strong> {{ $t('areas.details.geography.coordinatePoints') }}
+                        <p class="text-sm text-gray-500 mb-5">
+                            {{ $t('areas.details.geography.definedBy') }}
+                            <strong class="text-slate-700">{{ area.coordinates?.length || 0 }}</strong>
+                            {{ $t('areas.details.geography.coordinatePoints') }}
                         </p>
                         <NuxtLink :to="`/areas/${area.id}/set-coordinates`"
-                            class="w-full block text-center bg-gray-50 hover:bg-gray-100 text-slate-700 font-bold py-2.5 rounded-xl transition-colors border border-gray-200">
+                            class="w-full block text-center bg-gray-50 hover:bg-gray-100 text-slate-700 font-bold py-2.5 px-4 rounded-xl transition-colors border border-gray-200">
                             {{ $t('areas.details.geography.viewOnMap') }}
                         </NuxtLink>
                     </div>
@@ -428,12 +447,12 @@ const executeUnassignManager = async () => {
             </div>
 
             <button v-if="!area.managerId" @click="openManagerModal"
-                class="w-full bg-white rounded-2xl p-4 flex items-center justify-center gap-3 border-2 border-dashed border-slate-200 shadow-sm hover:shadow-md hover:border-primary-300 hover:bg-primary-50/30 transition-all duration-300 group">
+                class="w-full bg-white rounded-2xl p-4 sm:p-5 flex items-center justify-center gap-3 border-2 border-dashed border-slate-200 shadow-sm hover:shadow-md hover:border-primary-300 hover:bg-primary-50/30 transition-all duration-300 group mt-2">
                 <div
-                    class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-primary-100 transition-colors">
-                    <span class="text-xl text-slate-400 group-hover:text-primary-600">+</span>
+                    class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-primary-100 transition-colors shrink-0">
+                    <span class="text-lg sm:text-xl text-slate-400 group-hover:text-primary-600">+</span>
                 </div>
-                <span class="font-bold text-slate-600 group-hover:text-primary-700">
+                <span class="text-sm sm:text-base font-bold text-slate-600 group-hover:text-primary-700">
                     {{ $t('common.assign') }} {{ $t('common.manager') }}
                 </span>
             </button>
@@ -450,28 +469,28 @@ const executeUnassignManager = async () => {
                 leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-4">
 
                 <div v-if="isDeleteModalOpen" @click.self="isDeleteModalOpen = false"
-                    class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+                    class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-slate-900/40 backdrop-blur-sm">
 
                     <div
-                        class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100 text-center p-8">
+                        class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100 text-center p-6 sm:p-8">
                         <div
-                            class="w-20 h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-4xl mx-auto mb-6 border-8 border-red-50/50">
+                            class="w-16 h-16 sm:w-20 sm:h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-3xl sm:text-4xl mx-auto mb-5 sm:mb-6 border-8 border-red-50/50">
                             ⚠️</div>
-
-                        <h3 class="text-2xl font-bold text-slate-800 mb-2">{{ $t('areas.details.deleteModal.title') }}
-                        </h3>
-                        <p class="text-sm text-gray-500 leading-relaxed mb-8">
-                            {{ $t('areas.details.deleteModal.warning') }} <strong class="text-slate-700">{{ area.name
-                                }}</strong>{{ $t('areas.details.deleteModal.consequence') }}
+                        <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mb-2">{{
+                            $t('areas.details.deleteModal.title')
+                            }}</h3>
+                        <p class="text-sm text-gray-500 leading-relaxed mb-6 sm:mb-8">
+                            {{ $t('areas.details.deleteModal.warning') }} <strong class="text-slate-700 break-words">{{
+                                area.name }}</strong>{{ $t('areas.details.deleteModal.consequence') }}
                         </p>
 
-                        <div class="flex items-center gap-3 w-full">
+                        <div class="flex flex-col-reverse sm:flex-row items-center gap-3 w-full">
                             <button @click="isDeleteModalOpen = false" :disabled="isDeleting"
-                                class="flex-1 py-3 rounded-xl font-bold text-gray-500 bg-gray-50 hover:bg-gray-100 hover:text-slate-700 transition-colors disabled:opacity-50">
+                                class="w-full sm:flex-1 py-3 rounded-xl font-bold text-gray-500 bg-gray-50 hover:bg-gray-100 hover:text-slate-700 transition-colors disabled:opacity-50">
                                 {{ $t('common.cancel') }}
                             </button>
                             <button @click="executeDeleteArea" :disabled="isDeleting"
-                                class="flex-1 py-3 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 shadow-lg shadow-red-500/30 transition-all active:scale-95 disabled:opacity-70 flex items-center justify-center gap-2">
+                                class="w-full sm:flex-1 py-3 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 shadow-lg shadow-red-500/30 transition-all active:scale-95 disabled:opacity-70 flex items-center justify-center gap-2">
                                 <span v-if="isDeleting"
                                     class="w-4 h-4 border-2 border-red-200 border-t-white rounded-full animate-spin"></span>
                                 {{ isDeleting ? $t('areas.details.deleteModal.deleting') :
@@ -487,14 +506,13 @@ const executeUnassignManager = async () => {
                 leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
 
                 <div v-if="isManagerModalOpen" @click.self="isManagerModalOpen = false"
-                    class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+                    class="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 bg-slate-900/40 backdrop-blur-sm">
 
                     <div
-                        class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all border border-slate-100 flex flex-col max-h-[80vh]">
-
+                        class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all border border-slate-100 flex flex-col max-h-[85vh] sm:max-h-[80vh]">
                         <div
-                            class="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0">
-                            <h3 class="text-xl font-bold text-slate-800 tracking-tight">
+                            class="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0">
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">
                                 {{ $t('areas.details.selectManager') }}
                             </h3>
                             <button @click="isManagerModalOpen = false"
@@ -503,14 +521,15 @@ const executeUnassignManager = async () => {
                             </button>
                         </div>
 
-                        <div class="p-6 pb-2 shrink-0">
+                        <div class="p-5 sm:p-6 pb-2 shrink-0">
                             <input v-model="managerSearchQuery" type="text"
                                 :placeholder="$t('areas.details.searchManager')"
-                                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all placeholder:text-slate-400 font-medium text-slate-800" />
+                                class="w-full px-4 py-2.5 sm:py-3 text-sm sm:text-base rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all placeholder:text-slate-400 font-medium text-slate-800" />
                         </div>
 
-                        <div class="overflow-y-auto p-6 pt-2 flex-grow custom-scrollbar">
-                            <div v-if="isFetchingManagers" class="flex flex-col items-center justify-center py-10">
+                        <div class="overflow-y-auto p-5 sm:p-6 pt-2 flex-grow custom-scrollbar">
+                            <div v-if="isFetchingManagers"
+                                class="flex flex-col items-center justify-center py-8 sm:py-10">
                                 <span
                                     class="w-8 h-8 border-4 border-slate-200 border-t-primary-500 rounded-full animate-spin mb-3"></span>
                                 <p class="text-sm text-slate-500 font-medium">{{ $t('common.loading') }}</p>
@@ -519,29 +538,29 @@ const executeUnassignManager = async () => {
                             <div v-else class="space-y-2">
                                 <button v-for="manager in filteredManagers" :key="manager.id"
                                     @click="executeAssignManager(manager)" :disabled="isAssigningManager"
-                                    class="w-full text-start p-3 rounded-xl border border-slate-100 hover:border-primary-200 hover:bg-primary-50/50 transition-all flex items-center gap-4 group disabled:opacity-50 disabled:cursor-not-allowed">
+                                    class="w-full text-start p-3 rounded-xl border border-slate-100 hover:border-primary-200 hover:bg-primary-50/50 transition-all flex items-center gap-3 sm:gap-4 group disabled:opacity-50 disabled:cursor-not-allowed">
                                     <img :src="manager.avatar || '/images/users.png'"
-                                        class="w-10 h-10 rounded-full border border-slate-200 object-cover" />
+                                        class="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-slate-200 object-cover shrink-0" />
                                     <div class="flex-1 min-w-0">
-                                        <p class="font-bold text-slate-800 group-hover:text-primary-700 truncate">{{
-                                            manager.fullName }}</p>
+                                        <p
+                                            class="text-sm sm:text-base font-bold text-slate-800 group-hover:text-primary-700 truncate">
+                                            {{ manager.fullName }}</p>
                                         <p class="text-xs text-slate-500 truncate">{{ manager.email }}</p>
                                     </div>
                                     <div
                                         class="w-6 h-6 rounded-full bg-slate-100 text-slate-400 group-hover:bg-primary-100 group-hover:text-primary-600 flex items-center justify-center transition-colors shrink-0">
                                         <span v-if="isAssigningManager && area.managerId === manager.id"
                                             class="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
-                                        <span v-else class="rtl:rotate-180">→</span>
+                                        <span v-else class="rtl:rotate-180 text-xs sm:text-sm">→</span>
                                     </div>
                                 </button>
 
-                                <div v-if="filteredManagers.length === 0" class="text-center py-10">
-                                    <span class="text-3xl opacity-50 mb-2 block">🔍</span>
+                                <div v-if="filteredManagers.length === 0" class="text-center py-8 sm:py-10">
+                                    <span class="text-2xl sm:text-3xl opacity-50 mb-2 block">🔍</span>
                                     <p class="text-slate-500 text-sm font-bold">{{ $t('common.noResults') }}</p>
                                 </div>
                             </div>
                         </div>
-
                     </div>
                 </div>
             </Transition>
