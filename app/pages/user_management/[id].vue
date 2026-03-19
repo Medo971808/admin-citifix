@@ -32,8 +32,6 @@ const toggleStatus = async () => {
     isUpdating.value = true;
     const isCurrentlyActive = user.value.isActive;
 
-    console.log(user.value)
-
     const res = isCurrentlyActive
         ? await deactivateUser(user.value.userId)
         : await reactivateUser(user.value.userId);

@@ -16,11 +16,34 @@ const loading = ref(false)
 // --- View State for Reports ---
 const viewMode = ref<'grid' | 'list'>('grid')
 
+// --- NEW: Pagination Logic ---
+const PAGE_SIZE = 6
+const visibleCount = ref(PAGE_SIZE)
+
+const visibleReports = computed(() => {
+    if (!categoryStore.value?.reports) return [];
+    return categoryStore.value.reports.slice(0, visibleCount.value);
+})
+
+const hasMoreReports = computed(() => {
+    if (!categoryStore.value?.reports) return false;
+    return visibleCount.value < categoryStore.value.reports.length;
+})
+
+const loadMoreReports = () => {
+    visibleCount.value += PAGE_SIZE;
+}
+// -----------------------------
+
 const loadCategoryDetails = async () => {
     loading.value = true
     const res = await getCategoryById(id)
     departmentsStore.value = await getDepartmentsList()
     categoryStore.value = res.category
+
+    // Reset pagination when loading new category
+    visibleCount.value = PAGE_SIZE;
+
     loading.value = false
 }
 
@@ -47,7 +70,7 @@ const handleSaveCat = async (newCat: any) => {
     await editCategory(newCat)
 }
 
-// --- NEW: Toggle Status Logic ---
+// --- Toggle Status Logic ---
 const isTogglingStatus = ref(false);
 
 const toggleStatus = async () => {
@@ -187,7 +210,8 @@ const executeDeleteCategory = async () => {
                     <div style="background-color: rgb(50, 50, 50)"
                         class="text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                        {{ $t('categories.details.reportsCount', { count: categoryStore?.reports?.length || 0 }) }}
+                        {{ visibleReports.length }} / {{ categoryStore?.reports?.length || 0 }} {{
+                            $t('categories.details.reportsCountLabel', 'Reports') }}
                     </div>
 
                     <div class="flex bg-white p-1 rounded-lg border border-gray-100 shadow-sm shrink-0">
@@ -220,15 +244,26 @@ const executeDeleteCategory = async () => {
                     style="background: transparent;"></v-skeleton-loader>
             </div>
 
-            <template v-else-if="categoryStore?.reports?.length">
+            <template v-else-if="visibleReports.length">
                 <div v-if="viewMode === 'grid'"
-                    class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8 mb-10 stagger-grid">
-                    <ReportCard v-for="report in categoryStore.reports" :key="`grid-${report.id}`" :report="report" />
+                    class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8 stagger-grid">
+                    <ReportCard v-for="report in visibleReports" :key="`grid-${report.id}`" :report="report" />
                 </div>
 
-                <div v-else class="flex flex-col gap-4 mb-10 stagger-grid">
-                    <ReportListItem v-for="report in categoryStore.reports" :key="`list-${report.id}`"
-                        :report="report" />
+                <div v-else class="flex flex-col gap-4 stagger-grid">
+                    <ReportListItem v-for="report in visibleReports" :key="`list-${report.id}`" :report="report" />
+                </div>
+
+                <div v-if="hasMoreReports" class="flex justify-center mt-8 mb-10">
+                    <button @click="loadMoreReports"
+                        class="px-8 py-3 bg-white border-2 border-slate-200 text-slate-700 font-bold rounded-2xl shadow-sm hover:bg-slate-50 hover:border-slate-300 transition-all flex items-center gap-2 group">
+                        {{ $t('common.loadMore', 'Load More') }}
+                        <svg class="w-5 h-5 text-slate-400 group-hover:text-slate-600 group-hover:translate-y-0.5 transition-all"
+                            fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7">
+                            </path>
+                        </svg>
+                    </button>
                 </div>
             </template>
 
@@ -264,7 +299,7 @@ const executeDeleteCategory = async () => {
                         </div>
 
                         <h3 class="text-2xl font-bold text-slate-800 mb-2">{{ $t('categories.details.deleteModal.title')
-                        }}</h3>
+                            }}</h3>
                         <p class="text-sm text-gray-500 leading-relaxed mb-8">
                             {{ $t('categories.details.deleteModal.warning') }} <strong class="text-slate-700">{{
                                 categoryStore.name }}</strong>{{ $t('categories.details.deleteModal.consequence') }}

@@ -16,8 +16,11 @@ const {
     updateDepartmentStatus
 } = useAdminArea();
 
-// NEW: Import Manager assignments
+// Manager assignments
 const { assignAreaToManager, unassignAreaFromManager } = useAdminManager();
+
+// NEW: Department assignments
+const { getDepartmentsList, assignDepartmentToArea, unassignDepartmentFromArea } = useAdminDepartment();
 
 // State
 const isLoading = ref(true);
@@ -92,7 +95,6 @@ const fetchAllData = async () => {
 onMounted(() => { fetchAllData() });
 
 // --- AREA ACTIONS ---
-
 const handleSaveEdit = async (updatedData: any) => {
     const res = await editAreaById({
         id: areaId,
@@ -138,12 +140,14 @@ const toggleDepartmentStatus = async (dept: any) => {
     }
 };
 
-// --- NEW: MANAGER ASSIGNMENT LOGIC ---
+// --- MANAGER ASSIGNMENT LOGIC ---
 const isManagerModalOpen = ref(false);
 const isAssigningManager = ref(false);
 const isUnassigningManager = ref(false);
 const managerSearchQuery = ref('');
 const availableManagers = ref<any[]>([]);
+const isFetchingManagers = ref(false);
+const { getUsers } = useAdminUsers();
 
 const filteredManagers = computed(() => {
     if (!managerSearchQuery.value) return availableManagers.value;
@@ -153,20 +157,13 @@ const filteredManagers = computed(() => {
     );
 });
 
-const { getUsers } = useAdminUsers();
-
-const isFetchingManagers = ref(false);
-
 const openManagerModal = async () => {
     isManagerModalOpen.value = true;
     managerSearchQuery.value = '';
     isFetchingManagers.value = true;
 
     try {
-        const res = await getUsers({
-            role: 'manager',
-        });
-
+        const res = await getUsers({ role: 'manager' });
         if (res.success && res.users) {
             availableManagers.value = res.users.map((u: any) => ({
                 id: u.userId,
@@ -174,11 +171,9 @@ const openManagerModal = async () => {
                 email: u.email,
             }));
         } else {
-            console.error("Failed to fetch managers:", res.err);
             availableManagers.value = [];
         }
     } catch (error) {
-        console.error("Error fetching managers:", error);
         availableManagers.value = [];
     } finally {
         isFetchingManagers.value = false;
@@ -201,7 +196,6 @@ const executeAssignManager = async (manager: any) => {
 
 const executeUnassignManager = async () => {
     if (!area.value.managerId) return;
-
     isUnassigningManager.value = true;
     const res = await unassignAreaFromManager(area.value.managerId, areaId);
 
@@ -212,6 +206,73 @@ const executeUnassignManager = async () => {
         alert(res.message || "Failed to unassign manager.");
     }
     isUnassigningManager.value = false;
+};
+
+// --- NEW: DEPARTMENT ASSIGNMENT LOGIC ---
+const isDeptModalOpen = ref(false);
+const isAssigningDept = ref(false);
+const unassigningDeptId = ref<string | number | null>(null);
+const deptSearchQuery = ref('');
+const availableDepartments = ref<any[]>([]);
+const isFetchingDepts = ref(false);
+
+const filteredDepartments = computed(() => {
+    // Filter out departments that are already assigned to this area
+    const currentDeptIds = departments.value.map(d => d.departmentId);
+    let filtered = availableDepartments.value.filter(d => !currentDeptIds.includes(d.id));
+
+    // Then filter by search query
+    if (deptSearchQuery.value) {
+        filtered = filtered.filter(d =>
+            d.name?.toLowerCase().includes(deptSearchQuery.value.toLowerCase())
+        );
+    }
+    return filtered;
+});
+
+const openAssignDeptModal = async () => {
+    isDeptModalOpen.value = true;
+    deptSearchQuery.value = '';
+    isFetchingDepts.value = true;
+
+    try {
+        const res: any = await getDepartmentsList();
+        if (res) {
+            // Adjust based on how your backend returns the list (e.g., res.items or just res)
+            availableDepartments.value = Array.isArray(res) ? res : (res.items || res.departments || []);
+        }
+    } catch (error) {
+        console.error("Error fetching departments:", error);
+    } finally {
+        isFetchingDepts.value = false;
+    }
+};
+
+const executeAssignDepartment = async (dept: any) => {
+    isAssigningDept.value = true;
+    const res = await assignDepartmentToArea({ departmentId: dept.id, areaId: Number(areaId) });
+
+    if (res.success) {
+        isDeptModalOpen.value = false;
+        await fetchAllData(); // Reload area data to get updated counts and list
+    } else {
+        alert(res.err || "Failed to assign department.");
+    }
+    isAssigningDept.value = false;
+};
+
+const executeUnassignDepartment = async (deptId: string | number) => {
+    if (!confirm("Are you sure you want to unassign this department from the area?")) return;
+
+    unassigningDeptId.value = deptId;
+    const res = await unassignDepartmentFromArea({ departmentId: deptId, areaId });
+
+    if (res.success) {
+        await fetchAllData(); // Reload area data to get updated counts and list
+    } else {
+        alert(res.err || "Failed to unassign department.");
+    }
+    unassigningDeptId.value = null;
 };
 </script>
 
@@ -245,7 +306,6 @@ const executeUnassignManager = async () => {
         </div>
 
         <div v-else-if="area" class="max-w-6xl mx-auto flex flex-col gap-6 lg:gap-8">
-
             <header
                 class="flex flex-col lg:flex-row lg:items-center justify-between gap-6 bg-white p-4 sm:p-6 rounded-2xl shadow-sm border border-gray-100">
                 <div
@@ -254,7 +314,6 @@ const executeUnassignManager = async () => {
                         class="w-14 h-14 sm:w-16 sm:h-16 bg-[#1e293b] rounded-2xl flex items-center justify-center text-primary-500 shadow-inner border border-primary-100 shrink-0">
                         <v-icon icon="mdi-map-marker-radius-outline" size="28" class="sm:text-[32px]"></v-icon>
                     </div>
-
                     <div class="flex flex-col min-w-0 w-full">
                         <div class="flex items-center gap-3 mb-2 flex-wrap">
                             <h1 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight break-words">{{
@@ -268,11 +327,9 @@ const executeUnassignManager = async () => {
                                 </template>
                             </v-select>
                         </div>
-
                         <div class="text-xs sm:text-sm font-mono text-gray-500 flex items-center gap-2 flex-wrap">
                             <span>{{ $t('common.id') }}: {{ area.id }}</span>
                             <span class="w-1 h-1 rounded-full bg-gray-300 hidden sm:block"></span>
-
                             <div
                                 class="flex items-center gap-2 bg-slate-50 px-2 py-1 rounded-lg border border-slate-100 flex-wrap sm:flex-nowrap mt-1 sm:mt-0">
                                 <span>{{ $t('common.manager') }}:
@@ -280,13 +337,11 @@ const executeUnassignManager = async () => {
                                         {{ area.managerName || $t('common.unassigned') }}
                                     </strong>
                                 </span>
-
                                 <div class="flex items-center gap-1 sm:border-l sm:border-slate-200 sm:pl-2 sm:ml-1">
                                     <button v-if="!area.managerId" @click="openManagerModal"
                                         class="text-[10px] font-bold uppercase tracking-wider bg-primary-50 text-primary-600 px-2 py-1 rounded hover:bg-primary-100 transition-colors">
                                         {{ $t('common.assign') }}
                                     </button>
-
                                     <template v-else>
                                         <button @click="openManagerModal"
                                             class="text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-1 rounded hover:bg-slate-200 transition-colors">
@@ -302,7 +357,6 @@ const executeUnassignManager = async () => {
                         </div>
                     </div>
                 </div>
-
                 <div
                     class="flex flex-col sm:flex-row flex-wrap items-stretch sm:items-center gap-3 shrink-0 w-full lg:w-auto mt-2 lg:mt-0">
                     <button @click="promptDeleteArea"
@@ -360,6 +414,7 @@ const executeUnassignManager = async () => {
 
             <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div class="lg:col-span-2 flex flex-col gap-6">
+
                     <div class="bg-white p-5 sm:p-6 rounded-2xl shadow-sm border border-gray-100">
                         <h2 class="text-lg font-bold text-slate-800 mb-3">{{ $t('areas.details.about.title') }}</h2>
                         <p class="text-sm sm:text-base text-slate-600 leading-relaxed break-words">
@@ -369,13 +424,20 @@ const executeUnassignManager = async () => {
 
                     <div class="bg-white p-0 rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                         <div class="p-4 sm:p-6 border-b border-gray-100 flex items-center justify-between gap-4">
-                            <h2 class="text-base sm:text-lg font-bold text-slate-800">{{
-                                $t('areas.details.assignedDepts.title') }}
-                            </h2>
-                            <span
-                                class="bg-gray-100 text-gray-600 px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap">
-                                {{ departments.length }} {{ $t('common.total') }}
-                            </span>
+                            <div class="flex items-center gap-3">
+                                <h2 class="text-base sm:text-lg font-bold text-slate-800">{{
+                                    $t('areas.details.assignedDepts.title')
+                                    }}</h2>
+                                <span
+                                    class="bg-gray-100 text-gray-600 px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap">
+                                    {{ departments.length }} {{ $t('common.total') }}
+                                </span>
+                            </div>
+
+                            <button @click="openAssignDeptModal"
+                                class="bg-primary-50 text-primary-600 px-4 py-1.5 rounded-lg text-xs font-bold tracking-wide hover:bg-primary-100 transition-colors flex items-center gap-1">
+                                + {{ $t('common.assign', 'Assign') }}
+                            </button>
                         </div>
 
                         <div class="divide-y divide-gray-50">
@@ -384,8 +446,8 @@ const executeUnassignManager = async () => {
                             </div>
 
                             <div v-for="dept in departments" :key="dept.departmentId"
-                                @click="navigateTo(`/departments/${dept.departmentId}`)"
-                                class="p-4 sm:p-5 hover:bg-gray-50 cursor-pointer transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                @click="navigateTo(`/areas/${area.id}/departments/${dept.departmentId}`)"
+                                class="p-4 sm:p-5 hover:bg-gray-50 cursor-pointer transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 group">
 
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center gap-2 sm:gap-3 mb-1.5">
@@ -400,26 +462,27 @@ const executeUnassignManager = async () => {
                                     <p class="text-xs text-gray-500 font-mono break-words">
                                         {{ $t('common.id') }}: {{ dept.departmentId }} <span
                                             class="hidden sm:inline">•</span><br class="sm:hidden" />
-                                        {{ $t('areas.details.assignedDepts.managerId') }}: {{ dept.managerId }}
+                                        {{ $t('common.manager') }}: {{ dept.managerName || $t('common.unassigned') }}
                                     </p>
                                 </div>
 
                                 <div
-                                    class="flex items-center justify-between sm:justify-end gap-3 w-full sm:w-auto border-t sm:border-none pt-3 sm:pt-0 border-gray-50">
-                                    <span class="text-xs font-bold text-gray-400 uppercase">
-                                        {{ dept.workers?.length || 0 }} {{ $t('areas.details.assignedDepts.workers') }}
-                                    </span>
-                                    <div class="flex -space-x-2 shrink-0">
-                                        <div v-for="worker in dept.workers?.slice(0, 3)" :key="worker.workerId"
-                                            class="w-8 h-8 rounded-full border-2 border-white bg-gray-200 overflow-hidden"
-                                            :title="worker.fullName">
-                                            <img :src="`https://ui-avatars.com/api/?name=${worker.fullName}&background=random`"
-                                                alt="worker" class="w-full h-full object-cover" />
-                                        </div>
-                                        <div v-if="(dept.workers?.length || 0) > 3"
-                                            class="w-8 h-8 rounded-full border-2 border-white bg-gray-100 flex items-center justify-center text-[10px] font-bold text-gray-500">
-                                            +{{ dept.workers.length - 3 }}
-                                        </div>
+                                    class="flex items-center justify-between sm:justify-end gap-4 w-full sm:w-auto pt-3">
+
+                                    <button @click.stop="executeUnassignDepartment(dept.departmentId)"
+                                        :disabled="unassigningDeptId === dept.departmentId"
+                                        class="p-2 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors flex items-center justify-center shrink-0 disabled:opacity-50"
+                                        :title="$t('common.remove', 'Remove')">
+                                        <span v-if="unassigningDeptId === dept.departmentId"
+                                            class="w-4 h-4 border-2 border-red-200 border-t-red-500 rounded-full animate-spin"></span>
+                                        <v-icon v-else icon="mdi-close" size="18"></v-icon>
+                                    </button>
+
+                                    <div class="flex items-center gap-3">
+                                        <span class="text-xs font-bold text-gray-400 uppercase">
+                                            {{ dept.workersCount }} {{ $t('areas.details.assignedDepts.workers')
+                                            }}
+                                        </span>
                                     </div>
                                 </div>
                             </div>
@@ -446,31 +509,17 @@ const executeUnassignManager = async () => {
                 </div>
             </div>
 
-            <button v-if="!area.managerId" @click="openManagerModal"
-                class="w-full bg-white rounded-2xl p-4 sm:p-5 flex items-center justify-center gap-3 border-2 border-dashed border-slate-200 shadow-sm hover:shadow-md hover:border-primary-300 hover:bg-primary-50/30 transition-all duration-300 group mt-2">
-                <div
-                    class="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-primary-100 transition-colors shrink-0">
-                    <span class="text-lg sm:text-xl text-slate-400 group-hover:text-primary-600">+</span>
-                </div>
-                <span class="text-sm sm:text-base font-bold text-slate-600 group-hover:text-primary-700">
-                    {{ $t('common.assign') }} {{ $t('common.manager') }}
-                </span>
-            </button>
-
         </div>
 
         <AreaModal :is-open="isEditModalOpen" :area-data="area" @close="isEditModalOpen = false"
             @save="handleSaveEdit" />
 
         <Teleport to="body">
-
             <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="opacity-0 translate-y-4"
                 enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-200 ease-in"
                 leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-4">
-
                 <div v-if="isDeleteModalOpen" @click.self="isDeleteModalOpen = false"
                     class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-slate-900/40 backdrop-blur-sm">
-
                     <div
                         class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100 text-center p-6 sm:p-8">
                         <div
@@ -483,7 +532,6 @@ const executeUnassignManager = async () => {
                             {{ $t('areas.details.deleteModal.warning') }} <strong class="text-slate-700 break-words">{{
                                 area.name }}</strong>{{ $t('areas.details.deleteModal.consequence') }}
                         </p>
-
                         <div class="flex flex-col-reverse sm:flex-row items-center gap-3 w-full">
                             <button @click="isDeleteModalOpen = false" :disabled="isDeleting"
                                 class="w-full sm:flex-1 py-3 rounded-xl font-bold text-gray-500 bg-gray-50 hover:bg-gray-100 hover:text-slate-700 transition-colors disabled:opacity-50">
@@ -504,29 +552,24 @@ const executeUnassignManager = async () => {
             <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="opacity-0 scale-95"
                 enter-to-class="opacity-100 scale-100" leave-active-class="transition duration-200 ease-in"
                 leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
-
                 <div v-if="isManagerModalOpen" @click.self="isManagerModalOpen = false"
                     class="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 bg-slate-900/40 backdrop-blur-sm">
-
                     <div
                         class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all border border-slate-100 flex flex-col max-h-[85vh] sm:max-h-[80vh]">
                         <div
                             class="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0">
-                            <h3 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">
-                                {{ $t('areas.details.selectManager') }}
-                            </h3>
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">{{
+                                $t('areas.details.selectManager') }}</h3>
                             <button @click="isManagerModalOpen = false"
                                 class="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition-colors">
                                 <span class="text-xl">&times;</span>
                             </button>
                         </div>
-
                         <div class="p-5 sm:p-6 pb-2 shrink-0">
                             <input v-model="managerSearchQuery" type="text"
                                 :placeholder="$t('areas.details.searchManager')"
                                 class="w-full px-4 py-2.5 sm:py-3 text-sm sm:text-base rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all placeholder:text-slate-400 font-medium text-slate-800" />
                         </div>
-
                         <div class="overflow-y-auto p-5 sm:p-6 pt-2 flex-grow custom-scrollbar">
                             <div v-if="isFetchingManagers"
                                 class="flex flex-col items-center justify-center py-8 sm:py-10">
@@ -534,7 +577,6 @@ const executeUnassignManager = async () => {
                                     class="w-8 h-8 border-4 border-slate-200 border-t-primary-500 rounded-full animate-spin mb-3"></span>
                                 <p class="text-sm text-slate-500 font-medium">{{ $t('common.loading') }}</p>
                             </div>
-
                             <div v-else class="space-y-2">
                                 <button v-for="manager in filteredManagers" :key="manager.id"
                                     @click="executeAssignManager(manager)" :disabled="isAssigningManager"
@@ -554,7 +596,6 @@ const executeUnassignManager = async () => {
                                         <span v-else class="rtl:rotate-180 text-xs sm:text-sm">→</span>
                                     </div>
                                 </button>
-
                                 <div v-if="filteredManagers.length === 0" class="text-center py-8 sm:py-10">
                                     <span class="text-2xl sm:text-3xl opacity-50 mb-2 block">🔍</span>
                                     <p class="text-slate-500 text-sm font-bold">{{ $t('common.noResults') }}</p>
@@ -564,6 +605,69 @@ const executeUnassignManager = async () => {
                     </div>
                 </div>
             </Transition>
+
+            <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="opacity-0 scale-95"
+                enter-to-class="opacity-100 scale-100" leave-active-class="transition duration-200 ease-in"
+                leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
+                <div v-if="isDeptModalOpen" @click.self="isDeptModalOpen = false"
+                    class="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 bg-slate-900/40 backdrop-blur-sm">
+                    <div
+                        class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all border border-slate-100 flex flex-col max-h-[85vh] sm:max-h-[80vh]">
+
+                        <div
+                            class="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0">
+                            <h3 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">{{
+                                $t('common.assign',
+                                'Assign') }} {{ $t('nav.departments', 'Department') }}</h3>
+                            <button @click="isDeptModalOpen = false"
+                                class="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition-colors">
+                                <span class="text-xl">&times;</span>
+                            </button>
+                        </div>
+
+                        <div class="p-5 sm:p-6 pb-2 shrink-0">
+                            <input v-model="deptSearchQuery" type="text" :placeholder="$t('common.search', 'Search...')"
+                                class="w-full px-4 py-2.5 sm:py-3 text-sm sm:text-base rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all placeholder:text-slate-400 font-medium text-slate-800" />
+                        </div>
+
+                        <div class="overflow-y-auto p-5 sm:p-6 pt-2 flex-grow custom-scrollbar">
+                            <div v-if="isFetchingDepts" class="flex flex-col items-center justify-center py-8 sm:py-10">
+                                <span
+                                    class="w-8 h-8 border-4 border-slate-200 border-t-primary-500 rounded-full animate-spin mb-3"></span>
+                                <p class="text-sm text-slate-500 font-medium">{{ $t('common.loading') }}</p>
+                            </div>
+                            <div v-else class="space-y-2">
+                                <button v-for="dept in filteredDepartments" :key="dept.id"
+                                    @click="executeAssignDepartment(dept)" :disabled="isAssigningDept"
+                                    class="w-full text-start p-3 rounded-xl border border-slate-100 hover:border-primary-200 hover:bg-primary-50/50 transition-all flex items-center gap-3 sm:gap-4 group disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <div
+                                        class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 text-blue-500 flex items-center justify-center shrink-0">
+                                        🏢</div>
+                                    <div class="flex-1 min-w-0">
+                                        <p
+                                            class="text-sm sm:text-base font-bold text-slate-800 group-hover:text-primary-700 truncate">
+                                            {{ dept.name }}</p>
+                                    </div>
+                                    <div
+                                        class="w-6 h-6 rounded-full bg-slate-100 text-slate-400 group-hover:bg-primary-100 group-hover:text-primary-600 flex items-center justify-center transition-colors shrink-0">
+                                        <span v-if="isAssigningDept"
+                                            class="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+                                        <span v-else class="rtl:rotate-180 text-xs sm:text-sm">+</span>
+                                    </div>
+                                </button>
+                                <div v-if="filteredDepartments.length === 0" class="text-center py-8 sm:py-10">
+                                    <span class="text-2xl sm:text-3xl opacity-50 mb-2 block">🔍</span>
+                                    <p class="text-slate-500 text-sm font-bold">{{ $t('common.noResults') }}</p>
+                                    <p v-if="availableDepartments.length > 0" class="text-slate-400 text-xs mt-1">(All
+                                        departments may already be assigned)</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
+                </div>
+            </Transition>
+
         </Teleport>
     </div>
 </template>

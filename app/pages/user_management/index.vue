@@ -355,12 +355,9 @@
                             </tbody>
                         </table>
                     </div>
-
-                    <div
-                        class="px-4 sm:px-6 py-2 sm:py-3 border-t border-gray-100 bg-slate-50/50 mt-auto flex justify-center w-full">
-                        <v-pagination v-model="currentPage" :length="totalPages" @update:modelValue="fetchUsers"
-                            active-color="primary" density="comfortable" :total-visible="5"></v-pagination>
-                    </div>
+                    
+                    <v-pagination v-model="currentPage" :length="totalPages" @update:modelValue="fetchUsers"
+                        active-color="primary" density="comfortable"></v-pagination>
 
                 </div>
             </main>

@@ -20,6 +20,11 @@ interface UpdateDepartmentStatus {
   status: "Active" | "Inactive" | string;
 }
 
+interface DepartmentAreaPayload {
+  departmentId: string | number;
+  areaId: string | number;
+}
+
 export const useAdminDepartment = () => {
   const accessToken = useCookie<string | undefined | null>("accessToken", {
     secure: true,
@@ -118,13 +123,49 @@ export const useAdminDepartment = () => {
     try {
       const data = await $fetch(`${apiAdminDepartments}/${inputs.id}/status`, {
         method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers,
         body: {
           status: inputs.status,
         },
       });
+
+      return { success: true, data };
+    } catch (err) {
+      return { success: false, err };
+    }
+  };
+
+  // --- NEW: Assign Department to Area ---
+  const assignDepartmentToArea = async (payload: DepartmentAreaPayload) => {
+    try {
+      const data = await $fetch(
+        `${apiAdminDepartments}/${payload.departmentId}/assign-area/${payload.areaId}`,
+        {
+          method: "POST",
+          headers,
+          body: {
+            departmentId: payload.departmentId,
+            areaId: payload.areaId,
+          },
+        },
+      );
+
+      return { success: true, data };
+    } catch (err) {
+      return { success: false, err };
+    }
+  };
+
+  // --- NEW: Unassign Department from Area ---
+  const unassignDepartmentFromArea = async (payload: DepartmentAreaPayload) => {
+    try {
+      const data = await $fetch(
+        `${apiAdminDepartments}/${payload.departmentId}/unassign-area/${payload.areaId}`,
+        {
+          method: "POST",
+          headers,
+        },
+      );
 
       return { success: true, data };
     } catch (err) {
@@ -140,5 +181,7 @@ export const useAdminDepartment = () => {
     editDepartmentById,
     getDepartmentsList,
     updateDepartmentStatus,
+    assignDepartmentToArea,
+    unassignDepartmentFromArea,
   };
 };

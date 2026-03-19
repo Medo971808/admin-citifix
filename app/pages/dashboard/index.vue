@@ -1,15 +1,17 @@
 <template>
-    <div class="min-h-screen bg-[#fcfbfa] p-6 lg:p-8 font-sans w-full">
+    <div class="min-h-screen bg-[#fcfbfa] p-4 sm:p-6 lg:p-8 font-sans w-full">
 
-        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-8 gap-4">
-            <div>
-                <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
-                    <NuxtLink to="/">{{ $t('common.home') }}</NuxtLink> <span class="mx-1">></span>
-                    <span class="text-emerald-600 pointer-events-none">{{ $t('nav.dashboard') }}</span>
+        <header class="flex flex-col md:flex-row justify-between items-start md:items-center mb-6 sm:mb-8 gap-4">
+            <div class="w-full md:w-auto overflow-hidden">
+                <div
+                    class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase flex flex-wrap items-center gap-1">
+                    <NuxtLink to="/" class="truncate max-w-[100px] sm:max-w-none">{{ $t('common.home') }}</NuxtLink>
+                    <span class="pointer-events-none">></span>
+                    <span class="text-emerald-600 pointer-events-none truncate">{{ $t('nav.dashboard') }}</span>
                 </div>
             </div>
 
-            <div class="flex items-center gap-4 w-full md:w-auto">
+            <div class="flex items-center gap-3 sm:gap-4 w-full md:w-auto">
                 <div class="relative w-full md:w-72">
                     <svg class="w-5 h-5 absolute left-3 rtl:right-3 rtl:left-auto top-2.5 text-gray-400" fill="none"
                         stroke="currentColor" viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
@@ -17,9 +19,9 @@
                             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
                     </svg>
                     <input type="text" :placeholder="$t('dashboard.header.searchPlaceholder')"
-                        class="w-full pl-10 pr-4 rtl:pr-10 rtl:pl-4 py-2 border border-gray-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white" />
+                        class="w-full rtl:pr-10 rtl:pl-4 py-2 border border-gray-200 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 bg-white" />
                 </div>
-                <button class="p-2 relative rounded-full hover:bg-gray-100 text-gray-600">
+                <button class="p-2 relative rounded-full hover:bg-gray-100 text-gray-600 shrink-0">
                     <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
                             d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9">
@@ -31,14 +33,15 @@
             </div>
         </header>
 
-        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8 gap-4">
+        <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-6 sm:mb-8 gap-4 sm:gap-6">
             <div>
-                <h1 class="text-3xl font-bold text-gray-900 mb-1">{{ $t('dashboard.header.title') }}</h1>
+                <h1 class="text-2xl sm:text-3xl font-bold text-gray-900 mb-1">{{ $t('dashboard.header.title') }}</h1>
                 <p class="text-gray-500 text-sm">{{ $t('dashboard.header.subtitle') }}</p>
             </div>
-            <div class="flex items-center gap-3">
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 w-full lg:w-auto">
                 <button
-                    class="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors flex items-center gap-2">
+                    class="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm font-medium hover:bg-gray-50 transition-colors flex justify-center items-center gap-2">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
@@ -46,7 +49,7 @@
                     {{ $t('dashboard.actions.exportReport') }}
                 </button>
                 <button
-                    class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors flex items-center gap-2 shadow-sm shadow-emerald-200">
+                    class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-medium hover:bg-emerald-700 transition-colors flex justify-center items-center gap-2 shadow-sm shadow-emerald-200">
                     <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
                     </svg>
@@ -55,12 +58,12 @@
             </div>
         </div>
 
-        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+        <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6 mb-8">
             <div
-                class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                class="bg-white p-5 sm:p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between relative overflow-hidden">
                 <div class="text-gray-500 text-sm font-medium mb-2">{{ $t('dashboard.metrics.managers.title') }}</div>
                 <div class="flex items-end gap-3 mb-1">
-                    <span class="text-3xl font-bold text-gray-900">124</span>
+                    <span class="text-2xl sm:text-3xl font-bold text-gray-900">124</span>
                     <span
                         class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center mb-1 rtl:flex-row-reverse">↗
                         +3</span>
@@ -74,10 +77,10 @@
             </div>
 
             <div
-                class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                class="bg-white p-5 sm:p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between relative overflow-hidden">
                 <div class="text-gray-500 text-sm font-medium mb-2">{{ $t('dashboard.metrics.areas.title') }}</div>
                 <div class="flex items-end gap-3 mb-1">
-                    <span class="text-3xl font-bold text-gray-900">12</span>
+                    <span class="text-2xl sm:text-3xl font-bold text-gray-900">12</span>
                     <span
                         class="text-xs font-semibold text-gray-600 bg-gray-100 px-2 py-0.5 rounded-full flex items-center mb-1">{{
                             $t('dashboard.metrics.areas.noChange') }}</span>
@@ -92,10 +95,10 @@
             </div>
 
             <div
-                class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                class="bg-white p-5 sm:p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between relative overflow-hidden">
                 <div class="text-gray-500 text-sm font-medium mb-2">{{ $t('dashboard.metrics.issues.title') }}</div>
                 <div class="flex items-end gap-3 mb-1">
-                    <span class="text-3xl font-bold text-gray-900">1,204</span>
+                    <span class="text-2xl sm:text-3xl font-bold text-gray-900">1,204</span>
                     <span
                         class="text-xs font-semibold text-red-600 bg-red-50 px-2 py-0.5 rounded-full flex items-center mb-1 rtl:flex-row-reverse">↑
                         5%</span>
@@ -110,10 +113,10 @@
             </div>
 
             <div
-                class="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between relative overflow-hidden">
+                class="bg-white p-5 sm:p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col justify-between relative overflow-hidden">
                 <div class="text-gray-500 text-sm font-medium mb-2">{{ $t('dashboard.metrics.resolved.title') }}</div>
                 <div class="flex items-end gap-3 mb-1">
-                    <span class="text-3xl font-bold text-gray-900">86</span>
+                    <span class="text-2xl sm:text-3xl font-bold text-gray-900">86</span>
                     <span
                         class="text-xs font-semibold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center mb-1 rtl:flex-row-reverse">↗
                         12%</span>
@@ -130,27 +133,30 @@
 
         <div class="grid grid-cols-1 xl:grid-cols-3 gap-6">
 
-            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 xl:col-span-2 flex flex-col">
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 xl:col-span-2 flex flex-col">
                 <div class="flex justify-between items-center mb-4">
                     <h2 class="text-lg font-bold text-gray-900">{{ $t('dashboard.map.title') }}</h2>
                     <div class="flex gap-2 text-gray-400">
-                        <button class="hover:text-gray-600"><svg class="w-5 h-5" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
+                        <button class="hover:text-gray-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z">
                                 </path>
-                            </svg></button>
-                        <button class="hover:text-gray-600"><svg class="w-5 h-5" fill="none" stroke="currentColor"
-                                viewBox="0 0 24 24">
+                            </svg>
+                        </button>
+                        <button class="hover:text-gray-600">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                                     d="M12 5v.01M12 12v.01M12 19v.01M12 6a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2zm0 7a1 1 0 110-2 1 1 0 010 2z">
                                 </path>
-                            </svg></button>
+                            </svg>
+                        </button>
                     </div>
                 </div>
 
-                <div class="flex-grow min-h-[400px] rounded-xl bg-[#5E9182] relative overflow-hidden">
-                    <LMap style="height: 350px" :zoom="12" :center="[31.41332, 31.659482]" :use-global-leaflet="false">
+                <div class="flex-grow min-h-[300px] sm:min-h-[400px] rounded-xl bg-[#5E9182] relative overflow-hidden">
+                    <LMap style="height: 100%; min-height: 350px;" :zoom="12" :center="[31.41332, 31.659482]"
+                        :use-global-leaflet="false">
                         <LTileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" layer-type="base"
                             name="OpenStreetMap" />
                     </LMap>
@@ -165,20 +171,20 @@
                             }}
                         </div>
                     </div>
-
                 </div>
             </div>
 
-            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 flex flex-col">
+            <div class="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 sm:p-6 flex flex-col">
                 <div class="flex justify-between items-start mb-6">
-                    <h2 class="text-lg font-bold text-gray-900 leading-tight w-2/3">{{
+                    <h2 class="text-lg font-bold text-gray-900 leading-tight flex-1 pr-2 rtl:pr-0 rtl:pl-2">{{
                         $t('dashboard.recentActions.title') }}</h2>
-                    <a href="#" class="text-sm font-semibold text-emerald-600 hover:text-emerald-700">{{
-                        $t('dashboard.actions.viewAll') }}</a>
+                    <a href="#"
+                        class="text-sm font-semibold text-emerald-600 hover:text-emerald-700 whitespace-nowrap">{{
+                            $t('dashboard.actions.viewAll') }}</a>
                 </div>
 
                 <div
-                    class="grid grid-cols-4 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4 border-b border-gray-100 pb-2">
+                    class="hidden sm:grid sm:grid-cols-4 text-xs font-semibold text-gray-400 uppercase tracking-wider mb-4 border-b border-gray-100 pb-2">
                     <div class="col-span-2">{{ $t('dashboard.recentActions.columns.manager') }}</div>
                     <div>{{ $t('dashboard.recentActions.columns.action') }}</div>
                     <div class="text-end">{{ $t('dashboard.recentActions.columns.time') }}</div>
@@ -186,7 +192,8 @@
 
                 <div class="flex flex-col gap-4 overflow-y-auto">
                     <div v-for="action in recentActions" :key="action.id"
-                        class="grid grid-cols-4 items-center border-b border-gray-50 pb-4 last:border-0 last:pb-0">
+                        class="grid grid-cols-2 sm:grid-cols-4 gap-y-3 sm:gap-y-0 items-center border-b border-gray-50 pb-4 last:border-0 last:pb-0">
+
                         <div class="col-span-2 flex items-center gap-3">
                             <div
                                 class="w-9 h-9 rounded-full bg-gray-200 flex items-center justify-center text-gray-600 font-bold text-sm shrink-0 overflow-hidden">
@@ -197,11 +204,11 @@
                             <div>
                                 <div class="text-sm font-semibold text-gray-900">{{ action.name }}</div>
                                 <div class="text-xs text-gray-400">{{ $t('dashboard.dummyData.areas.' + action.AreaKey)
-                                }}</div>
+                                    }}</div>
                             </div>
                         </div>
 
-                        <div class="flex flex-col items-start gap-1">
+                        <div class="col-span-1 flex flex-col items-start gap-1">
                             <div class="text-sm text-gray-700 font-medium">{{ $t('dashboard.dummyData.actions.' +
                                 action.actionKey) }}</div>
                             <span :class="['text-[10px] px-2 py-0.5 rounded-md font-bold', action.statusColor]">
@@ -209,7 +216,8 @@
                             </span>
                         </div>
 
-                        <div class="text-end text-xs text-gray-400 font-medium">
+                        <div
+                            class="col-span-1 sm:text-end text-xs text-gray-400 font-medium sm:justify-self-end flex items-center">
                             {{ $t('dashboard.dummyData.time.minutesAgo', [action.timeVal]) }}
                         </div>
                     </div>
@@ -221,9 +229,6 @@
 </template>
 
 <script setup lang="ts">
-const { t } = useI18n()
-
-// Changed text to keys and added a timeVal so the i18n can insert it.
 const recentActions = ref([
     {
         id: 1,
