@@ -6,11 +6,32 @@ const loading = ref(false)
 const id = useRoute().params.id as string | number
 const router = useRouter()
 
+// --- View State for Reports ---
+const viewMode = ref<'grid' | 'list'>('grid')
+
+// --- Pagination State for Reports ---
+const visibleReportsCount = ref(6)
+
+const visibleReports = computed(() => {
+    if (!department.value?.reports) return []
+    return department.value.reports.slice(0, visibleReportsCount.value)
+})
+
+const hasMoreReports = computed(() => {
+    if (!department.value?.reports) return false
+    return visibleReportsCount.value < department.value.reports.length
+})
+
+const loadMoreReports = () => {
+    visibleReportsCount.value += 6
+}
+
 const loadDepartments = async () => {
     loading.value = true
     try {
         const res = await getDepartmentById(id)
         department.value = res
+        visibleReportsCount.value = 6 // Reset pagination when reloading
     } catch (error) {
         console.error("Failed to load department", error)
     }
@@ -87,9 +108,9 @@ const toggleDepartmentStatus = async (dept: any) => {
                 <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
                     <NuxtLink to="/">{{ $t('common.home') }}</NuxtLink>
                     <span class="mx-1">></span>
-                            <NuxtLink to="/departments">{{ $t('nav.departments') }}</NuxtLink>
-                            <span class="mx-1">></span>
-                                    <span class="text-emerald-600 pointer-events-none">{{ department?.name }}</span>
+                    <NuxtLink to="/departments">{{ $t('nav.departments') }}</NuxtLink>
+                    <span class="mx-1">></span>
+                    <span class="text-emerald-600 pointer-events-none">{{ department?.name }}</span>
                 </div>
             </div>
 
@@ -127,9 +148,23 @@ const toggleDepartmentStatus = async (dept: any) => {
                             </button>
                         </div>
 
-                        <p class="text-lg leading-relaxed">
-                            {{ department.description }}
+                        <p class="text-lg leading-relaxed text-slate-300">
+                            {{ department.description || '-' }}
                         </p>
+
+                        <div class="pt-4 border-t border-slate-600">
+                            <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">
+                                {{ $t('departments.details.categoriesTitle') }} ({{ department.handledCategoriesCount ||
+                                0 }})
+                            </h3>
+                            <div v-if="department.handledCategories?.length" class="flex flex-wrap gap-2">
+                                <span v-for="cat in department.handledCategories" :key="cat.id"
+                                    class="px-3 py-1.5 bg-blue-500/20 text-blue-200 border border-blue-500/30 rounded-xl text-xs font-bold">
+                                    {{ cat.name }}
+                                </span>
+                            </div>
+                            <p v-else class="text-sm text-slate-500">{{ $t('departments.details.emptyCategories') }}</p>
+                        </div>
                     </div>
 
                     <div v-if="!loading" class="flex gap-3 shrink-0">
@@ -153,83 +188,115 @@ const toggleDepartmentStatus = async (dept: any) => {
                     <h2 class="text-2xl font-bold text-slate-800">{{ $t('departments.details.workersTitle') }}</h2>
                     <p class="text-sm text-slate-500 mt-1">{{ $t('departments.details.workersSubtitle') }}</p>
                 </div>
-
                 <div style="background-color: rgb(50, 50, 50)"
                     class="text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
                     <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                    {{ $t('departments.details.workersCount', { count: department?.workers?.length || 0 }) }}
+                    {{ $t('departments.details.workersCount', { count: department?.workersCount || 0 }) }}
                 </div>
             </div>
 
-            <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <v-skeleton-loader type="card" v-for="_ in 6" :key="_" class="rounded-2xl"
+            <div v-if="loading" class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                <v-skeleton-loader type="list-item-avatar" v-for="_ in 4" :key="_" class="rounded-2xl"
                     style="background: transparent;"></v-skeleton-loader>
             </div>
 
-            <div v-else-if="department?.workers?.length" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div v-for="worker in department.workers" :key="worker.id"
-                    class="group flex flex-col bg-white p-6 rounded-2xl border border-slate-200/60 shadow-sm hover:shadow-xl hover:border-blue-200 transition-all duration-300 h-full">
+            <div v-else-if="department?.workers?.length" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <NuxtLink v-for="worker in department.workers" :key="worker.id" :to="`/user_management/${worker.userId}`"
+                    class="group flex items-center gap-4 bg-white p-4 rounded-2xl border border-slate-200/60 shadow-sm hover:shadow-md hover:border-primary-200 transition-all duration-300">
+                    <img :src="worker.imageUrl || `/images/users.png`"
+                        class="w-12 h-12 rounded-full object-cover shadow-sm border border-slate-100 group-hover:scale-105 transition-transform" />
+                    <div class="flex-1 min-w-0">
+                        <h3
+                            class="font-bold text-slate-900 text-sm truncate group-hover:text-primary-600 transition-colors">
+                            {{ worker.name }}
+                        </h3>
+                    </div>
+                </NuxtLink>
+            </div>
 
-                    <div class="flex items-start gap-4 mb-5">
-                        <img :src="worker.profileImage || `/images/users.png`"
-                            class="w-16 h-16 rounded-2xl object-cover shadow-sm group-hover:scale-105 transition-transform duration-300 shrink-0 border border-slate-100" />
+            <div v-else style="background-color: rgb(50, 50, 50)"
+                class="flex flex-col items-center text-white justify-center py-16 text-center rounded-3xl">
+                <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center shadow-inner mb-4">
+                    <span class="text-3xl opacity-80">👷</span>
+                </div>
+                <h3 class="text-lg font-bold">{{ $t('departments.details.emptyWorkers.title') }}</h3>
+                <p class="text-sm mt-1 text-slate-300">{{ $t('departments.details.emptyWorkers.subtitle') }}</p>
+            </div>
 
-                        <div class="flex-1 min-w-0 pt-1">
-                            <h3
-                                class="font-bold text-slate-900 text-lg truncate group-hover:text-blue-600 transition-colors">
-                                {{ worker.fullName }}
-                            </h3>
-                            <p
-                                class="text-[11px] text-blue-500 uppercase font-bold tracking-wider mt-0.5 truncate bg-blue-50 inline-block px-2 py-0.5 rounded-md">
-                                {{ worker.role }}
-                            </p>
-                        </div>
+            <hr class="border-slate-200/60" />
+
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div>
+                    <h2 class="text-2xl font-bold text-slate-800">{{ $t('departments.details.reportsTitle') }}</h2>
+                    <p class="text-sm text-slate-500 mt-1">{{ $t('departments.details.reportsSubtitle') }}</p>
+                </div>
+
+                <div class="flex items-center gap-4">
+                    <div style="background-color: rgb(50, 50, 50)"
+                        class="text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        {{ $t('departments.details.reportsCount', { count: department?.reportsCount || 0 }) }}
                     </div>
 
-                    <div class="space-y-3 text-sm text-slate-500 mb-6 flex-grow">
-                        <div class="flex items-center gap-2">
-                            <span class="text-slate-300">📧</span>
-                            <span class="truncate">{{ worker.email }}</span>
-                        </div>
-                        <div class="flex items-center gap-2">
-                            <span class="text-slate-300">📞</span>
-                            <span>{{ worker.phoneNumber }}</span>
-                        </div>
-                        <div class="flex items-start gap-2">
-                            <span class="text-slate-300 mt-0.5">📍</span>
-                            <span class="line-clamp-2 leading-tight">{{ worker.address }}</span>
-                        </div>
-                    </div>
-
-                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between mt-auto">
-                        <span v-if="worker.verified"
-                            class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest bg-emerald-50 text-emerald-600 border border-emerald-100 px-2.5 py-1 rounded-lg">
-                            <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span> {{
-                                $t('departments.details.verified') }}
-                        </span>
-                        <span v-else
-                            class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-widest bg-red-50 text-red-600 border border-red-100 px-2.5 py-1 rounded-lg">
-                            <span class="w-1.5 h-1.5 rounded-full bg-red-500"></span> {{
-                                $t('departments.details.unverified') }}
-                        </span>
-
-                        <span
-                            class="text-xs font-medium text-slate-400 bg-slate-50 px-2.5 py-1 rounded-lg border border-slate-100">
-                            {{ $t('departments.details.age', [worker.age]) }}
-                        </span>
+                    <div class="flex bg-white p-1 rounded-lg border border-gray-100 shadow-sm shrink-0">
+                        <button @click="viewMode = 'grid'" :class="[
+                            'p-2 rounded-lg transition-colors',
+                            viewMode === 'grid' ? 'bg-gray-100 text-gray-800' : 'text-gray-400 hover:text-gray-600'
+                        ]" title="Grid View">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                            </svg>
+                        </button>
+                        <button @click="viewMode = 'list'" :class="[
+                            'p-2 rounded-lg transition-colors',
+                            viewMode === 'list' ? 'bg-gray-100 text-gray-800' : 'text-gray-400 hover:text-gray-600'
+                        ]" title="List View">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                        </button>
                     </div>
                 </div>
             </div>
 
-            <div v-else style="background-color: rgb(50, 50, 50)"
-                class="flex flex-col items-center text-white justify-center py-24 text-center rounded-3xl">
-                <div class="w-20 h-20 bg-slate-50 rounded-2xl flex items-center justify-center shadow-inner mb-5">
-                    <span class="text-4xl opacity-80">👷</span>
+            <div v-if="loading"
+                :class="viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6' : 'flex flex-col gap-4'">
+                <v-skeleton-loader v-for="_ in 6" :key="_"
+                    :type="viewMode === 'grid' ? 'card' : 'list-item-avatar-two-line'" class="rounded-3xl"
+                    style="background: transparent;"></v-skeleton-loader>
+            </div>
+
+            <template v-else-if="visibleReports.length">
+                <div v-if="viewMode === 'grid'"
+                    class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8 stagger-grid">
+                    <ReportCard v-for="report in visibleReports" :key="`grid-${report.id}`" :report="report" />
                 </div>
-                <h3 class="text-xl font-bold">{{ $t('departments.details.emptyWorkers.title') }}</h3>
-                <p class="text-sm mt-2 max-w-sm">
-                    {{ $t('departments.details.emptyWorkers.subtitle') }}
-                </p>
+
+                <div v-else class="flex flex-col gap-4 stagger-grid">
+                    <ReportListItem v-for="report in visibleReports" :key="`list-${report.id}`" :report="report" />
+                </div>
+
+                <div v-if="hasMoreReports" class="flex justify-center mt-8 mb-10">
+                    <button @click="loadMoreReports"
+                        class="px-8 py-3 bg-white border-2 border-slate-200 text-slate-600 font-bold rounded-xl hover:bg-slate-50 hover:text-primary-600 hover:border-primary-200 transition-all shadow-sm flex items-center gap-2">
+                        {{ $t('common.loadMore') || 'Load More' }}
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor" stroke-width="2">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+                        </svg>
+                    </button>
+                </div>
+            </template>
+
+            <div v-else style="background-color: rgb(50, 50, 50)"
+                class="flex flex-col items-center text-white justify-center py-20 text-center rounded-3xl mb-10">
+                <div class="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center shadow-inner mb-4">
+                    <span class="text-3xl opacity-80">📝</span>
+                </div>
+                <h3 class="text-lg font-bold">{{ $t('departments.details.emptyReports.title') }}</h3>
+                <p class="text-sm mt-1 text-slate-300">{{ $t('departments.details.emptyReports.subtitle') }}</p>
             </div>
 
         </div>
@@ -253,7 +320,8 @@ const toggleDepartmentStatus = async (dept: any) => {
                         </div>
 
                         <h3 class="text-2xl font-bold text-slate-800 mb-2">{{
-                            $t('departments.details.deleteModal.title') }}</h3>
+                            $t('departments.details.deleteModal.title') }}
+                        </h3>
                         <p class="text-sm text-gray-500 leading-relaxed mb-8">
                             {{ $t('departments.details.deleteModal.warning') }} <strong class="text-slate-700">{{
                                 department.name }}</strong>{{ $t('departments.details.deleteModal.consequence') }}
@@ -278,3 +346,38 @@ const toggleDepartmentStatus = async (dept: any) => {
         </Teleport>
     </div>
 </template>
+
+<style scoped>
+.stagger-grid>* {
+    animation: slideUp 0.4s ease-out forwards;
+    opacity: 0;
+}
+
+.stagger-grid>*:nth-child(1) {
+    animation-delay: 0.05s;
+}
+
+.stagger-grid>*:nth-child(2) {
+    animation-delay: 0.1s;
+}
+
+.stagger-grid>*:nth-child(3) {
+    animation-delay: 0.15s;
+}
+
+.stagger-grid>*:nth-child(4) {
+    animation-delay: 0.2s;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>

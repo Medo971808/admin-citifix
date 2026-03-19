@@ -57,6 +57,7 @@
     "edit": "Edit",
     "clearFilters": "Clear Filters",
     "refresh": "Refresh",
+    "loadMore": "Load More",
     "delete": "Delete",
     "cancel": "Cancel",
     "discard": "Discard",
@@ -68,6 +69,10 @@
     "id": "ID",
     "manager": "Manager",
     "unassigned": "Unassigned",
+    "assign": "Assign",
+    "change": "Change",
+    "remove": "Remove",
+    "noResults": "No results found",
     "filters": {
       "all": "All Areas",
       "active": "Active",
@@ -80,7 +85,7 @@
   "home": {
     "welcome": {
       "title": "Welcome back, Admin 👋",
-      "subtitle": "Here’s what’s happening today in CitiFix platform.",
+      "subtitle": "Here's what's happening today in CitiFix platform.",
       "viewReports": "View Reports",
       "manageUsers": "Manage Users"
     },
@@ -204,6 +209,8 @@
       "loadingMsg": "Loading area dashboard...",
       "backToAreas": "Back to Areas",
       "boundaries": "Boundaries",
+      "selectManager": "Select a Manager",
+      "searchManager": "Search by name or email...",
       "stats": {
         "departments": "Departments",
         "managers": "Managers",
@@ -296,28 +303,34 @@
     },
     "card": {
       "id": "ID",
-      "details": "Details",
-      "pending": "Initialization pending...",
-      "launch": "Launch",
+      "pending": "Pending Setup",
+      "launch": "Expected Launch",
       "tbd": "TBD",
-      "setup": "Setup",
+      "setup": "Complete Setup",
+      "details": "View Details",
       "stats": {
-        "staff": "Staff",
-        "managers": "Managers",
-        "issues": "Issues"
+        "workers": "Workers",
+        "reports": "Reports",
+        "categories": "Categories"
       }
     },
     "details": {
       "unknownStatus": "Unknown",
-      "workersTitle": "Department Workers",
-      "workersSubtitle": "Manage personnel assigned to this department.",
+      "categoriesTitle": "Handled Categories",
+      "emptyCategories": "No categories assigned yet.",
+      "workersTitle": "Department Staff",
+      "workersSubtitle": "Manage individuals assigned to this department.",
       "workersCount": "{count} Workers",
-      "verified": "Verified",
-      "unverified": "Unverified",
-      "age": "Age {0}",
       "emptyWorkers": {
-        "title": "No Workers Assigned",
-        "subtitle": "This department currently has no personnel. Add workers to start managing this team."
+        "title": "No Assigned Staff",
+        "subtitle": "This department doesn't have any staff yet."
+      },
+      "reportsTitle": "Department Reports",
+      "reportsSubtitle": "View all reports assigned to this department.",
+      "reportsCount": "{count} Reports",
+      "emptyReports": {
+        "title": "No Reports Yet",
+        "subtitle": "There are no reports associated with this department."
       },
       "deleteModal": {
         "title": "Delete Department?",
@@ -447,7 +460,7 @@
       "fullName": "Full Name",
       "fullNamePlaceholder": "e.g. Sarah Connor",
       "email": "Email Address",
-      "emailPlaceholder": "e.g. ",
+      "emailPlaceholder": "e.g: manager{'@'}citifix.com",
       "nationalId": "National ID",
       "nationalIdPlaceholder": "14-digit National ID",
       "phone": "Phone Number",
@@ -510,7 +523,7 @@
       "filters": {
         "all": "All Reports",
         "pending": "Pending",
-        "active": "Active",
+        "inProgress": "In Progress",
         "assigned": "Assigned",
         "resolved": "Resolved",
         "rejected": "Rejected"

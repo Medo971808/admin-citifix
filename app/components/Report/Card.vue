@@ -26,10 +26,14 @@ const formatDate = (dateString: string) => {
         <div class="h-44 bg-cover bg-center relative flex items-end p-6"
             :style="`background-image: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(50,50,50,0.9)), url(${report.imagesUrls?.[0] || '/images/img-1.jpg'})`">
 
-            <span :class="['absolute top-4 end-4 text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider backdrop-blur-md shadow-sm ring-1',
+            <span :class="[
+                'absolute top-4 end-4 text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider backdrop-blur-md shadow-sm ring-1',
                 report.status.toLowerCase() === 'resolved' ? 'bg-emerald-500/90 text-white ring-emerald-400/30' :
-                    report.status.toLowerCase() === 'critical' ? 'bg-red-500/90 text-white ring-red-400/30' :
-                        'bg-amber-500/90 text-white ring-amber-400/30']">
+                    report.status.toLowerCase() === 'rejected' ? 'bg-red-500/90 text-white ring-red-400/30' :
+                        report.status.toLowerCase() === 'in progress' ? 'bg-blue-500/90 text-white ring-blue-400/30' :
+                            report.status.toLowerCase() === 'assigned' ? 'bg-indigo-500/90 text-white ring-indigo-400/30' :
+                                'bg-amber-500/90 text-white ring-amber-400/30'
+            ]">
                 {{ report.status }}
             </span>
 

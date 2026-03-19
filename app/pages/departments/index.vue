@@ -214,7 +214,7 @@ onMounted(() => {
                 </div>
             </div>
 
-            <div class="flex bg-white p-1 rounded-xl border border-gray-100 shadow-sm shrink-0 self-end lg:self-auto">
+            <div class="flex bg-white p-1 rounded-lg border border-gray-100 shadow-sm shrink-0 self-end lg:self-auto">
                 <button @click="viewMode = 'grid'" :class="[
                     'p-2 rounded-lg transition-colors',
                     viewMode === 'grid' ? 'bg-gray-100 text-gray-800' : 'text-gray-400 hover:text-gray-600'

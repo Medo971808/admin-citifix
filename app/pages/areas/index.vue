@@ -233,7 +233,7 @@ const triggerSearch = () => {
                 </button>
             </div>
 
-            <div class="flex bg-white p-1 rounded-xl border border-gray-100 shadow-sm shrink-0">
+            <div class="flex bg-white p-1 rounded-lg border border-gray-100 shadow-sm shrink-0">
                 <button @click="viewMode = 'grid'" :class="[
                     'p-2 rounded-lg transition-colors',
                     viewMode === 'grid' ? 'bg-gray-100 text-gray-800' : 'text-gray-400 hover:text-gray-600'

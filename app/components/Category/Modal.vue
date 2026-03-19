@@ -35,26 +35,36 @@ const filteredDepartments = computed(() => {
 
 const isDropdownOpen = ref(false)
 const searchQuery = ref('')
+// ADDED: Flag to track if the user is actively typing a search
+const isTyping = ref(false)
 
-// Filter the dropdown list based on the user's search query
+// Filter the dropdown list based on the user's search query, 
+// BUT only if they are actively typing. Otherwise, show all.
 const searchableDepartments = computed(() => {
-    if (!searchQuery.value) return filteredDepartments.value;
+    if (!searchQuery.value || !isTyping.value) return filteredDepartments.value;
 
     return filteredDepartments.value.filter((dept: any) =>
         dept.name.toLowerCase().includes(searchQuery.value.toLowerCase())
     );
 });
 
-// FIX 1 & 3: Accept the whole 'dept' object, and set the searchQuery to the name
 const selectDepartment = (dept: any) => {
     form.value.departmentId = dept.id;
-    searchQuery.value = dept.name; // Keep the name in the input!
+    isTyping.value = false; // Reset typing flag when an option is selected
+    searchQuery.value = dept.name;
     isDropdownOpen.value = false;
 };
 
-// FIX 2: Watch for modal open to populate the search box with the existing name
+// Handle user typing directly
+const handleInput = () => {
+    isTyping.value = true;
+};
+
 watch(() => props.isOpen, (newVal) => {
     if (newVal) {
+        // Reset typing flag on open
+        isTyping.value = false;
+
         if (props.initialData) {
             const resolvedDeptId = props.initialData.departmentId || currentDepartmentId.value || '';
 
@@ -75,17 +85,16 @@ watch(() => props.isOpen, (newVal) => {
 
         } else {
             form.value = { id: null, name: '', description: '', departmentId: '' };
-            searchQuery.value = ''; // Ensure input is blank for new forms
+            searchQuery.value = '';
         }
     } else {
-        // Reset dropdown state when modal closes
         isDropdownOpen.value = false;
     }
 })
 
-// ADDED: If the user manually deletes the text in the input, remove the stored ID
+// If the user manually deletes the text in the input, remove the stored ID
 watch(searchQuery, (newVal) => {
-    if (!newVal || newVal.trim() === '') {
+    if (isTyping.value && (!newVal || newVal.trim() === '')) {
         form.value.departmentId = '';
     }
 });
@@ -147,7 +156,7 @@ const handleSave = () => {
 
                             <div class="relative w-full">
                                 <input type="text" v-model="searchQuery" @focus="isDropdownOpen = true"
-                                    :placeholder="$t('categories.modal.deptPlaceholder')"
+                                    @input="handleInput" :placeholder="$t('categories.modal.deptPlaceholder')"
                                     class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 hover:bg-white transition-all focus:outline-none focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 text-slate-800 font-medium"
                                     :class="{ 'ring-4 ring-primary-500/10 border-primary-500 bg-white': isDropdownOpen }" />
 
@@ -208,7 +217,7 @@ const handleSave = () => {
                         <button @click="handleSave"
                             class="bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-xl font-bold shadow-md shadow-primary-500/20 transition-all flex items-center gap-2">
                             <span>{{ form.id ? $t('categories.modal.saveChanges') : $t('categories.modal.createCat')
-                                }}</span>
+                            }}</span>
                         </button>
                     </div>
                 </div>

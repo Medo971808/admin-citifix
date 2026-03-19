@@ -6,8 +6,8 @@
   "nav": {
     "dashboard": "لوحة التحكم",
     "areas": "المناطق",
-    "departments": "الإدارات",
-    "categories": "الأقسام",
+    "departments": "الأقسام",
+    "categories": "التصنيفات",
     "reports": "البلاغات",
     "users": "المستخدمين",
     "settings": "الإعدادات"
@@ -55,10 +55,11 @@
     "oops": "عذراً!",
     "back": "رجوع",
     "edit": "تعديل",
+    "clearFilters": "مسح الفلاتر",
     "refresh": "تحديث",
+    "loadMore": "عرض المزيد",
     "delete": "حذف",
     "cancel": "إلغاء",
-    "clearFilters": "مسح الفلاتر",
     "discard": "تجاهل",
     "save": "حفظ",
     "saveChanges": "حفظ التغييرات",
@@ -68,11 +69,15 @@
     "id": "المعرف",
     "manager": "المدير",
     "unassigned": "غير معين",
+    "assign": "تعيين",
+    "change": "تغيير",
+    "remove": "إزالة",
+    "noResults": "لم يتم العثور على نتائج",
     "filters": {
-      "all": "كل المناطق",
+      "all": "جميع المناطق",
       "active": "نشط",
       "inactive": "غير نشط",
-      "planned": "مخطط لها",
+      "planned": "مخطط",
       "maintenance": "صيانة"
     }
   },
@@ -173,51 +178,53 @@
   "areas": {
     "index": {
       "title": "إدارة المناطق",
-      "subtitle": "قم بتهيئة ومراقبة النطاقات المحددة داخل مناطقك النشطة.",
+      "subtitle": "تكوين ومراقبة مناطق محددة داخل المناطق النشطة.",
       "areaCount": "منطقة واحدة | {count} مناطق",
-      "searchPlaceholder": "البحث عن مناطق...",
+      "searchPlaceholder": "البحث في المناطق...",
       "noAreasFound": "لم يتم العثور على مناطق",
-      "tryDifferentSearch": "حاول البحث باستخدام اسم مختلف",
+      "tryDifferentSearch": "حاول البحث باسم مختلف",
       "addNewAreaBtn": "إضافة منطقة جديدة",
-      "defineNewArea": "تحديد منطقة جديدة",
-      "defineNewAreaDesc": "قم بإنشاء نطاق فرعي لتعيين فرق إدارة متخصصة وتتبع المشكلات المحلية.",
+      "defineNewArea": "تعريف منطقة جديدة",
+      "defineNewAreaDesc": "قم بإنشاء منطقة فرعية لتعيين فرق إدارة متخصصة وتتبع المشكلات المحلية.",
       "filters": {
-        "all": "كل المناطق",
+        "all": "جميع المناطق",
         "active": "نشط",
         "inactive": "غير نشط",
-        "planned": "مخطط لها",
+        "planned": "مخطط",
         "maintenance": "صيانة"
       }
     },
     "card": {
       "id": "المعرف",
       "depts": "الأقسام",
-      "reports": "البلاغات",
+      "reports": "التقارير",
       "manager": "المدير",
-      "pending": "بانتظار التهيئة...",
+      "pending": "في انتظار التهيئة...",
       "launchDate": "تاريخ الإطلاق",
       "setup": "إعداد",
       "details": "التفاصيل",
-      "unassigned": "غير معين"
+      "unassigned": "غير متاح"
     },
     "details": {
-      "loadingMsg": "جاري تحميل بيانات المنطقة...",
-      "backToAreas": "العودة للمناطق",
+      "loadingMsg": "جاري تحميل لوحة تحكم المنطقة...",
+      "backToAreas": "العودة إلى المناطق",
       "boundaries": "الحدود",
+      "selectManager": "اختر مديراً",
+      "searchManager": "ابحث بالاسم أو البريد الإلكتروني...",
       "stats": {
-        "departments": "الإدارات",
+        "departments": "الأقسام",
         "managers": "المديرين",
-        "totalReports": "إجمالي البلاغات"
+        "totalReports": "إجمالي التقارير"
       },
       "about": {
         "title": "عن هذه المنطقة",
-        "noDescription": "لا يوجد وصف متاح لهذه المنطقة."
+        "noDescription": "لم يتم تقديم وصف لهذه المنطقة."
       },
       "assignedDepts": {
-        "title": "الإدارات المعينة",
-        "empty": "لا توجد إدارات معينة لهذه المنطقة حتى الآن.",
+        "title": "الأقسام المعينة",
+        "empty": "لم يتم تعيين أقسام لهذه المنطقة بعد.",
         "managerId": "معرف المدير",
-        "workers": "عمال"
+        "workers": "العمال"
       },
       "geography": {
         "title": "الحدود الجغرافية",
@@ -227,8 +234,8 @@
       },
       "deleteModal": {
         "title": "حذف المنطقة؟",
-        "warning": "هل أنت متأكد من رغبتك في الحذف النهائي للمنطقة",
-        "consequence": "؟ هذا الإجراء لا يمكن التراجع عنه وسيحذف كافة الحدود والتعيينات المرتبطة.",
+        "warning": "هل أنت متأكد أنك تريد حذف المنطقة نهائيًا",
+        "consequence": "؟ لا يمكن التراجع عن هذا الإجراء وسيؤدي إلى إزالة جميع الحدود والتعيينات المرتبطة بها.",
         "confirm": "نعم، احذف",
         "deleting": "جاري الحذف..."
       }
@@ -296,28 +303,34 @@
     },
     "card": {
       "id": "المعرف",
-      "details": "التفاصيل",
-      "pending": "بانتظار التهيئة...",
-      "launch": "الإطلاق",
-      "tbd": "قريباً",
-      "setup": "إعداد",
+      "pending": "في انتظار الإعداد",
+      "launch": "الإطلاق المتوقع",
+      "tbd": "يُحدد لاحقاً",
+      "setup": "إكمال الإعداد",
+      "details": "عرض التفاصيل",
       "stats": {
-        "staff": "الموظفين",
-        "managers": "المديرين",
-        "issues": "البلاغات"
+        "workers": "العمال",
+        "reports": "البلاغات",
+        "categories": "التصنيفات"
       }
     },
     "details": {
       "unknownStatus": "غير معروف",
+      "categoriesTitle": "التصنيفات المُدارة",
+      "emptyCategories": "لم يتم تعيين تصنيفات بعد.",
       "workersTitle": "موظفي القسم",
       "workersSubtitle": "إدارة الأفراد المعينين في هذا القسم.",
       "workersCount": "{count} موظفين",
-      "verified": "موثق",
-      "unverified": "غير موثق",
-      "age": "العمر {0}",
       "emptyWorkers": {
         "title": "لا يوجد موظفين معينين",
-        "subtitle": "هذا القسم لا يحتوي على أي موظفين حالياً. أضف موظفين لبدء إدارة هذا الفريق."
+        "subtitle": "هذا القسم لا يحتوي على أي موظفين حالياً."
+      },
+      "reportsTitle": "بلاغات القسم",
+      "reportsSubtitle": "عرض جميع البلاغات المسندة إلى هذا القسم.",
+      "reportsCount": "{count} بلاغات",
+      "emptyReports": {
+        "title": "لا توجد بلاغات بعد",
+        "subtitle": "لا توجد بلاغات مرتبطة بهذا القسم في الوقت الحالي."
       },
       "deleteModal": {
         "title": "حذف القسم؟",
@@ -341,19 +354,19 @@
 
   "categories": {
     "index": {
-      "title": "إدارة الأقسام الفرعية",
+      "title": "إدارة التصنيفات",
       "subtitle": "تصنيف الموارد وإدارة التصنيفات.",
-      "count": "قسم واحد | {count} أقسام",
-      "addNew": "إضافة قسم جديد",
-      "defineNew": "تعريف قسم جديد",
-      "defineNewDesc": "إعداد منطقة فرعية لإدارة الفِرق ومراقبة المشكلات المحلية.",
-      "searchPlaceholder": "البحث عن الفئات بالاسم...",
-      "noCategoriesFound": "لم يتم العثور على فئات",
+      "count": "تصنيف واحد | {count} تصنيفات",
+      "addNew": "إضافة تصنيف جديد",
+      "defineNew": "تعريف تصنيف جديد",
+      "defineNewDesc": "إعداد منطقة لإدارة الفِرق ومراقبة المشكلات المحلية.",
+      "searchPlaceholder": "البحث عن التصنيفات بالاسم...",
+      "noCategoriesFound": "لم يتم العثور على تصنيفات",
       "empty": {
-        "noFilterResults": "لم يتم العثور على أقسام {filter}."
+        "noFilterResults": "لم يتم العثور على تصنيفات {filter}."
       },
       "filters": {
-        "all": "كل الأقسام",
+        "all": "كل التصنيفات",
         "active": "نشط",
         "inactive": "غير نشط"
       }
@@ -367,32 +380,32 @@
       "inactive": "غير نشط"
     },
     "modal": {
-      "titleEdit": "تعديل القسم الفرعي (التصنيف)",
-      "titleAdd": "إضافة قسم فرعي جديد",
-      "nameLabel": "اسم القسم الفرعي",
+      "titleEdit": "تعديل التصنيف",
+      "titleAdd": "إضافة تصنيف جديد",
+      "nameLabel": "اسم التصنيف ",
       "namePlaceholder": "مثال: سنترال بارك الشرقي",
       "descLabel": "الوصف (اختياري)",
       "descPlaceholder": "قم بوصف حدود المنطقة بإيجاز...",
-      "deptLabel": "اختر الإدارة",
-      "deptPlaceholder": "اختر أو ابحث عن إدارة...",
+      "deptLabel": "اختر القسم",
+      "deptPlaceholder": "اختر أو ابحث عن قسم...",
       "noDeptMatch": "لا توجد إدارات تطابق '{0}'",
-      "infoActive": "يتم تعيين الأقسام الفرعية الجديدة إلى {strong} بشكل افتراضي وستكون مرئية لجميع المديرين على الفور.",
+      "infoActive": "يتم تعيين التصنيفات الجديدة إلى {strong} بشكل افتراضي وستكون مرئية لجميع المديرين على الفور.",
       "strongActive": "نشط",
       "saveChanges": "حفظ التغييرات",
-      "createCat": "إنشاء القسم الفرعي"
+      "createCat": "إنشاء التصنيف"
     },
     "details": {
       "unknownStatus": "غير معروف",
       "department": "القسم:",
       "reportsTitle": "البلاغات المرتبطة",
-      "reportsSubtitle": "إدارة جميع المشكلات المسجلة تحت هذا القسم الفرعي.",
+      "reportsSubtitle": "إدارة جميع المشكلات المسجلة تحت هذا التصنيف.",
       "reportsCount": "{count} بلاغات",
       "emptyReports": {
         "title": "لا توجد بلاغات",
-        "subtitle": "هذا القسم الفرعي فارغ حالياً. أي بلاغات جديدة تُسجل تحته ستظهر هنا."
+        "subtitle": "هذا التصنيف فارغ حالياً. أي بلاغات جديدة تُسجل تحته ستظهر هنا."
       },
       "deleteModal": {
-        "title": "حذف القسم الفرعي؟",
+        "title": "حذف التصنيف؟",
         "warning": "هل أنت متأكد من رغبتك في الحذف النهائي",
         "consequence": "؟ هذا الإجراء لا يمكن التراجع عنه.",
         "confirm": "نعم، احذف",
@@ -447,7 +460,7 @@
       "fullName": "الاسم الكامل",
       "fullNamePlaceholder": "مثال: أحمد محمود",
       "email": "البريد الإلكتروني",
-      "emailPlaceholder": "مثال: ",
+      "emailPlaceholder": "مثال: manager{'@'}citifix.com",
       "nationalId": "الرقم القومي",
       "nationalIdPlaceholder": "رقم قومي مكون من 14 رقماً",
       "phone": "رقم الهاتف",
@@ -510,7 +523,7 @@
       "filters": {
         "all": "جميع البلاغات",
         "pending": "قيد الانتظار",
-        "active": "نشط",
+        "inProgress": "قيد التنفيذ",
         "assigned": "مُسند",
         "resolved": "تم الحل",
         "rejected": "مرفوض"
@@ -532,7 +545,7 @@
       "notFound": "البلاغ غير موجود",
       "notFoundDesc": "البلاغ الذي تبحث عنه غير موجود أو تعذر تحميله.",
       "info": "معلومات البلاغ",
-      "category": "الفئة",
+      "category": "التصنيف",
       "department": "القسم",
       "date": "تاريخ الإبلاغ",
       "reporter": "تفاصيل المُبلِّغ",

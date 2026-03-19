@@ -219,11 +219,11 @@ const executeDelete = async () => {
                             class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl font-bold shrink-0">
                             👤
                         </div>
-                        <div>
+                        <NuxtLink :to="`/user_management/${report.userId}`">
                             <p dir="auto" class="text-sm font-bold text-slate-900">{{ report.citizenName }}</p>
                             <p class="text-xs text-slate-500">{{ $t('reports.details.citizenId') }}: #{{
                                 report.citizenId }}</p>
-                        </div>
+                        </NuxtLink>
                     </div>
                 </div>
 
@@ -231,14 +231,14 @@ const executeDelete = async () => {
                     <h3 class="font-bold text-slate-900 mb-4 pb-4 border-b border-slate-100">{{
                         $t('reports.details.location') }}</h3>
                     <div class="space-y-4">
-                        <div v-if="report.areaName">
+                        <NuxtLink v-if="report.areaName" :to="`/areas/${report.areaId}`">
                             <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">{{
                                 $t('nav.areas') }}</p>
                             <p dir="auto"
                                 class="text-sm font-bold text-slate-700 bg-slate-50 px-3 py-2 rounded-lg border border-slate-100 inline-block">
                                 {{ report.areaName }}
                             </p>
-                        </div>
+                        </NuxtLink>
                         <div>
                             <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">{{
                                 $t('reports.details.address') }}</p>

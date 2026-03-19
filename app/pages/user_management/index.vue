@@ -135,18 +135,17 @@
                         </select>
                     </div>
 
-                    <div class="mb-8">
+                    <!-- <div class="mb-8">
                         <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">
                             {{ $t('users.status') }}
                         </h3>
-                        <select
-                            class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none">
-                            <option>{{ $t('users.allStatuses') }}</option>
-                            <option class="text-emerald-700 font-bold">{{ $t('users.active') }}</option>
-                            <option class="text-red-700 font-bold">{{ $t('users.suspended') }}</option>
+                        <select v-model="selectedStatus"
+                            class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <option :value="null">{{ $t('users.allStatuses') }}</option>
+                            <option :value="true" class="text-emerald-700 font-bold">{{ $t('users.active') }}</option>
+                            <option :value="false" class="text-red-700 font-bold">{{ $t('users.suspended') }}</option>
                         </select>
-                    </div>
-
+                    </div> -->
                 </div>
             </aside>
 
@@ -197,11 +196,11 @@
                                 class="absolute right-0 mt-2 w-48 bg-white border border-gray-100 rounded-lg shadow-xl z-30 overflow-hidden">
                                 <button @click="exportToPDF('filtered')"
                                     class="w-full text-start px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-emerald-600 transition-colors border-b border-gray-100">
-                                    {{ $t('users.exportFiltered') || 'Export Filtered Users' }}
+                                    {{ $t('users.exportFiltered') }}
                                 </button>
                                 <button @click="exportToPDF('all')"
                                     class="w-full text-start px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-emerald-600 transition-colors">
-                                    {{ $t('users.exportAll') || 'Export All Users' }}
+                                    {{ $t('users.exportAll') }}
                                 </button>
                             </div>
                         </div>
@@ -221,8 +220,8 @@
                 <div
                     class="bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col">
 
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-start border-collapse whitespace-nowrap">
+                    <div class="overflow-x-auto custom-scrollbar pb-2">
+                        <table class="w-full min-w-[900px] text-start border-collapse whitespace-nowrap">
                             <thead>
                                 <tr class="bg-slate-50/80 border-b border-gray-200">
                                     <th
@@ -245,13 +244,17 @@
                                         class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-start">
                                         {{ $t('users.table.lastActive') }}
                                     </th>
+                                    <th
+                                        class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-start">
+                                        {{ $t('users.table.status') }}
+                                    </th>
                                 </tr>
                             </thead>
 
                             <tbody class="divide-y divide-gray-100/80">
                                 <template v-if="loading">
                                     <tr v-for="_ in 5" :key="`skeleton-${_}`">
-                                        <td colspan="5" class="px-6 py-2">
+                                        <td colspan="6" class="px-6 py-2">
                                             <v-skeleton-loader type="list-item-avatar"
                                                 style="background: transparent;"></v-skeleton-loader>
                                         </td>
@@ -262,11 +265,14 @@
                                     <tr v-for="user in users" :key="user.id"
                                         @click="navigateTo(`/user_management/${user.id}`)"
                                         class="hover:bg-slate-50/60 transition-all duration-200 group cursor-pointer">
+
                                         <td class="px-6 py-4">
                                             <div class="flex items-center gap-3.5">
                                                 <div class="relative">
-                                                    <img :src="user.avatar"
-                                                        class="w-10 h-10 rounded-full border border-gray-200 object-cover group-hover:border-emerald-300 group-hover:ring-2 group-hover:ring-emerald-50 transition-all duration-300" />
+                                                    <div class="w-full">
+                                                        <img :src="user.avatar"
+                                                            class="w-10 h-10 rounded-full border border-gray-200 object-cover group-hover:border-emerald-300 group-hover:ring-2 group-hover:ring-emerald-50 transition-all duration-300" />
+                                                    </div>
                                                 </div>
                                                 <div>
                                                     <div
@@ -289,9 +295,9 @@
                                         </td>
 
                                         <td class="px-6 py-4">
-                                            <div class="text-sm font-bold text-slate-900 leading-none mb-1.5">{{
-                                                user.Area
-                                                }}</div>
+                                            <div class="text-sm font-bold text-slate-900 leading-none mb-1.5">
+                                                {{ user.Area }}
+                                            </div>
                                         </td>
 
                                         <td class="px-6 py-4">
@@ -303,6 +309,18 @@
 
                                         <td class="px-6 py-4 text-xs font-bold text-slate-500">
                                             {{ user.lastActiveDate ? user.lastActiveDate : $t('users.noActivity') }}
+                                        </td>
+
+                                        <td class="px-6 py-4">
+                                            <span :class="[
+                                                'px-3 py-1 rounded-full text-[10px] font-bold border',
+                                                user.isActive !== false
+                                                    ? 'border-emerald-200 text-emerald-700 bg-emerald-50'
+                                                    : 'border-red-200 text-red-700 bg-red-50'
+                                            ]">
+                                                {{ user.isActive !== false ? $t('users.active') : $t('users.suspended')
+                                                }}
+                                            </span>
                                         </td>
                                     </tr>
                                 </template>
@@ -392,7 +410,7 @@
                                     <div class="space-y-2">
                                         <label class="text-sm font-black uppercase tracking-widest text-gray-700">{{
                                             $t('users.modal.phone') }}</label>
-                                        <input v-model="phoneNumber" type="tel"
+                                        <input v-model="phoneNumber" type="text"
                                             :placeholder="$t('users.modal.phonePlaceholder')" :class="[
                                                 'w-full px-4 py-3 bg-gray-50 border rounded-xl text-sm outline-none transition-all',
                                                 phoneNumberError ? 'border-red-500 focus:ring-2 focus:ring-red-200' : 'border-gray-200 focus:ring-2 focus:ring-emerald-500'
@@ -656,28 +674,38 @@ watch([selectedFilters, selectedVerification], () => {
     fetchUsers()
 })
 
-// Add this near your other filter variables
-const clearAllFilters = () => {
-    selectedFilters.value = ''; // Resets role filter
-    selectedVerification.value = null; // Resets verification filter
-    searchQuery.value = ''; // Optional: clears search bar too
+const selectedStatus = ref<boolean | null>(null)
 
+// 2. Add selectedStatus to your watch array!
+watch([selectedFilters, selectedVerification, selectedStatus], () => {
+    currentPage.value = 1
+    fetchUsers()
+})
+
+const clearAllFilters = () => {
+    selectedFilters.value = ''; 
+    selectedVerification.value = null;
+    selectedStatus.value = null; // Add this line!
+    searchQuery.value = '';
+    
     currentPage.value = 1;
     fetchUsers();
 };
 
-// Computed property to only show the button when a filter is active
 const hasActiveFilters = computed(() => {
-    return selectedFilters.value !== '' || selectedVerification.value !== null || searchQuery.value !== '';
+    return selectedFilters.value !== '' || 
+           selectedVerification.value !== null || 
+           selectedStatus.value !== null || // Add this line!
+           searchQuery.value !== '';
 });
 
 const fetchUsers = async () => {
     loading.value = true
 
-    // Pass the searchQuery to the API to filter the actual table results
+    // Pass the parameters to the API
     const res = await getUsers({
         role: selectedFilters.value.toLowerCase(),
-        searchQuery: searchQuery.value, // Added search query
+        searchQuery: searchQuery.value, 
         page: currentPage.value,
         verified: selectedVerification.value !== null ? selectedVerification.value : undefined,
         pageSize: pageSize.value
@@ -698,6 +726,7 @@ const fetchUsers = async () => {
             Area: u.address || "-",
             dept: "-",
             isVerified: u.verified,
+            isActive: u.isActive, // Make sure this is here for the table badge!
             statusColor: u.verified
                 ? "border-emerald-200 text-emerald-700 bg-emerald-50"
                 : "border-yellow-200 text-yellow-700 bg-yellow-50",
@@ -718,10 +747,11 @@ const exportToPDF = async (mode: 'all' | 'filtered') => {
         const roleToFetch = mode === 'all' ? '' : selectedFilters.value.toLowerCase()
         const limit = mode === 'all' ? 100000 : (totalCount.value > 0 ? totalCount.value : 1000)
 
-        // Pass searchQuery here too if you want the PDF to reflect the active search!
+        // UPDATED: Pass all the active filters to the API call if mode is 'filtered'
         const res = await getUsers({
             role: roleToFetch,
             searchQuery: mode === 'all' ? '' : searchQuery.value,
+            verified: mode === 'all' ? undefined : (selectedVerification.value !== null ? selectedVerification.value : undefined),
             page: 1,
             pageSize: limit
         })
@@ -752,13 +782,15 @@ const exportToPDF = async (mode: 'all' | 'filtered') => {
         }
         doc.text(filterText, 14, 35)
 
-        const tableColumns = ["Name", "Email", "Area", "Verification", "Role"]
+        // UPDATED: Added 'Status' to match the new UI table
+        const tableColumns = ["Name", "Email", "Area", "Verification", "Status", "Role"]
 
         const tableRows = res.users.map((u: any) => [
             u.fullName,
             u.email,
             u.address || "-",
             u.verified ? "Verified" : "Unverified",
+            u.isActive !== false ? "Active" : "Inactive", // Evaluates Active/Suspended
             u.role
         ])
 
@@ -767,12 +799,14 @@ const exportToPDF = async (mode: 'all' | 'filtered') => {
             body: tableRows,
             startY: 42,
             theme: 'grid',
+            // UPDATED: Adjusted column widths to accommodate the 6th column
             columnStyles: {
-                0: { cellWidth: 45 },
-                1: { cellWidth: 55 },
-                2: { cellWidth: 35 },
-                3: { cellWidth: 30 },
-                4: { cellWidth: 25 },
+                0: { cellWidth: 40 }, // Name
+                1: { cellWidth: 50 }, // Email
+                2: { cellWidth: 30 }, // Area
+                3: { cellWidth: 25 }, // Verification
+                4: { cellWidth: 22 }, // Status
+                5: { cellWidth: 23 }, // Role
             },
             headStyles: {
                 fillColor: [5, 150, 105],
@@ -780,8 +814,8 @@ const exportToPDF = async (mode: 'all' | 'filtered') => {
                 fontStyle: 'bold'
             },
             styles: {
-                fontSize: 9,
-                cellPadding: 5,
+                fontSize: 7.5, // <--- DECREASED FONT SIZE (was 9)
+                cellPadding: 4, // <--- DECREASED PADDING TO MATCH SMALLER FONT (was 5)
                 textColor: [50, 50, 50]
             },
             alternateRowStyles: {

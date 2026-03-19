@@ -3,7 +3,7 @@ const route = useRoute();
 const router = useRouter();
 const areaId = route.params.id as string;
 
-// Extract ALL necessary functions from the composable
+// Extract ALL necessary functions from the composables
 const {
     getAreaById,
     getAreaDepartments,
@@ -15,6 +15,9 @@ const {
     updateAreaStatus,
     updateDepartmentStatus
 } = useAdminArea();
+
+// NEW: Import Manager assignments
+const { assignAreaToManager, unassignAreaFromManager } = useAdminManager();
 
 // State
 const isLoading = ref(true);
@@ -28,8 +31,6 @@ const stats = ref({
     departments: 0
 });
 
-// Modal State
-
 // Status Badge Styling map
 const statusColorMap: Record<string, string> = {
     ACTIVE: 'bg-emerald-100 text-emerald-700 border-emerald-200',
@@ -41,19 +42,16 @@ const statusColorMap: Record<string, string> = {
 const { t } = useI18n()
 const availableAreaStatuses = ['Active', 'Inactive', 'Planned', 'Maintenance'];
 
-// Map them into objects for the select component
 const statusOptions = computed(() => availableAreaStatuses.map(status => ({
     title: t(`areas.index.filters.${status.toLowerCase()}`),
     value: status
 })));
 
 const changeAreaStatus = async (newStatus: string) => {
-    // newStatus will now correctly be 'Active', 'Inactive', etc.
     const res = await updateAreaStatus(areaId, { status: newStatus });
     if (res.success) {
         area.value.status = newStatus;
     } else {
-        // You should probably use a translated snackbar here too!
         alert(t('common.oops'));
     }
 };
@@ -68,7 +66,6 @@ const fetchAllData = async () => {
     isLoading.value = true;
     errorMessage.value = null;
 
-    // 1. Fetch main area details first (if this fails, no need to fetch the rest)
     const areaRes = await getAreaById(areaId);
     if (!areaRes.success || !areaRes.area) {
         errorMessage.value = "We couldn't load the details for this area. It might not exist.";
@@ -77,9 +74,8 @@ const fetchAllData = async () => {
     }
     area.value = areaRes.area;
 
-    // 2. Fetch all secondary data in parallel for speed
     const [deptRes, reportsRes, managersRes, deptCountRes] = await Promise.all([
-        getAreaDepartments(areaId, 1, 100), // Assuming we want up to 100 depts on this view
+        getAreaDepartments(areaId, 1, 100),
         getAreaReportsCount(areaId),
         getAreaManagersCount(areaId),
         getAreaDepartmentsCount(areaId)
@@ -95,9 +91,8 @@ const fetchAllData = async () => {
 
 onMounted(() => { fetchAllData() });
 
-// --- ACTIONS ---
+// --- AREA ACTIONS ---
 
-// Handle Save from Edit Modal (PUT)
 const handleSaveEdit = async (updatedData: any) => {
     const res = await editAreaById({
         id: areaId,
@@ -105,31 +100,26 @@ const handleSaveEdit = async (updatedData: any) => {
         description: updatedData.description
     });
     if (res.success) {
-        await fetchAllData(); // Refresh data
+        await fetchAllData();
     } else {
         alert("Failed to update area.");
     }
 };
 
-// Handle Area Deletion (DELETE)
 const isEditModalOpen = ref(false);
 const isDeleteModalOpen = ref(false);
 const isDeleting = ref(false);
 
-// ... (keep your fetchAllData and handleSaveEdit functions) ...
-
-// Handle Area Deletion Prompt
 const promptDeleteArea = () => {
     isDeleteModalOpen.value = true;
 };
 
-// Execute Actual Deletion
 const executeDeleteArea = async () => {
     isDeleting.value = true;
     const res = await deleteAreaById(areaId);
 
     if (res.success) {
-        router.push('/areas'); // Redirect to list on success
+        router.push('/areas');
     } else {
         alert("Failed to delete area.");
         isDeleting.value = false;
@@ -137,7 +127,6 @@ const executeDeleteArea = async () => {
     }
 };
 
-// Handle Department Status Toggle (PATCH)
 const toggleDepartmentStatus = async (dept: any) => {
     const newStatus = dept.status === 'Active' ? 'Inactive' : 'Active';
     const res = await updateDepartmentStatus(areaId, dept.departmentId, { status: newStatus });
@@ -148,6 +137,82 @@ const toggleDepartmentStatus = async (dept: any) => {
         alert("Failed to update department status.");
     }
 };
+
+// --- NEW: MANAGER ASSIGNMENT LOGIC ---
+const isManagerModalOpen = ref(false);
+const isAssigningManager = ref(false);
+const isUnassigningManager = ref(false);
+const managerSearchQuery = ref('');
+const availableManagers = ref<any[]>([]);
+
+const filteredManagers = computed(() => {
+    if (!managerSearchQuery.value) return availableManagers.value;
+    return availableManagers.value.filter(m =>
+        m.fullName?.toLowerCase().includes(managerSearchQuery.value.toLowerCase()) ||
+        m.email?.toLowerCase().includes(managerSearchQuery.value.toLowerCase())
+    );
+});
+
+const { getUsers, getUserById } = useAdminUsers();
+
+const isFetchingManagers = ref(false);
+
+const openManagerModal = async () => {
+    isManagerModalOpen.value = true;
+    managerSearchQuery.value = '';
+    isFetchingManagers.value = true;
+
+    try {
+        const res = await getUsers({
+            role: 'manager',
+        });
+
+        if (res.success && res.users) {
+            availableManagers.value = res.users.map((u: any) => ({
+                id: u.id,
+                fullName: u.fullName,
+                email: u.email,
+            }));
+        } else {
+            console.error("Failed to fetch managers:", res.err);
+            availableManagers.value = [];
+        }
+    } catch (error) {
+        console.error("Error fetching managers:", error);
+        availableManagers.value = [];
+    } finally {
+        isFetchingManagers.value = false;
+    }
+};
+
+const executeAssignManager = async (manager: any) => {
+    isAssigningManager.value = true;
+    const res = await assignAreaToManager(manager.id, areaId);
+
+    if (res.success) {
+        area.value.managerId = manager.id;
+        area.value.managerName = manager.fullName;
+        isManagerModalOpen.value = false;
+    } else {
+        alert(res.message || "Failed to assign manager.");
+    }
+    isAssigningManager.value = false;
+};
+
+const executeUnassignManager = async () => {
+    if (!area.value.managerId) return;
+
+    isUnassigningManager.value = true;
+    const res = await unassignAreaFromManager(area.value.managerId, areaId);
+
+    if (res.success) {
+        area.value.managerId = null;
+        area.value.managerName = null;
+    } else {
+        alert(res.message || "Failed to unassign manager.");
+    }
+    isUnassigningManager.value = false;
+};
 </script>
 
 <template>
@@ -156,9 +221,9 @@ const toggleDepartmentStatus = async (dept: any) => {
         <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
             <NuxtLink to="/">{{ $t('common.home') }}</NuxtLink>
             <span class="mx-1">></span>
-                    <NuxtLink to="/areas">{{ $t('nav.areas') }}</NuxtLink>
-                    <span class="mx-1">></span>
-                            <span class="text-emerald-600 pointer-events-none">{{ area?.name }}</span>
+            <NuxtLink to="/areas">{{ $t('nav.areas') }}</NuxtLink>
+            <span class="mx-1">></span>
+            <span class="text-emerald-600 pointer-events-none">{{ area?.name }}</span>
         </div>
 
         <div v-if="isLoading" class="flex flex-col items-center justify-center h-[60vh] gap-4">
@@ -200,19 +265,45 @@ const toggleDepartmentStatus = async (dept: any) => {
                                 </template>
                             </v-select>
                         </div>
-                        <p class="text-sm font-mono text-gray-500 flex items-center gap-2 flex-wrap">
+
+                        <div class="text-sm font-mono text-gray-500 flex items-center gap-2 flex-wrap mt-1">
                             <span>{{ $t('common.id') }}: {{ area.id }}</span>
                             <span class="w-1 h-1 rounded-full bg-gray-300 hidden md:block"></span>
-                            <span>{{ $t('common.manager') }}: <strong class="text-slate-700">{{ area.managerName ||
-                                $t('common.unassigned') }}</strong></span>
-                        </p>
+
+                            <div
+                                class="flex items-center gap-2 bg-slate-50 px-2 py-0.5 rounded-lg border border-slate-100">
+                                <span>{{ $t('common.manager') }}:
+                                    <strong :class="area.managerId ? 'text-primary-700' : 'text-slate-400'">
+                                        {{ area.managerName || $t('common.unassigned') }}
+                                    </strong>
+                                </span>
+
+                                <div class="flex items-center gap-1 border-l border-slate-200 pl-2 ml-1">
+                                    <button v-if="!area.managerId" @click="openManagerModal"
+                                        class="text-[10px] font-bold uppercase tracking-wider bg-primary-50 text-primary-600 px-2 py-1 rounded hover:bg-primary-100 transition-colors">
+                                        {{ $t('common.assign') }}
+                                    </button>
+
+                                    <template v-else>
+                                        <button @click="openManagerModal"
+                                            class="text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-1 rounded hover:bg-slate-200 transition-colors">
+                                            {{ $t('common.change') }}
+                                        </button>
+                                        <button @click="executeUnassignManager" :disabled="isUnassigningManager"
+                                            class="text-[10px] font-bold uppercase tracking-wider bg-red-50 text-red-600 px-2 py-1 rounded hover:bg-red-100 transition-colors disabled:opacity-50">
+                                            {{ isUnassigningManager ? '...' : $t('common.remove') }}
+                                        </button>
+                                    </template>
+                                </div>
+                            </div>
+                        </div>
                     </div>
                 </div>
 
                 <div class="flex items-center gap-3 shrink-0">
-                    <button @click="promptDeleteArea" :title="$t('common.delete')"
-                        class="w-10 h-10 flex items-center justify-center rounded-xl border border-red-100 bg-red-50 text-red-500 hover:bg-red-500 hover:text-white transition-colors">
-                        <v-icon icon="mdi-delete"></v-icon>
+                    <button @click="promptDeleteArea"
+                        class="px-5 py-2.5 text-sm font-bold bg-red-50 text-red-600 rounded-xl hover:bg-red-100 transition-all flex items-center gap-2">
+                        <span><v-icon icon="mdi-delete"></v-icon></span> {{ $t('common.delete') }}
                     </button>
                     <button @click="isEditModalOpen = true"
                         class="px-5 py-2.5 rounded-xl border border-gray-200 text-white font-bold bg-[#1e293b] hover:bg-[#274679] hover:border-gray-300 transition-all shadow-sm flex items-center gap-2">
@@ -237,7 +328,8 @@ const toggleDepartmentStatus = async (dept: any) => {
                 <div class="bg-white p-5 rounded-2xl shadow-sm border border-gray-100 flex items-center gap-4">
                     <div
                         class="w-12 h-12 rounded-xl bg-purple-50 text-purple-500 flex items-center justify-center text-xl">
-                        👨‍💼</div>
+                        👨‍💼
+                    </div>
                     <div>
                         <p class="text-sm text-gray-500 font-medium">{{ $t('areas.details.stats.managers') }}</p>
                         <p class="text-2xl font-black text-slate-800">{{ stats.managers }}</p>
@@ -268,7 +360,8 @@ const toggleDepartmentStatus = async (dept: any) => {
                             <h2 class="text-lg font-bold text-slate-800">{{ $t('areas.details.assignedDepts.title') }}
                             </h2>
                             <span class="bg-gray-100 text-gray-600 px-2 py-1 rounded-md text-xs font-bold">{{
-                                departments.length }} {{ $t('common.total') }}</span>
+                                departments.length }}
+                                {{ $t('common.total') }}</span>
                         </div>
 
                         <div class="divide-y divide-gray-50">
@@ -294,7 +387,8 @@ const toggleDepartmentStatus = async (dept: any) => {
 
                                 <div class="flex items-center gap-3">
                                     <span class="text-xs font-bold text-gray-400 uppercase">{{ dept.workers?.length || 0
-                                    }} {{ $t('areas.details.assignedDepts.workers') }}</span>
+                                        }} {{
+                                            $t('areas.details.assignedDepts.workers') }}</span>
                                     <div class="flex -space-x-2">
                                         <div v-for="worker in dept.workers?.slice(0, 3)" :key="worker.workerId"
                                             class="w-8 h-8 rounded-full border-2 border-white bg-gray-200 overflow-hidden"
@@ -321,8 +415,8 @@ const toggleDepartmentStatus = async (dept: any) => {
                         <h2 class="text-lg font-bold text-slate-800 mb-1">{{ $t('areas.details.geography.title') }}</h2>
                         <p class="text-sm text-gray-500 mb-4">
                             {{ $t('areas.details.geography.definedBy') }} <strong class="text-slate-700">{{
-                                area.coordinates?.length || 0 }}</strong> {{
-                                    $t('areas.details.geography.coordinatePoints') }}
+                                area.coordinates?.length
+                                || 0 }}</strong> {{ $t('areas.details.geography.coordinatePoints') }}
                         </p>
                         <NuxtLink :to="`/areas/${area.id}/set-coordinates`"
                             class="w-full block text-center bg-gray-50 hover:bg-gray-100 text-slate-700 font-bold py-2.5 rounded-xl transition-colors border border-gray-200">
@@ -331,12 +425,25 @@ const toggleDepartmentStatus = async (dept: any) => {
                     </div>
                 </div>
             </div>
+
+            <button v-if="!area.managerId" @click="openManagerModal"
+                class="w-full bg-white rounded-2xl p-4 flex items-center justify-center gap-3 border-2 border-dashed border-slate-200 shadow-sm hover:shadow-md hover:border-primary-300 hover:bg-primary-50/30 transition-all duration-300 group">
+                <div
+                    class="w-10 h-10 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-primary-100 transition-colors">
+                    <span class="text-xl text-slate-400 group-hover:text-primary-600">+</span>
+                </div>
+                <span class="font-bold text-slate-600 group-hover:text-primary-700">
+                    {{ $t('common.assign') }} {{ $t('common.manager') }}
+                </span>
+            </button>
+
         </div>
 
         <AreaModal :is-open="isEditModalOpen" :area-data="area" @close="isEditModalOpen = false"
             @save="handleSaveEdit" />
 
         <Teleport to="body">
+
             <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="opacity-0 translate-y-4"
                 enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-200 ease-in"
                 leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-4">
@@ -354,7 +461,7 @@ const toggleDepartmentStatus = async (dept: any) => {
                         </h3>
                         <p class="text-sm text-gray-500 leading-relaxed mb-8">
                             {{ $t('areas.details.deleteModal.warning') }} <strong class="text-slate-700">{{ area.name
-                            }}</strong>{{ $t('areas.details.deleteModal.consequence') }}
+                                }}</strong>{{ $t('areas.details.deleteModal.consequence') }}
                         </p>
 
                         <div class="flex items-center gap-3 w-full">
@@ -371,7 +478,70 @@ const toggleDepartmentStatus = async (dept: any) => {
                             </button>
                         </div>
                     </div>
+                </div>
+            </Transition>
 
+            <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="opacity-0 scale-95"
+                enter-to-class="opacity-100 scale-100" leave-active-class="transition duration-200 ease-in"
+                leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
+
+                <div v-if="isManagerModalOpen" @click.self="isManagerModalOpen = false"
+                    class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+
+                    <div
+                        class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all border border-slate-100 flex flex-col max-h-[80vh]">
+
+                        <div
+                            class="px-6 py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0">
+                            <h3 class="text-xl font-bold text-slate-800 tracking-tight">
+                                {{ $t('areas.details.selectManager') }}
+                            </h3>
+                            <button @click="isManagerModalOpen = false"
+                                class="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition-colors">
+                                <span class="text-xl">&times;</span>
+                            </button>
+                        </div>
+
+                        <div class="p-6 pb-2 shrink-0">
+                            <input v-model="managerSearchQuery" type="text"
+                                :placeholder="$t('areas.details.searchManager')"
+                                class="w-full px-4 py-3 rounded-xl border border-slate-200 bg-slate-50 focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all placeholder:text-slate-400 font-medium text-slate-800" />
+                        </div>
+
+                        <div class="overflow-y-auto p-6 pt-2 flex-grow custom-scrollbar">
+                            <div v-if="isFetchingManagers" class="flex flex-col items-center justify-center py-10">
+                                <span
+                                    class="w-8 h-8 border-4 border-slate-200 border-t-primary-500 rounded-full animate-spin mb-3"></span>
+                                <p class="text-sm text-slate-500 font-medium">{{ $t('common.loading') }}</p>
+                            </div>
+
+                            <div v-else class="space-y-2">
+                                <button v-for="manager in filteredManagers" :key="manager.id"
+                                    @click="executeAssignManager(manager)" :disabled="isAssigningManager"
+                                    class="w-full text-start p-3 rounded-xl border border-slate-100 hover:border-primary-200 hover:bg-primary-50/50 transition-all flex items-center gap-4 group disabled:opacity-50 disabled:cursor-not-allowed">
+                                    <img :src="manager.avatar || '/images/users.png'"
+                                        class="w-10 h-10 rounded-full border border-slate-200 object-cover" />
+                                    <div class="flex-1 min-w-0">
+                                        <p class="font-bold text-slate-800 group-hover:text-primary-700 truncate">{{
+                                            manager.fullName }}</p>
+                                        <p class="text-xs text-slate-500 truncate">{{ manager.email }}</p>
+                                    </div>
+                                    <div
+                                        class="w-6 h-6 rounded-full bg-slate-100 text-slate-400 group-hover:bg-primary-100 group-hover:text-primary-600 flex items-center justify-center transition-colors shrink-0">
+                                        <span v-if="isAssigningManager && area.managerId === manager.id"
+                                            class="w-3 h-3 border-2 border-current border-t-transparent rounded-full animate-spin"></span>
+                                        <span v-else class="rtl:rotate-180">→</span>
+                                    </div>
+                                </button>
+
+                                <div v-if="filteredManagers.length === 0" class="text-center py-10">
+                                    <span class="text-3xl opacity-50 mb-2 block">🔍</span>
+                                    <p class="text-slate-500 text-sm font-bold">{{ $t('common.noResults') }}</p>
+                                </div>
+                            </div>
+                        </div>
+
+                    </div>
                 </div>
             </Transition>
         </Teleport>
@@ -379,15 +549,12 @@ const toggleDepartmentStatus = async (dept: any) => {
 </template>
 
 <style scoped>
-/* Target the internal Vuetify input to force your pill shape */
 :deep(.custom-status-pill .v-field) {
-    /* This creates the rounded-xl look */
     font-size: 11px !important;
     font-weight: 700 !important;
     text-transform: uppercase;
     letter-spacing: 0.05em;
     min-height: 28px !important;
-    /* Adjust height to match your py-1 */
     display: flex;
     align-items: center;
 }
@@ -397,5 +564,22 @@ const toggleDepartmentStatus = async (dept: any) => {
     padding-bottom: 0 !important;
     min-height: 28px !important;
     justify-content: center;
+}
+
+.custom-scrollbar::-webkit-scrollbar {
+    width: 6px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb {
+    background: #cbd5e1;
+    border-radius: 10px;
+}
+
+.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+    background: #94a3b8;
 }
 </style>

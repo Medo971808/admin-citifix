@@ -1,11 +1,3 @@
-export interface CreateManagerInput {
-  nationalId: string;
-  fullName: string;
-  email: string;
-  phoneNumber: string;
-  address: string;
-}
-
 export const useAdminUsers = () => {
   const accessToken = useCookie<string | undefined | null>("accessToken", {
     secure: true,

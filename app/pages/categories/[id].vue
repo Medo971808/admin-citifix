@@ -6,17 +6,15 @@ definePageMeta({
 })
 
 const { getDepartmentsList } = useAdminDepartment()
-// ADDED: updateCategoryStatus
 const { getCategoryById, editCategoryById, deleteCategoryById, updateCategoryStatus } = useAdminCategory()
-
-const formatCoord = (num: number) => {
-    return Math.round(num * 100000) / 100000;
-};
 
 const categoryStore = ref<any>([])
 const departmentsStore = useState<any>("departmentsItems", () => [])
 
 const loading = ref(false)
+
+// --- View State for Reports ---
+const viewMode = ref<'grid' | 'list'>('grid')
 
 const loadCategoryDetails = async () => {
     loading.value = true
@@ -111,9 +109,9 @@ const executeDeleteCategory = async () => {
                 <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
                     <NuxtLink to="/">{{ $t('common.home') }}</NuxtLink>
                     <span class="mx-1">></span>
-                            <NuxtLink to="/categories">{{ $t('nav.categories') }}</NuxtLink>
-                            <span class="mx-1">></span>
-                                    <span class="text-emerald-600 pointer-events-none">{{ categoryStore?.name }}</span>
+                    <NuxtLink to="/categories">{{ $t('nav.categories') }}</NuxtLink>
+                    <span class="mx-1">></span>
+                    <span class="text-emerald-600 pointer-events-none">{{ categoryStore?.name }}</span>
                 </div>
             </div>
 
@@ -185,58 +183,54 @@ const executeDeleteCategory = async () => {
                     <p class="text-sm text-slate-500 mt-1">{{ $t('categories.details.reportsSubtitle') }}</p>
                 </div>
 
-                <div style="background-color: rgb(50, 50, 50)"
-                    class="text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
-                    <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                    {{ $t('categories.details.reportsCount', { count: categoryStore?.reports?.length || 0 }) }}
+                <div class="flex items-center gap-4">
+                    <div style="background-color: rgb(50, 50, 50)"
+                        class="text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
+                        {{ $t('categories.details.reportsCount', { count: categoryStore?.reports?.length || 0 }) }}
+                    </div>
+
+                    <div class="flex bg-white p-1 rounded-lg border border-gray-100 shadow-sm shrink-0">
+                        <button @click="viewMode = 'grid'" :class="[
+                            'p-2 rounded-lg transition-colors',
+                            viewMode === 'grid' ? 'bg-gray-100 text-gray-800' : 'text-gray-400 hover:text-gray-600'
+                        ]" title="Grid View">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2V6zM14 6a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2V6zM4 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2H6a2 2 0 01-2-2v-2zM14 16a2 2 0 012-2h2a2 2 0 012 2v2a2 2 0 01-2 2h-2a2 2 0 01-2-2v-2z" />
+                            </svg>
+                        </button>
+                        <button @click="viewMode = 'list'" :class="[
+                            'p-2 rounded-lg transition-colors',
+                            viewMode === 'list' ? 'bg-gray-100 text-gray-800' : 'text-gray-400 hover:text-gray-600'
+                        ]" title="List View">
+                            <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 6h16M4 12h16M4 18h16" />
+                            </svg>
+                        </button>
+                    </div>
                 </div>
             </div>
 
-            <div v-if="loading" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <v-skeleton-loader type="card" v-for="_ in 6" :key="_" class="rounded-2xl"
+            <div v-if="loading"
+                :class="viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6' : 'flex flex-col gap-4 mb-10'">
+                <v-skeleton-loader v-for="_ in 6" :key="_"
+                    :type="viewMode === 'grid' ? 'card' : 'list-item-avatar-two-line'" class="rounded-3xl"
                     style="background: transparent;"></v-skeleton-loader>
             </div>
 
-            <div v-else-if="categoryStore?.reports?.length"
-                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                <div v-for="report in categoryStore.reports" :key="report.id" style="background-color: rgb(50, 50, 50)"
-                    class="group flex flex-col text-white p-6 rounded-2xl border border-slate-200/60 shadow-sm hover:shadow-xl hover:border-blue-200 transition-all duration-300 h-full">
-
-                    <div class="flex items-start gap-4 mb-5">
-                        <img :src="report.imagesUrls?.[0] || '/images/img-1.jpg'"
-                            class="w-16 h-16 rounded-2xl object-cover shadow-sm group-hover:scale-105 transition-transform duration-300 shrink-0 border border-slate-100" />
-
-                        <div class="flex-1 min-w-0">
-                            <h3 class="font-bold text-lg truncate group-hover:text-blue-600 transition-colors">
-                                {{ report.title }}
-                            </h3>
-                            <p class="text-[11px] uppercase font-bold tracking-wider mt-1 truncate">
-                                {{ report.areaName }} • {{ report.location }}
-                            </p>
-                        </div>
-                    </div>
-
-                    <p class="text-sm leading-relaxed line-clamp-3 mb-6 flex-grow">
-                        {{ report.description }}
-                    </p>
-
-                    <div class="pt-4 border-t border-slate-100 flex items-center justify-between mt-auto">
-                        <div class="flex items-center gap-2 bg-slate-50 px-3 py-1.5 rounded-lg border border-slate-100">
-                            <span class="text-blue-500 text-sm">📍</span>
-                            <div class="text-[11px] font-mono text-slate-500 font-medium">
-                                {{ formatCoord(report.latitude) }}, {{ formatCoord(report.longitude) }}
-                            </div>
-                        </div>
-
-                        <div
-                            class="w-8 h-8 rounded-full bg-slate-50 flex items-center justify-center group-hover:bg-blue-50 transition-colors">
-                            <span
-                                class="text-slate-400 group-hover:text-blue-500 transition-colors rtl:rotate-180">→</span>
-                        </div>
-                    </div>
-
+            <template v-else-if="categoryStore?.reports?.length">
+                <div v-if="viewMode === 'grid'"
+                    class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8 mb-10 stagger-grid">
+                    <ReportCard v-for="report in categoryStore.reports" :key="`grid-${report.id}`" :report="report" />
                 </div>
-            </div>
+
+                <div v-else class="flex flex-col gap-4 mb-10 stagger-grid">
+                    <ReportListItem v-for="report in categoryStore.reports" :key="`list-${report.id}`"
+                        :report="report" />
+                </div>
+            </template>
 
             <div v-else style="background-color: rgb(50, 50, 50)"
                 class="flex flex-col items-center text-white justify-center py-24 text-center rounded-3xl">
@@ -270,7 +264,7 @@ const executeDeleteCategory = async () => {
                         </div>
 
                         <h3 class="text-2xl font-bold text-slate-800 mb-2">{{ $t('categories.details.deleteModal.title')
-                            }}</h3>
+                        }}</h3>
                         <p class="text-sm text-gray-500 leading-relaxed mb-8">
                             {{ $t('categories.details.deleteModal.warning') }} <strong class="text-slate-700">{{
                                 categoryStore.name }}</strong>{{ $t('categories.details.deleteModal.consequence') }}
@@ -296,3 +290,34 @@ const executeDeleteCategory = async () => {
         </Teleport>
     </div>
 </template>
+
+<style scoped>
+.stagger-grid>* {
+    animation: slideUp 0.4s ease-out forwards;
+    opacity: 0;
+}
+
+.stagger-grid>*:nth-child(1) {
+    animation-delay: 0.05s;
+}
+
+.stagger-grid>*:nth-child(2) {
+    animation-delay: 0.1s;
+}
+
+.stagger-grid>*:nth-child(3) {
+    animation-delay: 0.15s;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(10px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+</style>
