@@ -153,7 +153,7 @@ const filteredManagers = computed(() => {
     );
 });
 
-const { getUsers, getUserById } = useAdminUsers();
+const { getUsers } = useAdminUsers();
 
 const isFetchingManagers = ref(false);
 
@@ -169,7 +169,7 @@ const openManagerModal = async () => {
 
         if (res.success && res.users) {
             availableManagers.value = res.users.map((u: any) => ({
-                id: u.id,
+                id: u.userId,
                 fullName: u.fullName,
                 email: u.email,
             }));
@@ -370,7 +370,8 @@ const executeUnassignManager = async () => {
                             </div>
 
                             <div v-for="dept in departments" :key="dept.departmentId"
-                                class="p-5 hover:bg-gray-50 transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                                @click="navigateTo(`/departments/${dept.departmentId}`)"
+                                class="p-5 hover:bg-gray-50 cursor-pointer transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4">
                                 <div>
                                     <div class="flex items-center gap-3 mb-1">
                                         <h3 class="font-bold text-slate-800">{{ dept.departmentName }}</h3>

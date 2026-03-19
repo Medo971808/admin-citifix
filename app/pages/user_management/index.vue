@@ -135,17 +135,17 @@
                         </select>
                     </div>
 
-                    <!-- <div class="mb-8">
+                    <div class="mb-8">
                         <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">
                             {{ $t('users.status') }}
                         </h3>
                         <select v-model="selectedStatus"
                             class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 focus:ring-2 focus:ring-emerald-500 outline-none">
                             <option :value="null">{{ $t('users.allStatuses') }}</option>
-                            <option :value="true" class="text-emerald-700 font-bold">{{ $t('users.active') }}</option>
-                            <option :value="false" class="text-red-700 font-bold">{{ $t('users.suspended') }}</option>
+                            <option value="active" class="text-emerald-700 font-bold">{{ $t('users.active') }}</option>
+                            <option value="inactive" class="text-red-700 font-bold">{{ $t('users.suspended') }}</option>
                         </select>
-                    </div> -->
+                    </div>
                 </div>
             </aside>
 
@@ -221,11 +221,11 @@
                     class="bg-white border border-gray-200 rounded-2xl shadow-sm hover:shadow-md transition-shadow duration-300 flex flex-col">
 
                     <div class="overflow-x-auto custom-scrollbar pb-2">
-                        <table class="w-full min-w-[900px] text-start border-collapse whitespace-nowrap">
+                        <table class="w-full table-auto text-start border-collapse whitespace-nowrap">
                             <thead>
                                 <tr class="bg-slate-50/80 border-b border-gray-200">
                                     <th
-                                        class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-start">
+                                        class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-start w-max">
                                         {{ $t('users.table.user') }}
                                     </th>
                                     <th
@@ -266,15 +266,15 @@
                                         @click="navigateTo(`/user_management/${user.id}`)"
                                         class="hover:bg-slate-50/60 transition-all duration-200 group cursor-pointer">
 
-                                        <td class="px-6 py-4">
+                                        <td class="px-6 py-4 w-max min-w-max">
                                             <div class="flex items-center gap-3.5">
-                                                <div class="relative">
+                                                <div class="relative shrink-0">
                                                     <div class="w-full">
                                                         <img :src="user.avatar"
                                                             class="w-10 h-10 rounded-full border border-gray-200 object-cover group-hover:border-emerald-300 group-hover:ring-2 group-hover:ring-emerald-50 transition-all duration-300" />
                                                     </div>
                                                 </div>
-                                                <div>
+                                                <div class="min-w-max">
                                                     <div
                                                         class="text-sm font-bold text-slate-900 leading-none mb-1.5 group-hover:text-emerald-600 transition-colors">
                                                         {{ user.name }}
@@ -313,7 +313,7 @@
 
                                         <td class="px-6 py-4">
                                             <span :class="[
-                                                'px-3 py-1 rounded-full text-[10px] font-bold border',
+                                                'px-3 py-1 rounded-full text-[10px] font-bold border w-max',
                                                 user.isActive !== false
                                                     ? 'border-emerald-200 text-emerald-700 bg-emerald-50'
                                                     : 'border-red-200 text-red-700 bg-red-50'
@@ -674,7 +674,7 @@ watch([selectedFilters, selectedVerification], () => {
     fetchUsers()
 })
 
-const selectedStatus = ref<boolean | null>(null)
+const selectedStatus = ref<any>(null)
 
 // 2. Add selectedStatus to your watch array!
 watch([selectedFilters, selectedVerification, selectedStatus], () => {
@@ -683,20 +683,20 @@ watch([selectedFilters, selectedVerification, selectedStatus], () => {
 })
 
 const clearAllFilters = () => {
-    selectedFilters.value = ''; 
+    selectedFilters.value = '';
     selectedVerification.value = null;
     selectedStatus.value = null; // Add this line!
     searchQuery.value = '';
-    
+
     currentPage.value = 1;
     fetchUsers();
 };
 
 const hasActiveFilters = computed(() => {
-    return selectedFilters.value !== '' || 
-           selectedVerification.value !== null || 
-           selectedStatus.value !== null || // Add this line!
-           searchQuery.value !== '';
+    return selectedFilters.value !== '' ||
+        selectedVerification.value !== null ||
+        selectedStatus.value !== null || // Add this line!
+        searchQuery.value !== '';
 });
 
 const fetchUsers = async () => {
@@ -705,9 +705,10 @@ const fetchUsers = async () => {
     // Pass the parameters to the API
     const res = await getUsers({
         role: selectedFilters.value.toLowerCase(),
-        searchQuery: searchQuery.value, 
+        searchQuery: searchQuery.value,
         page: currentPage.value,
         verified: selectedVerification.value !== null ? selectedVerification.value : undefined,
+        status: selectedStatus.value !== null ? selectedStatus.value : undefined,
         pageSize: pageSize.value
     })
 
@@ -752,6 +753,7 @@ const exportToPDF = async (mode: 'all' | 'filtered') => {
             role: roleToFetch,
             searchQuery: mode === 'all' ? '' : searchQuery.value,
             verified: mode === 'all' ? undefined : (selectedVerification.value !== null ? selectedVerification.value : undefined),
+            status: mode === 'all' ? undefined : (selectedStatus.value !== null ? selectedStatus.value : undefined),
             page: 1,
             pageSize: limit
         })

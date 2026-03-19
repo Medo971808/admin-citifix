@@ -153,8 +153,8 @@ const executeDeleteCategory = async () => {
                             {{ categoryStore.description }}
                         </p>
 
-                        <div
-                            class="inline-flex items-center gap-2 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-xl">
+                        <div @click="navigateTo(`/departments/${categoryStore.departmentId}`)"
+                            class="inline-flex cursor-pointer items-center gap-2 px-3 py-1.5 bg-blue-50 border border-blue-100 rounded-xl">
                             <span class="text-xs text-blue-400 uppercase font-bold tracking-wider">{{
                                 $t('categories.details.department') }}</span>
                             <span class="text-sm font-bold text-blue-700">{{ categoryStore.departmentName }}</span>

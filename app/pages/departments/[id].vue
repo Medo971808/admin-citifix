@@ -158,8 +158,8 @@ const toggleDepartmentStatus = async (dept: any) => {
                                 0 }})
                             </h3>
                             <div v-if="department.handledCategories?.length" class="flex flex-wrap gap-2">
-                                <span v-for="cat in department.handledCategories" :key="cat.id"
-                                    class="px-3 py-1.5 bg-blue-500/20 text-blue-200 border border-blue-500/30 rounded-xl text-xs font-bold">
+                                <span v-for="cat in department.handledCategories" :key="cat.id" @click="navigateTo(`/categories/${cat.id}`)"
+                                    class="px-3 py-1.5 bg-blue-500/20 cursor-pointer text-blue-200 border border-blue-500/30 rounded-xl text-xs font-bold">
                                     {{ cat.name }}
                                 </span>
                             </div>

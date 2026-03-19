@@ -11,6 +11,7 @@ export const useAdminUsers = () => {
     verified?: boolean;
     page?: number;
     pageSize?: number;
+    status?: string;
   }) => {
     try {
       const data = await $fetch<any>(`${apiAdminUsers}`, {
@@ -21,6 +22,7 @@ export const useAdminUsers = () => {
           verified: params.verified,
           Page: params.page,
           PageSize: params.pageSize,
+          status: params.status,
         },
         headers: {
           Authorization: `Bearer ${accessToken.value}`,
