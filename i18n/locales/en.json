@@ -406,7 +406,10 @@
     "filterOptions": {
       "citizens": "Citizens",
       "workers": "Workers",
-      "managers": "Managers"
+      "managers": "Managers",
+      "citizen": "Citizen",
+      "worker": "Worker",
+      "manager": "Manager"
     },
     "status": "Status",
     "allStatuses": "All Statuses",
@@ -417,6 +420,8 @@
     "export": "Export",
     "exporting": "Exporting...",
     "addManager": "Add New Manager",
+    "exportFiltered": "Export Filtered Users",
+    "exportAll": "Export All Users",
     "table": {
       "user": "User",
       "role": "Role",
@@ -537,6 +542,19 @@
         "deleting": "Deleting..."
       }
     }
+  },
+
+  "settings": {
+    "title": "Settings",
+    "language": {
+      "title": "Language & Region",
+      "description": "Select your preferred language for the admin dashboard interface."
+    },
+    "notifications": {
+      "title": "Notifications",
+      "description": "Manage how and when you receive alerts."
+    },
+    "comingSoon": "Coming Soon"
   },
 
   "$vuetify": {

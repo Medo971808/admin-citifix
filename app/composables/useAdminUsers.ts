@@ -8,25 +8,55 @@ export interface CreateManagerInput {
 
 export const useAdminUsers = () => {
   const accessToken = useCookie<string | undefined | null>("accessToken", {
-    secure: true
+    secure: true,
     // sameSite: 'lax',
   });
   const { apiAdminUsers } = useRuntimeConfig().public;
 
-  const getUsers = async (role: string, page: number, pageSize: number) => {
+  const getUsers = async (params: {
+    role?: string;
+    searchQuery?: string;
+    verified?: boolean;
+    page?: number;
+    pageSize?: number;
+  }) => {
     try {
-      const data = await $fetch(`${apiAdminUsers}/${role}`, {
+      const data = await $fetch<any>(`${apiAdminUsers}`, {
         method: "GET",
         query: {
-          page,
-          pageSize,
+          role: params.role,
+          searchQuery: params.searchQuery,
+          verified: params.verified,
+          Page: params.page,
+          PageSize: params.pageSize,
         },
         headers: {
           Authorization: `Bearer ${accessToken.value}`,
         },
       });
 
-      return { success: true, users: data.items, totalCount: data.totalCount, totalPages: data.totalPages };
+      return {
+        success: true,
+        users: data.items,
+        totalCount: data.totalCount,
+        totalPages: data.totalPages,
+      };
+    } catch (err) {
+      return { success: false, err };
+    }
+  };
+
+  // --- NEW: Get user details by ID ---
+  const getUserById = async (id: string | number) => {
+    try {
+      const data = await $fetch(`${apiAdminUsers}/${id}`, {
+        method: "GET",
+        headers: {
+          Authorization: `Bearer ${accessToken.value}`,
+        },
+      });
+
+      return { success: true, data };
     } catch (err) {
       return { success: false, err };
     }
@@ -79,6 +109,7 @@ export const useAdminUsers = () => {
 
   return {
     getUsers,
+    getUserById,
     deactivateUser,
     reactivateUser,
     deleteUserById,

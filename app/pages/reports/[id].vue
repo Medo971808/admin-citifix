@@ -62,7 +62,7 @@ const executeDelete = async () => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-[#fcfbfa] p-6 lg:p-10 font-sans w-full">
+    <div class="min-h-screen bg-white p-6 lg:p-10 font-sans w-full">
 
         <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
@@ -71,7 +71,7 @@ const executeDelete = async () => {
                     <span class="mx-1">></span>
                             <NuxtLink to="/reports">{{ $t('nav.reports') }}</NuxtLink>
                             <span class="mx-1">></span>
-                                    <span class="text-emerald-600 pointer-events-none">#{{ reportId }}</span>
+                                    <span class="text-emerald-600 pointer-events-none">{{ report?.title }}</span>
                 </div>
                 <div class="flex items-center gap-3">
                     <button @click="$router.back()"
@@ -88,7 +88,7 @@ const executeDelete = async () => {
                 </div>
             </div>
 
-            <div v-if="report" class="flex gap-3">
+            <!-- <div v-if="report" class="flex gap-3">
                 <button
                     class="px-4 py-2.5 bg-white border border-gray-200 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-50 transition-colors flex items-center gap-2 shadow-sm">
                     {{ $t('reports.details.actions.updateStatus') }}
@@ -97,7 +97,7 @@ const executeDelete = async () => {
                     class="px-4 py-2.5 bg-red-50 text-red-600 rounded-xl text-sm font-bold hover:bg-red-100 transition-colors flex items-center gap-2 shadow-sm">
                     <v-icon icon="mdi-delete" size="small"></v-icon> {{ $t('reports.details.actions.deleteReport') }}
                 </button>
-            </div>
+            </div> -->
         </div>
 
         <div v-if="loading" class="grid grid-cols-1 lg:grid-cols-3 gap-8">

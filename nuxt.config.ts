@@ -60,7 +60,7 @@ export default defineNuxtConfig({
     // --- The Magic Happens Here ---
     detectBrowserLanguage: {
       useCookie: true,
-      cookieKey: "citifix_i18n_lang",
+      cookieKey: "citifix_admin_lang",
       redirectOn: "root", 
       alwaysRedirect: true, // Forces the check every time they hit the site without a cookie
       fallbackLocale: "en" 

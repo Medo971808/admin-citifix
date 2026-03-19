@@ -21,7 +21,7 @@ export const useAdminReports = () => {
    * Retrieves a general list of reports (assuming paginated based on your other endpoints)
    */
   const getAllReports = async (
-    pageNumber: number = 1,
+    page: number = 1,
     pageSize: number = 50,
   ) => {
     try {
@@ -30,7 +30,7 @@ export const useAdminReports = () => {
         {
           method: "GET",
           query: {
-            pageNumber,
+            page,
             pageSize,
           },
           headers,

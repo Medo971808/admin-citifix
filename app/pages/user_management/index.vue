@@ -6,7 +6,7 @@
                     <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
                         <NuxtLink to="/">{{ $t('common.home') }}</NuxtLink>
                         <span class="mx-1">></span>
-                                <span class="text-emerald-600 pointer-events-none">{{ $t('nav.users') }}</span>
+                        <span class="text-emerald-600 pointer-events-none">{{ $t('nav.users') }}</span>
                     </div>
                     <h1 class="text-3xl font-black tracking-tight text-gray-900">{{ $t('users.title') }}</h1>
                 </div>
@@ -96,25 +96,49 @@
                     </div>
                     <div class="flex gap-3">
 
-                        <button @click="exportToPDF" :disabled="isExporting"
-                            class="px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm font-bold hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
+                        <div class="relative">
+                            <div v-if="isExportDropdownOpen" @click="isExportDropdownOpen = false"
+                                class="fixed inset-0 z-10"></div>
 
-                            <svg v-if="isExporting" class="animate-spin w-4 h-4 text-emerald-600"
-                                xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
-                                    stroke-width="4"></circle>
-                                <path class="opacity-75" fill="currentColor"
-                                    d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
-                                </path>
-                            </svg>
+                            <button @click="isExportDropdownOpen = !isExportDropdownOpen" :disabled="isExporting"
+                                class="relative z-20 px-4 py-2 bg-white border border-gray-200 text-gray-700 rounded-lg text-sm font-bold hover:bg-gray-50 flex items-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed">
 
-                            <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                    d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
-                            </svg>
+                                <svg v-if="isExporting" class="animate-spin w-4 h-4 text-emerald-600"
+                                    xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                                    <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor"
+                                        stroke-width="4"></circle>
+                                    <path class="opacity-75" fill="currentColor"
+                                        d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z">
+                                    </path>
+                                </svg>
 
-                            {{ isExporting ? $t('users.exporting') : $t('users.export') }}
-                        </button>
+                                <svg v-else class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4" />
+                                </svg>
+
+                                {{ isExporting ? $t('users.exporting') : $t('users.export') }}
+
+                                <svg class="w-4 h-4 transition-transform"
+                                    :class="{ 'rotate-180': isExportDropdownOpen }" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                        d="M19 9l-7 7-7-7" />
+                                </svg>
+                            </button>
+
+                            <div v-if="isExportDropdownOpen"
+                                class="absolute right-0 mt-2 w-48 bg-white border border-gray-100 rounded-lg shadow-xl z-30 overflow-hidden">
+                                <button @click="exportToPDF('filtered')"
+                                    class="w-full text-start px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-emerald-600 transition-colors border-b border-gray-100">
+                                    {{ $t('users.exportFiltered') || 'Export Filtered Users' }}
+                                </button>
+                                <button @click="exportToPDF('all')"
+                                    class="w-full text-start px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-emerald-600 transition-colors">
+                                    {{ $t('users.exportAll') || 'Export All Users' }}
+                                </button>
+                            </div>
+                        </div>
 
                         <button @click="isAddManagerOpen = true"
                             class="px-4 py-2 bg-emerald-600 text-white rounded-lg text-sm font-bold hover:bg-emerald-700 flex items-center gap-2 shadow-sm shadow-emerald-200">
@@ -159,58 +183,63 @@
                             </thead>
 
                             <tbody class="divide-y divide-gray-100/80">
-                                <tr v-if="loading" v-for="_ in 5" :key="`skeleton-${_}`">
-                                    <td colspan="5" class="px-6 py-2">
-                                        <v-skeleton-loader type="list-item-avatar"
-                                            style="background: transparent;"></v-skeleton-loader>
-                                    </td>
-                                </tr>
+                                <template v-if="loading">
+                                    <tr v-for="_ in 5" :key="`skeleton-${_}`">
+                                        <td colspan="5" class="px-6 py-2">
+                                            <v-skeleton-loader type="list-item-avatar"
+                                                style="background: transparent;"></v-skeleton-loader>
+                                        </td>
+                                    </tr>
+                                </template>
 
-                                <tr v-else v-for="user in users" :key="user.id"
-                                    @click="navigateTo(`/user_management/${user.id}`)"
-                                    class="hover:bg-slate-50/60 transition-all duration-200 group cursor-pointer">
-
-                                    <td class="px-6 py-4">
-                                        <div class="flex items-center gap-3.5">
-                                            <div class="relative">
-                                                <img :src="user.avatar"
-                                                    class="w-10 h-10 rounded-full border border-gray-200 object-cover group-hover:border-emerald-300 group-hover:ring-2 group-hover:ring-emerald-50 transition-all duration-300" />
-                                            </div>
-                                            <div>
-                                                <div
-                                                    class="text-sm font-bold text-slate-900 leading-none mb-1.5 group-hover:text-emerald-600 transition-colors">
-                                                    {{ user.name }}
+                                <template v-else>
+                                    <tr v-for="user in users" :key="user.id"
+                                        @click="navigateTo(`/user_management/${user.id}`)"
+                                        class="hover:bg-slate-50/60 transition-all duration-200 group cursor-pointer">
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center gap-3.5">
+                                                <div class="relative">
+                                                    <img :src="user.avatar"
+                                                        class="w-10 h-10 rounded-full border border-gray-200 object-cover group-hover:border-emerald-300 group-hover:ring-2 group-hover:ring-emerald-50 transition-all duration-300" />
                                                 </div>
-                                                <div class="text-xs text-slate-500 font-medium">{{ user.email }}</div>
+                                                <div>
+                                                    <div
+                                                        class="text-sm font-bold text-slate-900 leading-none mb-1.5 group-hover:text-emerald-600 transition-colors">
+                                                        {{ user.name }}
+                                                    </div>
+                                                    <div class="text-xs text-slate-500 font-medium">{{ user.email }}
+                                                    </div>
+                                                </div>
                                             </div>
-                                        </div>
-                                    </td>
+                                        </td>
 
-                                    <td class="px-6 py-4">
-                                        <span
-                                            :class="['px-3 py-1 rounded-full text-[10px] font-bold flex items-center w-max gap-1.5 border', user.roleColor]">
-                                            <span v-if="user.roleIcon"
-                                                class="w-1.5 h-1.5 rounded-full bg-current"></span>
-                                            {{ $t('users.filterOptions.' + user.role.toLowerCase() + 's') }}
-                                        </span>
-                                    </td>
+                                        <td class="px-6 py-4">
+                                            <span
+                                                :class="['px-3 py-1 rounded-full text-[10px] font-bold flex items-center w-max gap-1.5 border', user.roleColor]">
+                                                <span v-if="user.roleIcon"
+                                                    class="w-1.5 h-1.5 rounded-full bg-current"></span>
+                                                {{ $t('users.filterOptions.' + user.role.toLowerCase()) }}
+                                            </span>
+                                        </td>
 
-                                    <td class="px-6 py-4">
-                                        <div class="text-sm font-bold text-slate-900 leading-none mb-1.5">{{ user.Area
+                                        <td class="px-6 py-4">
+                                            <div class="text-sm font-bold text-slate-900 leading-none mb-1.5">{{
+                                                user.Area
                                             }}</div>
-                                    </td>
+                                        </td>
 
-                                    <td class="px-6 py-4">
-                                        <span
-                                            :class="['px-3 py-1 rounded-full text-[10px] font-bold border', user.statusColor]">
-                                            {{ user.isVerified ? $t('users.verified') : $t('users.unverified') }}
-                                        </span>
-                                    </td>
+                                        <td class="px-6 py-4">
+                                            <span
+                                                :class="['px-3 py-1 rounded-full text-[10px] font-bold border', user.statusColor]">
+                                                {{ user.isVerified ? $t('users.verified') : $t('users.unverified') }}
+                                            </span>
+                                        </td>
 
-                                    <td class="px-6 py-4 text-xs font-bold text-slate-500">
-                                        {{ user.lastActiveDate ? user.lastActiveDate : $t('users.noActivity') }}
-                                    </td>
-                                </tr>
+                                        <td class="px-6 py-4 text-xs font-bold text-slate-500">
+                                            {{ user.lastActiveDate ? user.lastActiveDate : $t('users.noActivity') }}
+                                        </td>
+                                    </tr>
+                                </template>
                             </tbody>
                         </table>
                     </div>
@@ -263,7 +292,8 @@
                                                 fullNameError ? 'border-red-500 focus:ring-2 focus:ring-red-200' : 'border-gray-200 focus:ring-2 focus:ring-emerald-500'
                                             ]" />
                                         <span v-if="fullNameError"
-                                            class="text-xs font-semibold text-red-500 block mt-1">{{ fullNameError
+                                            class="text-xs font-semibold text-red-500 block mt-1">{{
+                                                fullNameError
                                             }}</span>
                                     </div>
                                     <div class="space-y-2">
@@ -289,7 +319,8 @@
                                                 nationalIdError ? 'border-red-500 focus:ring-2 focus:ring-red-200' : 'border-gray-200 focus:ring-2 focus:ring-emerald-500'
                                             ]" />
                                         <span v-if="nationalIdError"
-                                            class="text-xs font-semibold text-red-500 block mt-1">{{ nationalIdError
+                                            class="text-xs font-semibold text-red-500 block mt-1">{{
+                                                nationalIdError
                                             }}</span>
                                     </div>
                                     <div class="space-y-2">
@@ -301,7 +332,8 @@
                                                 phoneNumberError ? 'border-red-500 focus:ring-2 focus:ring-red-200' : 'border-gray-200 focus:ring-2 focus:ring-emerald-500'
                                             ]" />
                                         <span v-if="phoneNumberError"
-                                            class="text-xs font-semibold text-red-500 block mt-1">{{ phoneNumberError
+                                            class="text-xs font-semibold text-red-500 block mt-1">{{
+                                                phoneNumberError
                                             }}</span>
                                     </div>
                                 </div>
@@ -412,7 +444,7 @@ const submitForm = handleSubmit(async (values) => {
     if (res.success) {
         isAddManagerOpen.value = false
         resetForm()
-        selectedFilters.value = 'Managers'
+        selectedFilters.value = 'Manager'
         currentPage.value = 1
         await fetchUsers()
     } else {
@@ -423,16 +455,17 @@ const submitForm = handleSubmit(async (values) => {
 })
 
 const isAddManagerOpen = ref(false)
-const selectedFilters = ref('Citizens')
+const selectedFilters = ref('Citizen')
+const isExportDropdownOpen = ref(false) // New ref for the export dropdown state
 
 // Use computed and $t for reactive filter sections
 const filterSections = computed(() => [
     {
         title: t('users.filterSections.role'),
         options: [
-            { label: t('users.filterOptions.citizens'), value: 'Citizens' },
-            { label: t('users.filterOptions.workers'), value: 'Workers' },
-            { label: t('users.filterOptions.managers'), value: 'Managers' }
+            { label: t('users.filterOptions.citizens'), value: 'Citizen' },
+            { label: t('users.filterOptions.workers'), value: 'Worker' },
+            { label: t('users.filterOptions.managers'), value: 'Manager' }
         ]
     },
 ])
@@ -460,14 +493,19 @@ watch(selectedFilters, () => {
 const fetchUsers = async () => {
     loading.value = true
 
-    const res = await getUsers(selectedFilters.value.toLowerCase(), currentPage.value, pageSize.value)
+    // UPDATED: Now passing an object to match the new getUsers parameter signature
+    const res = await getUsers({
+        role: selectedFilters.value.toLowerCase(),
+        page: currentPage.value,
+        pageSize: pageSize.value
+    })
 
     if (res.success) {
         totalPages.value = res.totalPages || 0
         totalCount.value = res.totalCount || 0
 
         users.value = res.users?.map((u: any) => ({
-            id: u.userId,
+            id: u.id,
             name: u.fullName,
             email: u.email,
             avatar: u.profileImage || `/images/users.png`,
@@ -491,12 +529,25 @@ const fetchUsers = async () => {
 
 const isExporting = ref(false)
 
-const exportToPDF = async () => {
+// Updated export function to handle "all" or "filtered" modes
+const exportToPDF = async (mode: 'all' | 'filtered') => {
+    isExportDropdownOpen.value = false // Close the dropdown menu
     isExporting.value = true
 
     try {
-        const limit = totalCount.value > 0 ? totalCount.value : 1000
-        const res = await getUsers(selectedFilters.value.toLowerCase(), 1, limit)
+        // If "all", pass an empty string to fetch everyone. Otherwise, pass the current filter.
+        const roleToFetch = mode === 'all' ? '' : selectedFilters.value.toLowerCase()
+
+        // If we're fetching "all", we need a high limit to get everything. 
+        // If "filtered", we can just use the totalCount of the current filter.
+        const limit = mode === 'all' ? 100000 : (totalCount.value > 0 ? totalCount.value : 1000)
+
+        // UPDATED: Now passing an object to match the new getUsers parameter signature
+        const res = await getUsers({
+            role: roleToFetch,
+            page: 1,
+            pageSize: limit
+        })
 
         if (!res.success || !res.users) {
             alert("Failed to fetch the complete user list for export.")
@@ -518,13 +569,14 @@ const exportToPDF = async () => {
         doc.setFont("helvetica", "normal")
         doc.text(`${t('Generated on:')} ${new Date().toLocaleDateString()}`, 14, 30)
 
-        // Add current filter context
+        // Add current filter context to PDF to make it clear what was exported
         doc.setFontSize(10)
         doc.setTextColor(5, 150, 105)
-        doc.text(t('Filter: All ', [selectedFilters.value]), 14, 35)
+        const filterText = mode === 'all' ? t('Filter: All Users') : t(`Filter: ${selectedFilters.value}`)
+        doc.text(filterText, 14, 35)
 
-        // 3. Define your table columns (Keep internal data structures static or translate them here if you want)
-        const tableColumns = ["Name", "Email", "Area", "Status"]
+        // 3. Define your table columns
+        const tableColumns = ["Name", "Email", "Area", "Status", "Role"]
 
         // 4. Map the FULL list of users from the fresh API response
         const tableRows = res.users.map((u: any) => [
@@ -532,6 +584,7 @@ const exportToPDF = async () => {
             u.email,
             u.address || "-",
             u.verified ? "Verified" : "Unverified",
+            u.role // Included role to help differentiate if they exported all
         ])
 
         // 5. Generate the table
@@ -542,10 +595,11 @@ const exportToPDF = async () => {
             theme: 'grid',
 
             columnStyles: {
-                0: { cellWidth: 50 },
-                1: { cellWidth: 60 },
-                2: { cellWidth: 45 },
+                0: { cellWidth: 45 },
+                1: { cellWidth: 55 },
+                2: { cellWidth: 35 },
                 3: { cellWidth: 25 },
+                4: { cellWidth: 25 },
             },
             headStyles: {
                 fillColor: [5, 150, 105],
@@ -575,7 +629,9 @@ const exportToPDF = async () => {
             finalY = 20
         }
 
-        doc.save(`citifix_${selectedFilters.value.toLowerCase()}.pdf`)
+        // Adjust filename based on export mode
+        const filename = mode === 'all' ? 'citifix_all_users.pdf' : `citifix_${selectedFilters.value.toLowerCase()}.pdf`
+        doc.save(filename)
 
     } catch (error) {
         console.error('Failed to generate PDF', error)

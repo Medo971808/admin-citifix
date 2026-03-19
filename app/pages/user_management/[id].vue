@@ -1,35 +1,30 @@
 <script setup lang="ts">
 const route = useRoute();
-const router = useRouter(); // ADDED
-const { getUsers, deleteUserById, deactivateUser, reactivateUser } = useAdminUsers(); // ADDED missing functions
+const router = useRouter();
+// UPDATED: Replaced getUsers with getUserById
+const { getUserById, deleteUserById, deactivateUser, reactivateUser } = useAdminUsers();
 
 const userId = route.params.id as string;
 const user = ref<any>(null);
 const loading = ref(true);
-const isUpdating = ref(false); // ADDED: to show loading state on buttons
+const isUpdating = ref(false);
 
 const fetchUserDetails = async () => {
     loading.value = true;
 
-    const rolesToSearch = ['citizens', 'workers', 'managers'];
+    const res = await getUserById(userId);
 
-    for (const role of rolesToSearch) {
-        const res = await getUsers(role, 1, 50);
-
-        if (res.success && res.users) {
-            const foundUser = res.users.find((u: any) => u.userId === userId);
-
-            if (foundUser) {
-                user.value = foundUser;
-                break;
-            }
-        }
+    if (res.success && res.data) {
+        user.value = res.data;
+    } else {
+        console.error("User not found or error fetching details:", res.err);
+        user.value = null;
     }
 
     loading.value = false;
 };
 
-// --- ADDED: Action Handlers ---
+// --- Action Handlers ---
 
 const toggleStatus = async () => {
     if (!user.value) return;
@@ -207,18 +202,13 @@ const executeDeleteUser = async () => {
                             </div>
                         </div>
 
-                        <div v-if="user.departmentId || user.areaId || user.role === 'Manager'"
+                        <div v-if="(user.managedAreaId) && user.role === 'Manager'"
                             class="grid grid-cols-2 gap-4 pt-4 border-t border-gray-50"
                             style="background-color: rgb(50, 50, 50)">
-                            <div v-if="user.departmentId">
-                                <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">{{
-                                    $t('users.details.workerDeptId') }}</p>
-                                <p class="text-sm font-bold text-primary-600">#{{ user.departmentId }}</p>
-                            </div>
-                            <div v-if="user.areaId">
+                            <div v-if="user.managedAreaId">
                                 <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">{{
                                     $t('users.details.workerAreaId') }}</p>
-                                <p class="text-sm font-bold text-primary-600">#{{ user.areaId }}</p>
+                                <p class="text-sm font-bold text-primary-600">{{ user.managedAreaId }}</p>
                             </div>
                             <div v-if="user.role === 'Manager' && user.managedAreaId !== undefined">
                                 <p class="text-xs text-gray-400 font-bold uppercase tracking-wider">{{
@@ -301,7 +291,7 @@ const executeDeleteUser = async () => {
                                     {{ report.status }}
                                 </span>
                                 <span class="text-[10px] text-gray-400 font-medium">{{ formatDate(report.createdAt)
-                                    }}</span>
+                                }}</span>
                             </div>
 
                             <h4 class="font-bold text-sm mb-1 truncate">{{ report.title ||
