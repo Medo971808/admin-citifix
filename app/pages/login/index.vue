@@ -64,20 +64,11 @@ const onSubmit = handleSubmit(async () => {
     })
 
     if (!response?.success) {
-        // Dynamic error message handling
-        const unconfirmedMsg = 'Email not confirmed. Please check your email to confirm your account.'
-
-        snackbarText.value = response.message === unconfirmedMsg
-            ? t('auth.login.errors.unconfirmed')
-            : response.message
-
+        // Show generic "Invalid email or password" for any error
+        snackbarText.value = t('auth.login.errors.invalid')
         snackbarColor.value = 'error'
         snackbar.value = true
         loading.value = false
-
-        if (response.message.includes('Email not confirmed')) {
-            setTimeout(() => navigateTo('/confirm-email'), 1500)
-        }
         return
     }
 

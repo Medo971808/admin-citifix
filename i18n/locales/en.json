@@ -21,7 +21,7 @@
       "loginBtn": "Login",
       "success": "Logged In Successfully!",
       "errors": {
-        "unconfirmed": "Email not confirmed. Please check your email to confirm your account."
+        "invalid": "Invalid email or password"
       }
     }
   },
