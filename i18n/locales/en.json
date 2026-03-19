@@ -280,16 +280,18 @@
       "addNew": "Add New Department",
       "defineNew": "Define New Department",
       "defineNewDesc": "Create and configure a new administrative department.",
+      "searchPlaceholder": "Search departments by name...",
+      "noDepartmentsFound": "No departments found",
+      "filters": {
+        "all": "All Departments",
+        "active": "Active",
+        "inactive": "Inactive"
+      },
       "empty": {
         "title": "No Departments Yet",
         "subtitle": "Start by creating your first department to organize your resources.",
         "button": "Create Department",
         "noFilterResults": "No {filter} found."
-      },
-      "filters": {
-        "all": "All Departments",
-        "active": "Active",
-        "inactive": "Inactive"
       }
     },
     "card": {
@@ -345,6 +347,8 @@
       "addNew": "Add New Category",
       "defineNew": "Define New Category",
       "defineNewDesc": "Set up a sub-zone to manage teams and monitor local issues.",
+      "searchPlaceholder": "Search categories by name...",
+      "noCategoriesFound": "No categories found",
       "empty": {
         "noFilterResults": "No {filter} found."
       },
@@ -501,11 +505,15 @@
       "title": "City Reports",
       "subtitle": "Monitor and review issues reported by citizens.",
       "count": "1 Report | {count} Reports",
+      "searchPlaceholder": "Search reports by name...",
+      "noReportsFound": "No reports found",
       "filters": {
         "all": "All Reports",
+        "pending": "Pending",
         "active": "Active",
+        "assigned": "Assigned",
         "resolved": "Resolved",
-        "pending": "Pending"
+        "rejected": "Rejected"
       },
       "empty": {
         "title": "No Reports Yet",
@@ -515,7 +523,8 @@
     },
     "card": {
       "untitled": "Untitled Report",
-      "review": "Review"
+      "review": "Review",
+      "noImages": "No Images"
     },
     "details": {
       "title": "Report Details",

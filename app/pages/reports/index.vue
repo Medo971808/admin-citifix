@@ -8,21 +8,53 @@ const reports = ref<any>([])
 const viewMode = ref<'grid' | 'list'>('grid')
 
 // --- Filtering State ---
-const filters = ['all', 'active', 'resolved', 'pending']
+const filters = ['all', 'pending', 'active', 'assigned', 'resolved', 'rejected']
 const currentFilter = ref('all')
 
-const filteredReports = computed(() => {
-    if (currentFilter.value === 'all') {
-        return reports.value
+// --- Search State & Logic ---
+const searchQuery = ref('')
+const isSearchDropdownOpen = ref(false)
+const allReportsList = ref<any[]>([])
+
+const searchSuggestions = computed(() => {
+    if (!searchQuery.value) {
+        return allReportsList.value.slice(0, 5)
     }
 
-    return reports.value.filter((report: any) => {
-        if (typeof report.status === 'string') {
-            return report.status.toLowerCase() === currentFilter.value.toLowerCase()
-        }
-        return false;
-    })
+    const query = searchQuery.value.toLowerCase()
+    return allReportsList.value.filter((report: any) =>
+        report.title?.toLowerCase().includes(query) ||
+        report.description?.toLowerCase().includes(query)
+    ).slice(0, 10)
 })
+
+// Fetch a large list strictly for the local search dropdown
+const fetchSearchSuggestions = async () => {
+    const res = await getAllReports({ page: 1, pageSize: 1000 })
+    if (res.success && res.reports) {
+        allReportsList.value = res.reports
+    }
+}
+
+const handleSearchInput = () => {
+    isSearchDropdownOpen.value = true
+}
+
+const triggerSearch = () => {
+    isSearchDropdownOpen.value = false
+    currentPage.value = 1
+    loadReports()
+}
+
+const selectSearch = (query: string) => {
+    searchQuery.value = query
+    triggerSearch()
+}
+
+const clearSearch = () => {
+    searchQuery.value = ''
+    triggerSearch()
+}
 
 // --- Pagination State ---
 const currentPage = ref(1)
@@ -34,7 +66,17 @@ const totalCount = ref(0)
 const loadReports = async () => {
     loading.value = true
 
-    const res = await getAllReports(currentPage.value, pageSize.value)
+    // Map UI filter to API status parameter. 'all' sends an empty string.
+    const statusParam = currentFilter.value === 'all'
+        ? ''
+        : currentFilter.value.charAt(0).toUpperCase() + currentFilter.value.slice(1);
+
+    const res = await getAllReports({
+        page: currentPage.value,
+        pageSize: pageSize.value,
+        status: statusParam,
+        searchQuery: searchQuery.value
+    })
 
     if (res.success) {
         reports.value = res.reports
@@ -49,56 +91,121 @@ const loadReports = async () => {
 
 watch(currentFilter, () => {
     currentPage.value = 1
+    loadReports()
 })
 
 onMounted(() => {
     loadReports()
+    fetchSearchSuggestions()
 })
 </script>
 
 <template>
-    <div class="min-h-screen bg-white p-10 font-sans">
+    <div class="min-h-screen bg-white p-4 sm:p-6 lg:p-10 font-sans">
 
-        <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
+        <div class="text-xs font-semibold text-gray-400 mb-4 tracking-wide uppercase">
             <NuxtLink to="/">{{ $t('common.home') }}</NuxtLink>
             <span class="mx-1">></span>
             <span class="text-emerald-600 pointer-events-none">{{ $t('nav.reports') }}</span>
         </div>
 
-        <header class="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
+        <header class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 mb-8">
             <div>
-                <div class="flex items-center gap-3">
-                    <h1 class="text-3xl font-bold text-slate-900">{{ $t('reports.index.title') }}</h1>
+                <div class="flex flex-wrap items-center gap-3 mb-2">
+                    <h1 class="text-2xl sm:text-3xl font-bold text-slate-900 tracking-tight">{{
+                        $t('reports.index.title') }}</h1>
                     <div v-if="totalCount" style="background-color: rgb(50, 50, 50)"
-                        class="text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
-                        <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+                        class="text-white px-3 py-1 sm:px-4 sm:py-1.5 rounded-full text-xs sm:text-sm font-bold shadow-md inline-flex items-center gap-2">
+                        <span class="w-2 h-2 rounded-full bg-primary-400 animate-pulse"></span>
                         {{ $t('reports.index.count', { count: totalCount }, totalCount) }}
                     </div>
                 </div>
-                <p class="text-slate-500 text-sm mt-1">{{ $t('reports.index.subtitle') }}</p>
+                <p class="text-xs sm:text-sm text-slate-500 mt-1">{{ $t('reports.index.subtitle') }}</p>
             </div>
 
-            <div class="flex items-center gap-4">
+            <div class="flex flex-col sm:flex-row items-center gap-4 w-full xl:w-auto">
+
+                <div class="relative w-full sm:w-auto z-50 group">
+                    <svg class="w-5 h-5 absolute left-4 rtl:left-auto rtl:right-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-amber-500 transition-colors duration-300 z-50 pointer-events-none"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+
+                    <input type="text" v-model="searchQuery" @focus="isSearchDropdownOpen = true"
+                        @input="handleSearchInput" @keyup.enter="triggerSearch"
+                        :placeholder="$t('reports.index.searchPlaceholder')"
+                        class="w-full sm:w-64 lg:focus:w-80 pl-12 pr-12 rtl:pl-12 rtl:pr-12 py-3 bg-slate-50 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-amber-300 rounded-2xl outline-none transition-all duration-300 shadow-sm focus:shadow-md focus:ring-4 focus:ring-amber-500/10 text-slate-700 placeholder:text-slate-400 font-medium relative z-40" />
+
+                    <button v-if="searchQuery" @click="clearSearch"
+                        class="absolute right-3 rtl:right-auto rtl:left-3 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-full bg-slate-200/50 hover:bg-red-100 text-slate-500 hover:text-red-600 transition-all z-50">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                d="M6 18L18 6M6 6l12 12" />
+                        </svg>
+                    </button>
+
+                    <div v-if="isSearchDropdownOpen" @click="isSearchDropdownOpen = false" class="fixed inset-0 z-30">
+                    </div>
+
+                    <Transition enter-active-class="transition ease-out duration-200"
+                        enter-from-class="opacity-0 translate-y-2 scale-95"
+                        enter-to-class="opacity-100 translate-y-0 scale-100"
+                        leave-active-class="transition ease-in duration-150"
+                        leave-from-class="opacity-100 translate-y-0 scale-100"
+                        leave-to-class="opacity-0 translate-y-2 scale-95">
+
+                        <div v-if="isSearchDropdownOpen"
+                            class="absolute top-full mt-3 left-0 rtl:left-auto rtl:right-0 w-full bg-white border border-slate-100 rounded-2xl shadow-xl shadow-slate-200/50 z-50 overflow-hidden max-h-72 flex flex-col">
+
+                            <ul v-if="searchSuggestions.length > 0" class="py-2 overflow-y-auto custom-scrollbar">
+                                <li v-for="suggestion in searchSuggestions" :key="suggestion.id"
+                                    @click="isSearchDropdownOpen = false; $router.push(`/reports/${suggestion.id}`)"
+                                    class="flex items-center gap-3 px-4 py-2.5 mx-2 my-1 rounded-xl text-sm font-medium text-slate-600 hover:bg-amber-50 hover:text-amber-700 cursor-pointer transition-all group/item">
+
+                                    <div
+                                        class="w-8 h-8 rounded-lg bg-slate-50 group-hover/item:bg-white flex items-center justify-center text-slate-400 group-hover/item:text-amber-500 transition-colors shadow-sm border border-slate-100 flex-shrink-0">
+                                        <span class="text-lg leading-none">📝</span>
+                                    </div>
+                                    <div class="flex flex-col min-w-0">
+                                        <span class="truncate">{{ suggestion.title || 'Untitled Report' }}</span>
+                                    </div>
+                                </li>
+                            </ul>
+
+                            <div v-else class="px-6 py-8 flex flex-col items-center justify-center text-center">
+                                <div class="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mb-3">
+                                    <span class="text-xl opacity-50">🧭</span>
+                                </div>
+                                <p class="text-sm font-bold text-slate-700">{{ $t('reports.index.noReportsFound') }}</p>
+                            </div>
+                        </div>
+                    </Transition>
+                </div>
+
                 <button @click="loadReports"
-                    class="bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-6 py-2.5 rounded-xl font-bold shadow-sm transition-all flex items-center gap-2 shrink-0">
-                    <span class="text-xl">↻</span> {{ $t('common.refresh') }}
+                    class="w-full sm:w-auto justify-center bg-white border border-gray-200 text-gray-700 hover:bg-gray-50 px-6 py-3 rounded-xl font-bold shadow-sm transition-all flex items-center gap-2 shrink-0 active:scale-95">
+                    <span class="text-xl leading-none">↻</span> {{ $t('common.refresh') }}
                 </button>
             </div>
         </header>
 
-        <div class="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-10">
-            <div class="flex bg-white p-1 rounded-xl border border-gray-100 shadow-sm overflow-x-auto w-full sm:w-auto">
-                <button v-for="filter in filters" :key="filter" @click="currentFilter = filter" :class="[
-                    'px-5 py-2 rounded-lg text-sm transition-all whitespace-nowrap',
-                    currentFilter === filter
-                        ? 'bg-primary-50 text-primary-700 font-bold'
-                        : 'text-gray-400 font-medium hover:text-gray-600'
-                ]">
-                    {{ $t('reports.index.filters.' + filter) }}
-                </button>
+        <div class="flex flex-col xl:flex-row items-start xl:items-center justify-between gap-4 mb-8">
+            <div class="w-full xl:w-auto overflow-x-auto hide-scrollbar pb-1 -mb-1">
+                <div class="flex bg-white p-1 rounded-xl border border-gray-100 shadow-sm w-max min-w-full sm:min-w-0">
+                    <button v-for="filter in filters" :key="filter" @click="currentFilter = filter" :class="[
+                        'px-4 sm:px-5 py-2 rounded-lg text-xs sm:text-sm transition-all whitespace-nowrap flex-1 sm:flex-none text-center',
+                        currentFilter === filter
+                            ? 'bg-primary-50 text-primary-700 font-bold'
+                            : 'text-gray-400 font-medium hover:text-gray-600'
+                    ]">
+                        {{ $t('reports.index.filters.' + filter) }}
+                    </button>
+                </div>
             </div>
 
-            <div class="flex bg-white p-1 rounded-xl border border-gray-100 shadow-sm shrink-0">
+            <div class="flex bg-white p-1 rounded-xl border border-gray-100 shadow-sm shrink-0 self-end xl:self-auto">
                 <button @click="viewMode = 'grid'" :class="[
                     'p-2 rounded-lg transition-colors',
                     viewMode === 'grid' ? 'bg-gray-100 text-gray-800' : 'text-gray-400 hover:text-gray-600'
@@ -121,7 +228,7 @@ onMounted(() => {
         </div>
 
         <div v-if="loading"
-            :class="viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-10' : 'flex flex-col gap-4 mb-10'">
+            :class="viewMode === 'grid' ? 'grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-4 sm:gap-6 mb-10' : 'flex flex-col gap-4 mb-10'">
             <v-skeleton-loader v-for="_ in 6" :key="_"
                 :type="viewMode === 'grid' ? 'card' : 'list-item-avatar-two-line'" class="rounded-3xl"
                 style="background: transparent;"></v-skeleton-loader>
@@ -129,32 +236,40 @@ onMounted(() => {
 
         <template v-else-if="reports?.length && !loading">
             <div v-if="viewMode === 'grid'"
-                class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 mb-10 stagger-grid">
-                <ReportCard v-for="report in filteredReports" :key="`grid-${report.id}`" :report="report" />
+                class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-6 sm:gap-8 mb-10 stagger-grid">
+                <ReportCard v-for="report in reports" :key="`grid-${report.id}`" :report="report" />
             </div>
 
             <div v-else class="flex flex-col gap-4 mb-10 stagger-grid">
-                <ReportListItem v-for="report in filteredReports" :key="`list-${report.id}`" :report="report" />
-            </div>
-
-            <div v-if="filteredReports.length === 0" class="col-span-full py-12 text-center text-slate-500">
-                <span class="text-4xl block mb-3">📭</span>
-                <p class="font-bold text-lg text-slate-700">
-                    {{ $t('reports.index.empty.noFilterResults', {
-                        filter: $t('reports.index.filters.' + currentFilter)
-                    }) }}
-                </p>
+                <ReportListItem v-for="report in reports" :key="`list-${report.id}`" :report="report" />
             </div>
         </template>
 
         <div v-else
-            class="flex flex-col items-center justify-center py-24 text-center bg-white rounded-3xl border border-dashed border-slate-200 mt-8">
+            class="flex flex-col items-center justify-center py-16 sm:py-24 text-center bg-white rounded-3xl border border-dashed border-slate-200 mt-8 mx-2 sm:mx-0">
             <div
-                class="w-20 h-20 bg-slate-50 shadow-inner rounded-2xl flex items-center justify-center text-4xl mb-5 border border-slate-100">
+                class="w-16 h-16 sm:w-20 sm:h-20 bg-slate-50 shadow-inner rounded-2xl flex items-center justify-center text-3xl sm:text-4xl mb-5 border border-slate-100">
                 📝
             </div>
-            <h3 class="text-xl font-bold text-slate-800">{{ $t('reports.index.empty.title') }}</h3>
-            <p class="text-slate-400 text-sm mt-2 max-w-sm">{{ $t('reports.index.empty.subtitle') }}</p>
+
+            <template v-if="searchQuery || currentFilter !== 'all'">
+                <h3 class="text-lg sm:text-xl font-bold text-slate-800 mb-2">
+                    {{ $t('reports.index.empty.noFilterResults', {
+                        filter: currentFilter === 'all' ? searchQuery :
+                            $t('reports.index.filters.' + currentFilter)
+                    }) }}
+                </h3>
+                <button @click="clearSearch(); currentFilter = 'all'"
+                    class="text-amber-600 font-bold hover:underline mt-2">
+                    {{ $t('common.clearFilters') }}
+                </button>
+            </template>
+
+            <template v-else>
+                <h3 class="text-lg sm:text-xl font-bold text-slate-800">{{ $t('reports.index.empty.title') }}</h3>
+                <p class="text-slate-400 text-xs sm:text-sm mt-2 max-w-sm px-4">{{ $t('reports.index.empty.subtitle') }}
+                </p>
+            </template>
         </div>
 
         <v-pagination v-if="totalPages > 0" v-model="currentPage" :length="totalPages" @update:modelValue="loadReports"
@@ -164,12 +279,20 @@ onMounted(() => {
 </template>
 
 <style scoped>
+.hide-scrollbar::-webkit-scrollbar {
+    display: none;
+}
+
+.hide-scrollbar {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
 .stagger-grid>* {
     animation: slideUp 0.4s ease-out forwards;
     opacity: 0;
 }
 
-/* Optional: Stagger the first few items for a nice effect */
 .stagger-grid>*:nth-child(1) {
     animation-delay: 0.05s;
 }

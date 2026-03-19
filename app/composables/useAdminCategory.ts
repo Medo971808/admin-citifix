@@ -50,14 +50,26 @@ export const useAdminCategory = () => {
     }
   };
 
-  const getAllCategories = async (page: number, pageSize: number, status? : string) => {
+  const getAllCategories = async (
+    params: {
+      page?: number;
+      pageSize?: number;
+      status?: string;
+      searchQuery?: string;
+    } = {},
+  ) => {
+    // Set default pagination values if not provided
+    const Page = params.page || 1;
+    const PageSize = params.pageSize || 50;
+
     try {
       const data = await $fetch<GetAllCategories>(apiAdminCategories, {
         method: "GET",
         query: {
-          page,
-          pageSize,
-          status,
+          status: params.status,
+          searchQuery: params.searchQuery,
+          Page,
+          PageSize,
         },
         headers: {
           Authorization: `Bearer ${accessToken.value}`,

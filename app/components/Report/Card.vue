@@ -61,17 +61,17 @@ const formatDate = (dateString: string) => {
 
             <div class="pt-5 border-t border-slate-100 flex justify-between items-center mt-auto">
                 <div v-if="report.imagesUrls?.length" class="flex -space-x-2.5 rtl:space-x-reverse">
-                    <div v-for="(img, i) in report.imagesUrls.slice(0, 3)" :key="i"
+                    <div v-for="(img, i) in report.imagesUrls.slice(0, 5)" :key="i"
                         class="w-8 h-8 rounded-full border-2 border-white bg-slate-200 overflow-hidden shadow-sm group-hover:-translate-y-0.5 transition-transform"
                         :style="`transition-delay: ${i * 50}ms`">
                         <img :src="img" alt="Report image" class="w-full h-full object-cover" />
                     </div>
-                    <div v-if="report.imagesUrls.length > 3"
+                    <div v-if="report.imagesUrls.length > 5"
                         class="w-8 h-8 rounded-full border-2 border-white bg-slate-50 flex items-center justify-center text-[10px] font-bold text-slate-500 shadow-sm z-10">
-                        +{{ report.imagesUrls.length - 3 }}
+                        +{{ report.imagesUrls.length - 5 }}
                     </div>
                 </div>
-                <div v-else class="text-xs text-slate-400 italic">No images</div>
+                <div v-else class="text-xs text-slate-400 italic">{{ $t('reports.card.noImages') }}</div>
 
                 <button
                     class="inline-flex items-center gap-1.5 text-[11px] font-black text-amber-600 uppercase tracking-widest hover:text-amber-800 transition-colors">

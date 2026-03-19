@@ -16,22 +16,34 @@ export const useAdminReports = () => {
     Authorization: `Bearer ${accessToken.value}`,
   };
 
-  /**
-   * GET /api/Reports
-   * Retrieves a general list of reports (assuming paginated based on your other endpoints)
-   */
   const getAllReports = async (
-    page: number = 1,
-    pageSize: number = 50,
+    params: {
+      page?: number;
+      pageSize?: number;
+      status?: string;
+      searchQuery?: string;
+      departmentName?: string;
+      categoryName?: string;
+      areaName?: string;
+    } = {},
   ) => {
+    // Set default pagination values if not provided
+    const Page = params.page || 1;
+    const PageSize = params.pageSize || 50;
+
     try {
       const data = await $fetch<PaginatedReportsResponse>(
         apiAdminReports as string,
         {
           method: "GET",
           query: {
-            page,
-            pageSize,
+            Page,
+            PageSize,
+            status: params.status,
+            searchQuery: params.searchQuery,
+            departmentName: params.departmentName,
+            categoryName: params.categoryName,
+            areaName: params.areaName,
           },
           headers,
         },
@@ -47,9 +59,6 @@ export const useAdminReports = () => {
     }
   };
 
-  /**
-   * GET /api/Reports/{id}
-   */
   const getReportById = async (id: string | number) => {
     try {
       const data = await $fetch(`${apiAdminReports}/${id}`, {
@@ -62,9 +71,6 @@ export const useAdminReports = () => {
     }
   };
 
-  /**
-   * GET /api/Reports/area/{areaId}
-   */
   const getReportsByArea = async (
     areaId: number,
     pageNumber: number = 1,
@@ -93,9 +99,6 @@ export const useAdminReports = () => {
     }
   };
 
-  /**
-   * GET /api/Reports/department/{departmentId}
-   */
   const getReportsByDepartment = async (
     departmentId: number,
     pageNumber: number = 1,
@@ -124,9 +127,6 @@ export const useAdminReports = () => {
     }
   };
 
-  /**
-   * GET /api/Reports/citizen/{citizenId}
-   */
   const getReportsByCitizen = async (
     citizenId: number,
     pageNumber: number = 1,
@@ -155,9 +155,6 @@ export const useAdminReports = () => {
     }
   };
 
-  /**
-   * GET /api/Reports/area/{areaId}/department/{departmentId}
-   */
   const getReportsByAreaAndDepartment = async (
     areaId: number,
     departmentId: number,
@@ -187,9 +184,6 @@ export const useAdminReports = () => {
     }
   };
 
-  /**
-   * GET /api/Reports/category/{categoryId}
-   */
   const getReportsByCategory = async (
     categoryId: number,
     pageNumber: number = 1,

@@ -40,7 +40,7 @@ const handleSave = () => {
             leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-4">
 
             <div v-if="isOpen" @click.self="closeModal"
-                class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+                class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
                 <div class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-gray-100">
                     <div class="px-8 py-6 border-b border-gray-50 flex justify-between items-center bg-white">
                         <div>

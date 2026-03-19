@@ -43,16 +43,30 @@ export const useAdminDepartment = () => {
     }
   };
 
-  const getAllDepartments = async (page: number = 1, pageSize: number = 50) => {
+  const getAllDepartments = async (
+    params: {
+      status?: string;
+      searchQuery?: string;
+      page?: number;
+      pageSize?: number;
+    } = {},
+  ) => {
+    // Set default pagination values if they aren't provided in the params object
+    const Page = params.page || 1;
+    const PageSize = params.pageSize || 50;
+
     try {
       const data = await $fetch<getAllDepartments>(apiAdminDepartments, {
         method: "GET",
         query: {
-          page,
-          pageSize,
+          status: params.status,
+          searchQuery: params.searchQuery,
+          Page,
+          PageSize,
         },
-        headers,
+        headers, // Assuming 'headers' is defined earlier in your composable
       });
+
       return {
         success: true,
         departments: data.items,
