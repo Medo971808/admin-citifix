@@ -8,7 +8,7 @@ export default defineNuxtConfig({
     head: {
       htmlAttrs: {
         lang: "en",
-        dir: "ltr", 
+        dir: "ltr",
       },
       title: "Admin CitiFix",
       titleTemplate: "Admin CitiFix",
@@ -48,23 +48,21 @@ export default defineNuxtConfig({
   i18n: {
     baseUrl: process.env.BASE_URL,
     locales: [
-      // The 'iso' codes are crucial here! This is what Nuxt matches against the browser.
-      { code: "en", iso: "en-US", file: "en.json", dir: "ltr", name: "English" },
-      { code: "ar", iso: "ar-EG", file: "ar.json", dir: "rtl", name: "العربية" }
+      { code: "en", iso: "en-US", file: "en.json", dir: "ltr", name: "English", },
+      { code: "ar", iso: "ar", file: "ar.json", dir: "rtl", name: "العربية" },
     ],
     lazy: true,
     langDir: "locales",
-    defaultLocale: "en", // The fallback if their device is in French, Spanish, etc.
+    defaultLocale: "en",
+    fallbackLocale: "en",
     strategy: "no_prefix",
-    
-    // --- The Magic Happens Here ---
+
     detectBrowserLanguage: {
       useCookie: true,
       cookieKey: "citifix_admin_lang",
-      redirectOn: "root", 
-      alwaysRedirect: true, // Forces the check every time they hit the site without a cookie
-      fallbackLocale: "en" 
-    }
+      alwaysRedirect: true,
+      fallbackLocale: "en",
+    },
   },
 
   googleFonts: {
@@ -72,6 +70,6 @@ export default defineNuxtConfig({
       Poppins: [400, 500, 600, 700],
       Cairo: [400, 500, 600, 700],
     },
-    display: "swap", 
+    display: "swap",
   },
 });

@@ -1,10 +1,15 @@
 <script setup>
-const currentLang = useCookie('citifix_admin_lang', { default: () => 'en' })
-const htmlDirection = computed(() => currentLang.value === 'ar' ? 'rtl' : 'ltr')
+import { useI18n } from 'vue-i18n'
+
+// Let the i18n module tell YOU what language was detected
+const { locale } = useI18n()
+
+// Reactively compute the direction based on the detected locale
+const htmlDirection = computed(() => locale.value === 'ar' ? 'rtl' : 'ltr')
 
 useHead({
   htmlAttrs: {
-    lang: currentLang,
+    lang: locale,
     dir: htmlDirection
   }
 })
@@ -19,6 +24,7 @@ useHead({
 </template>
 
 <style>
+/* Your existing styles remain exactly the same */
 html {
   transition: direction 0.3s ease;
 }

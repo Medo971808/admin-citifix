@@ -34,23 +34,23 @@
                     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                         <button @click="changeLanguage('en')" :class="[
                             'flex items-center justify-between p-4 border rounded-xl text-start transition-all duration-200 group',
-                            currentLang === 'en'
+                            locale === 'en'
                                 ? 'border-emerald-500 bg-emerald-50 ring-1 ring-emerald-500'
                                 : 'border-gray-200 hover:border-emerald-200 hover:bg-gray-50'
                         ]">
                             <div class="flex items-center gap-3">
                                 <div
-                                    :class="['w-10 h-10 rounded-full flex items-center justify-center text-sm font-black shadow-sm transition-colors', currentLang === 'en' ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-slate-200']">
+                                    :class="['w-10 h-10 rounded-full flex items-center justify-center text-sm font-black shadow-sm transition-colors', locale === 'en' ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-slate-200']">
                                     EN
                                 </div>
                                 <div>
                                     <div
-                                        :class="['font-bold', currentLang === 'en' ? 'text-emerald-900' : 'text-slate-700']">
+                                        :class="['font-bold', locale === 'en' ? 'text-emerald-900' : 'text-slate-700']">
                                         English</div>
                                     <div class="text-xs font-medium text-slate-500">US / Global</div>
                                 </div>
                             </div>
-                            <svg v-if="currentLang === 'en'" class="w-5 h-5 text-emerald-600" fill="none"
+                            <svg v-if="locale === 'en'" class="w-5 h-5 text-emerald-600" fill="none"
                                 stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
                                     d="M5 13l4 4L19 7" />
@@ -59,23 +59,23 @@
 
                         <button @click="changeLanguage('ar')" :class="[
                             'flex items-center justify-between p-4 border rounded-xl text-start transition-all duration-200 group',
-                            currentLang === 'ar'
+                            locale === 'ar'
                                 ? 'border-emerald-500 bg-emerald-50 ring-1 ring-emerald-500'
                                 : 'border-gray-200 hover:border-emerald-200 hover:bg-gray-50'
                         ]">
                             <div class="flex items-center gap-3">
                                 <div
-                                    :class="['w-10 h-10 rounded-full flex items-center justify-center text-sm font-black shadow-sm transition-colors', currentLang === 'ar' ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-slate-200']">
+                                    :class="['w-10 h-10 rounded-full flex items-center justify-center text-sm font-black shadow-sm transition-colors', locale === 'ar' ? 'bg-emerald-500 text-white' : 'bg-slate-100 text-slate-500 group-hover:bg-slate-200']">
                                     ع
                                 </div>
                                 <div>
                                     <div
-                                        :class="['font-bold', currentLang === 'ar' ? 'text-emerald-900' : 'text-slate-700']">
+                                        :class="['font-bold', locale === 'ar' ? 'text-emerald-900' : 'text-slate-700']">
                                         العربية</div>
                                     <div class="text-xs font-medium text-slate-500">Middle East</div>
                                 </div>
                             </div>
-                            <svg v-if="currentLang === 'ar'" class="w-5 h-5 text-emerald-600" fill="none"
+                            <svg v-if="locale === 'ar'" class="w-5 h-5 text-emerald-600" fill="none"
                                 stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" stroke-width="3"
                                     d="M5 13l4 4L19 7" />
@@ -114,15 +114,13 @@
 <script setup>
 import { useI18n } from 'vue-i18n'
 
-const { setLocale } = useI18n()
-
-// Ensure we are referencing the exact same cookie from app.vue
-const currentLang = useCookie('citifix_admin_lang', { default: () => 'en' })
+// Grab both the current locale and the setter function
+const { locale, setLocale } = useI18n()
 
 const changeLanguage = (lang) => {
-    if (currentLang.value === lang) return; // Do nothing if already selected
+    if (locale.value === lang) return; // Do nothing if already selected
 
-    currentLang.value = lang
+    // This instantly changes the app language AND updates your cookie automatically!
     setLocale(lang)
 }
 </script>
