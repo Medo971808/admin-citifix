@@ -1,6 +1,7 @@
 <template>
     <div class="min-h-screen bg-[#fcfbfa] font-sans flex flex-col w-full">
         <header class="bg-white border-b border-gray-200 px-8 py-6">
+
             <div class="flex justify-between items-start md:items-center gap-4">
                 <div>
                     <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
@@ -11,24 +12,67 @@
                     <h1 class="text-3xl font-black tracking-tight text-gray-900">{{ $t('users.title') }}</h1>
                 </div>
 
-                <div class="flex items-center gap-4 w-full md:w-auto">
-                    <div class="relative flex-1 md:w-80">
-                        <svg class="w-5 h-5 absolute left-3 top-2.5 text-gray-400 rtl:right-3 rtl:left-auto" fill="none"
-                            stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                <div class="relative hidden lg:block z-50 group">
+                    <svg class="w-5 h-5 absolute left-4 rtl:left-auto rtl:right-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 transition-colors duration-300 z-50 pointer-events-none"
+                        fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                            d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                    </svg>
+
+                    <input type="text" v-model="searchQuery" @focus="isSearchDropdownOpen = true"
+                        @input="handleSearchInput" @keyup.enter="triggerSearch" :placeholder="$t('users.search')"
+                        class="w-64 focus:w-80 pl-12 pr-12 rtl:pl-12 rtl:pr-12 py-3 bg-slate-50 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-emerald-300 rounded-2xl outline-none transition-all duration-300 shadow-sm focus:shadow-md focus:ring-4 focus:ring-emerald-500/10 text-slate-700 placeholder:text-slate-400 font-medium relative z-40" />
+
+                    <button v-if="searchQuery" @click="clearSearch"
+                        class="absolute right-3 rtl:right-auto rtl:left-3 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-full bg-slate-200/50 hover:bg-red-100 text-slate-500 hover:text-red-600 transition-all z-50">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24"
+                            stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5"
+                                d="M6 18L18 6M6 6l12 12" />
                         </svg>
-                        <input type="text" :placeholder="$t('users.search')"
-                            class="w-full pl-10 pr-4 rtl:pr-10 rtl:pl-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500" />
-                    </div>
-                    <button class="p-2 text-gray-400 hover:text-emerald-600 relative">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
-                                d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                        </svg>
-                        <span
-                            class="absolute top-2 right-2 rtl:left-2 rtl:right-auto w-2 h-2 bg-red-500 rounded-full border-2 border-white"></span>
                     </button>
+
+                    <div v-if="isSearchDropdownOpen" @click="isSearchDropdownOpen = false" class="fixed inset-0 z-30">
+                    </div>
+
+                    <Transition enter-active-class="transition ease-out duration-200"
+                        enter-from-class="opacity-0 translate-y-2 scale-95"
+                        enter-to-class="opacity-100 translate-y-0 scale-100"
+                        leave-active-class="transition ease-in duration-150"
+                        leave-from-class="opacity-100 translate-y-0 scale-100"
+                        leave-to-class="opacity-0 translate-y-2 scale-95">
+
+                        <div v-if="isSearchDropdownOpen"
+                            class="absolute top-full mt-3 left-0 rtl:left-auto rtl:right-0 w-full bg-white border border-slate-100 rounded-2xl shadow-xl shadow-slate-200/50 z-50 overflow-hidden max-h-72 flex flex-col">
+
+                            <ul v-if="searchSuggestions.length > 0" class="py-2 overflow-y-auto custom-scrollbar">
+                                <li v-for="suggestion in searchSuggestions" :key="suggestion.id"
+                                    @click="selectSearch(suggestion.name)"
+                                    class="flex items-center gap-3 px-4 py-2.5 mx-2 my-1 rounded-xl text-sm font-medium text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer transition-all group/item">
+
+                                    <div
+                                        class="w-8 h-8 rounded-lg bg-slate-50 group-hover/item:bg-white flex items-center justify-center text-slate-400 group-hover/item:text-emerald-500 transition-colors shadow-sm border border-slate-100">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
+                                            viewBox="0 0 24 24" stroke="currentColor">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M17.657 16.657L13.414 20.9a1.998 1.998 0 01-2.827 0l-4.244-4.243a8 8 0 1111.314 0z" />
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                                d="M15 11a3 3 0 11-6 0 3 3 0 016 0z" />
+                                        </svg>
+                                    </div>
+                                    {{ suggestion.name }}
+                                </li>
+                            </ul>
+
+                            <div v-else class="px-6 py-8 flex flex-col items-center justify-center text-center">
+                                <div class="w-12 h-12 bg-slate-50 rounded-full flex items-center justify-center mb-3">
+                                    <span class="text-xl opacity-50">🧭</span>
+                                </div>
+                                <p class="text-sm font-bold text-slate-700">{{ $t('areas.index.noAreasFound') }}</p>
+                                <p class="text-xs text-slate-400 mt-1">{{ $t('areas.index.tryDifferentSearch') }}</p>
+                            </div>
+                        </div>
+                    </Transition>
                 </div>
             </div>
         </header>
@@ -41,8 +85,16 @@
 
                 <div
                     :class="['flex items-center mb-8', isSidebarOpen ? 'justify-between w-full' : 'justify-center mt-2']">
-                    <h2 v-if="isSidebarOpen" class="font-bold text-gray-900 whitespace-nowrap">{{ $t('users.filters') }}
-                    </h2>
+
+                    <div v-if="isSidebarOpen" class="flex items-center gap-3">
+                        <h2 class="font-bold text-gray-900 whitespace-nowrap">{{ $t('users.filters') }}</h2>
+
+                        <button v-if="hasActiveFilters" @click="clearAllFilters"
+                            class="text-[10px] font-bold text-red-500 hover:text-red-700 bg-red-50 hover:bg-red-100 px-2 py-1 rounded-md transition-colors uppercase tracking-wider">
+                            {{ $t('common.clearFilters') }}
+                        </button>
+                    </div>
+
                     <button @click="isSidebarOpen = !isSidebarOpen"
                         class="hover:bg-gray-100 p-1 rounded-lg transition-colors">
                         <v-icon color="green-darken-2"
@@ -71,8 +123,22 @@
                     </div>
 
                     <div class="mb-8">
-                        <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">{{
-                            $t('users.status') }}</h3>
+                        <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">
+                            {{ $t('users.verification') }}
+                        </h3>
+                        <select v-model="selectedVerification"
+                            class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm font-medium text-gray-700 focus:ring-2 focus:ring-emerald-500 outline-none">
+                            <option :value="null">{{ $t('users.allVerification') }}</option>
+                            <option :value="true" class="text-emerald-700 font-bold">{{ $t('users.verified') }}</option>
+                            <option :value="false" class="text-yellow-700 font-bold">{{ $t('users.unverified') }}
+                            </option>
+                        </select>
+                    </div>
+
+                    <div class="mb-8">
+                        <h3 class="text-[10px] font-black text-gray-400 uppercase tracking-widest mb-4">
+                            {{ $t('users.status') }}
+                        </h3>
                         <select
                             class="w-full p-2.5 bg-gray-50 border border-gray-200 rounded-lg text-sm font-medium focus:ring-2 focus:ring-emerald-500 outline-none">
                             <option>{{ $t('users.allStatuses') }}</option>
@@ -173,7 +239,7 @@
                                     </th>
                                     <th
                                         class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-start">
-                                        {{ $t('users.table.status') }}
+                                        {{ $t('users.verification') }}
                                     </th>
                                     <th
                                         class="px-6 py-4 text-[11px] font-bold text-slate-500 uppercase tracking-wider text-start">
@@ -225,7 +291,7 @@
                                         <td class="px-6 py-4">
                                             <div class="text-sm font-bold text-slate-900 leading-none mb-1.5">{{
                                                 user.Area
-                                            }}</div>
+                                                }}</div>
                                         </td>
 
                                         <td class="px-6 py-4">
@@ -405,7 +471,7 @@ definePageMeta({
     ssr: false
 })
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const { getUsers } = useAdminUsers()
 const { createManager } = useAdminManager()
 const { getCreateManagerSchema } = useValidation()
@@ -456,9 +522,66 @@ const submitForm = handleSubmit(async (values) => {
 
 const isAddManagerOpen = ref(false)
 const selectedFilters = ref('Citizen')
-const isExportDropdownOpen = ref(false) // New ref for the export dropdown state
+const isExportDropdownOpen = ref(false)
 
-// Use computed and $t for reactive filter sections
+// --- Search State & Logic ---
+const searchQuery = ref('')
+const isSearchDropdownOpen = ref(false)
+const allUsersList = ref<any[]>([])
+
+// Compute dropdown suggestions based on user input
+const searchSuggestions = computed(() => {
+    // Return the first 5 users if the search box is empty
+    if (!searchQuery.value) {
+        return allUsersList.value.slice(0, 5).map((u: any) => ({
+            ...u,
+            name: u.fullName
+        }))
+    }
+
+    const query = searchQuery.value.toLowerCase()
+
+    return allUsersList.value.filter((user: any) => {
+        const matchName = user.fullName?.toLowerCase().includes(query)
+        const matchEmail = user.email?.toLowerCase().includes(query)
+
+        return matchName || matchEmail
+    })
+        .map((u: any) => ({
+            ...u,
+            name: u.fullName
+        }))
+        .slice(0, 10) // Limit to 10 suggestions
+})
+
+// Fetch a large list of users specifically for the local search dropdown
+const fetchSearchSuggestions = async () => {
+    const response = await getUsers({ page: 1, pageSize: 1000 })
+
+    if (response.success && response.users) {
+        allUsersList.value = response.users
+    }
+}
+
+const handleSearchInput = () => {
+    isSearchDropdownOpen.value = true
+}
+
+const selectSearch = (query: string) => {
+    searchQuery.value = query
+    isSearchDropdownOpen.value = false
+    currentPage.value = 1
+    fetchUsers()
+}
+
+const clearSearch = () => {
+    searchQuery.value = ''
+    isSearchDropdownOpen.value = false
+    currentPage.value = 1
+    fetchUsers()
+}
+// ----------------------------
+
 const filterSections = computed(() => [
     {
         title: t('users.filterSections.role'),
@@ -483,6 +606,7 @@ const totalCount = ref(0)
 
 onMounted(() => {
     fetchUsers()
+    fetchSearchSuggestions() // Load search data on mount
 })
 
 watch(selectedFilters, () => {
@@ -490,13 +614,72 @@ watch(selectedFilters, () => {
     fetchUsers()
 })
 
+const formatRelativeTime = (dateString: string | null) => {
+    if (!dateString) return t('users.noActivity') || 'No activity';
+
+    // FIX: Force the browser to recognize the incoming time as Greenwich (UTC)
+    // by appending 'Z' if it doesn't already have it.
+    const utcDateString = dateString.endsWith('Z') ? dateString : `${dateString}Z`;
+
+    const date = new Date(utcDateString);
+    const now = new Date();
+
+    // Get the difference in seconds. Past dates will be negative.
+    const diffInSeconds = Math.round((date.getTime() - now.getTime()) / 1000);
+
+    // Initialize native formatter with current locale ('en' or 'ar')
+    const rtf = new Intl.RelativeTimeFormat(locale.value, { numeric: 'auto' });
+
+    const absDiff = Math.abs(diffInSeconds);
+
+    if (absDiff < 60) {
+        return rtf.format(diffInSeconds, 'second');
+    } else if (absDiff < 3600) {
+        return rtf.format(Math.round(diffInSeconds / 60), 'minute');
+    } else if (absDiff < 86400) {
+        return rtf.format(Math.round(diffInSeconds / 3600), 'hour');
+    } else if (absDiff < 2592000) { // roughly 30 days
+        return rtf.format(Math.round(diffInSeconds / 86400), 'day');
+    } else if (absDiff < 31536000) { // roughly 365 days
+        return rtf.format(Math.round(diffInSeconds / 2592000), 'month');
+    } else {
+        return rtf.format(Math.round(diffInSeconds / 31536000), 'year');
+    }
+};
+
+// 1. Add the new state variable (null means "don't filter by verification")
+const selectedVerification = ref<boolean | null>(null)
+
+// 2. Update the watch function to listen to BOTH filters
+watch([selectedFilters, selectedVerification], () => {
+    currentPage.value = 1
+    fetchUsers()
+})
+
+// Add this near your other filter variables
+const clearAllFilters = () => {
+    selectedFilters.value = ''; // Resets role filter
+    selectedVerification.value = null; // Resets verification filter
+    searchQuery.value = ''; // Optional: clears search bar too
+
+    currentPage.value = 1;
+    fetchUsers();
+};
+
+// Computed property to only show the button when a filter is active
+const hasActiveFilters = computed(() => {
+    return selectedFilters.value !== '' || selectedVerification.value !== null || searchQuery.value !== '';
+});
+
 const fetchUsers = async () => {
     loading.value = true
 
-    // UPDATED: Now passing an object to match the new getUsers parameter signature
+    // Pass the searchQuery to the API to filter the actual table results
     const res = await getUsers({
         role: selectedFilters.value.toLowerCase(),
+        searchQuery: searchQuery.value, // Added search query
         page: currentPage.value,
+        verified: selectedVerification.value !== null ? selectedVerification.value : undefined,
         pageSize: pageSize.value
     })
 
@@ -514,13 +697,11 @@ const fetchUsers = async () => {
             roleIcon: false,
             Area: u.address || "-",
             dept: "-",
-            isVerified: u.verified, // Raw boolean
+            isVerified: u.verified,
             statusColor: u.verified
                 ? "border-emerald-200 text-emerald-700 bg-emerald-50"
                 : "border-yellow-200 text-yellow-700 bg-yellow-50",
-            lastActiveDate: u.reports?.length
-                ? new Date(u.reports[0].createdAt).toLocaleDateString()
-                : null // Raw boolean/null check
+            lastActiveDate: formatRelativeTime(u.lastLogin)
         }))
     }
 
@@ -529,22 +710,18 @@ const fetchUsers = async () => {
 
 const isExporting = ref(false)
 
-// Updated export function to handle "all" or "filtered" modes
 const exportToPDF = async (mode: 'all' | 'filtered') => {
-    isExportDropdownOpen.value = false // Close the dropdown menu
+    isExportDropdownOpen.value = false
     isExporting.value = true
 
     try {
-        // If "all", pass an empty string to fetch everyone. Otherwise, pass the current filter.
         const roleToFetch = mode === 'all' ? '' : selectedFilters.value.toLowerCase()
-
-        // If we're fetching "all", we need a high limit to get everything. 
-        // If "filtered", we can just use the totalCount of the current filter.
         const limit = mode === 'all' ? 100000 : (totalCount.value > 0 ? totalCount.value : 1000)
 
-        // UPDATED: Now passing an object to match the new getUsers parameter signature
+        // Pass searchQuery here too if you want the PDF to reflect the active search!
         const res = await getUsers({
             role: roleToFetch,
+            searchQuery: mode === 'all' ? '' : searchQuery.value,
             page: 1,
             pageSize: limit
         })
@@ -557,48 +734,44 @@ const exportToPDF = async (mode: 'all' | 'filtered') => {
 
         const doc = new jsPDF()
 
-        // 2. Add a Title to the document
         doc.setFontSize(22)
         doc.setTextColor(5, 150, 105)
         doc.setFont("helvetica", "bold")
         doc.text(t('CitiFix User Directory'), 14, 22)
 
-        // Add a generation date
         doc.setFontSize(10)
         doc.setTextColor(100, 100, 100)
         doc.setFont("helvetica", "normal")
         doc.text(`${t('Generated on:')} ${new Date().toLocaleDateString()}`, 14, 30)
 
-        // Add current filter context to PDF to make it clear what was exported
         doc.setFontSize(10)
         doc.setTextColor(5, 150, 105)
-        const filterText = mode === 'all' ? t('Filter: All Users') : t(`Filter: ${selectedFilters.value}`)
+        let filterText = mode === 'all' ? t('Filter: All Users') : t(`Filter: ${selectedFilters.value}`)
+        if (searchQuery.value && mode !== 'all') {
+            filterText += ` | Search: "${searchQuery.value}"`
+        }
         doc.text(filterText, 14, 35)
 
-        // 3. Define your table columns
-        const tableColumns = ["Name", "Email", "Area", "Status", "Role"]
+        const tableColumns = ["Name", "Email", "Area", "Verification", "Role"]
 
-        // 4. Map the FULL list of users from the fresh API response
         const tableRows = res.users.map((u: any) => [
             u.fullName,
             u.email,
             u.address || "-",
             u.verified ? "Verified" : "Unverified",
-            u.role // Included role to help differentiate if they exported all
+            u.role
         ])
 
-        // 5. Generate the table
         autoTable(doc, {
             head: [tableColumns],
             body: tableRows,
             startY: 42,
             theme: 'grid',
-
             columnStyles: {
                 0: { cellWidth: 45 },
                 1: { cellWidth: 55 },
                 2: { cellWidth: 35 },
-                3: { cellWidth: 25 },
+                3: { cellWidth: 30 },
                 4: { cellWidth: 25 },
             },
             headStyles: {
@@ -626,10 +799,8 @@ const exportToPDF = async (mode: 'all' | 'filtered') => {
 
         if (finalY > doc.internal.pageSize.getHeight() - 40) {
             doc.addPage()
-            finalY = 20
         }
 
-        // Adjust filename based on export mode
         const filename = mode === 'all' ? 'citifix_all_users.pdf' : `citifix_${selectedFilters.value.toLowerCase()}.pdf`
         doc.save(filename)
 
@@ -640,4 +811,10 @@ const exportToPDF = async (mode: 'all' | 'filtered') => {
         isExporting.value = false
     }
 }
+
+const triggerSearch = () => {
+    isSearchDropdownOpen.value = false; // Hide the suggestions dropdown
+    currentPage.value = 1; // Always good to reset to page 1 when searching
+    fetchUsers(); // Fetch the main table data with the current searchQuery.value
+};
 </script>

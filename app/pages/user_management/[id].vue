@@ -97,7 +97,7 @@ const executeDeleteUser = async () => {
 </script>
 
 <template>
-    <div class="min-h-screen bg-[#fcfcfc] p-6 lg:p-10 font-sans">
+    <div class="min-h-screen bg-white p-6 lg:p-10 font-sans">
 
         <div>
             <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">

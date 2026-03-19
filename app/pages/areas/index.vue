@@ -119,6 +119,12 @@ const handleSaveArea = async (newAreaData: any) => {
         console.error('Failed to create area:', response.err)
     }
 }
+
+const triggerSearch = () => {
+    isSearchDropdownOpen.value = false; // Hide the suggestions dropdown
+    currentPage.value = 1; // Always good to reset to page 1 when searching
+    fetchAreas(); // Fetch the main table data with the current searchQuery.value
+};
 </script>
 
 <template>
@@ -146,16 +152,15 @@ const handleSaveArea = async (newAreaData: any) => {
 
             <div class="flex items-center gap-4">
                 <div class="relative hidden lg:block z-50 group">
-                    <svg class="w-5 h-5 absolute left-4 rtl:left-auto rtl:right-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors duration-300 z-50 pointer-events-none"
+                    <svg class="w-5 h-5 absolute left-4 rtl:left-auto rtl:right-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-emerald-500 transition-colors duration-300 z-50 pointer-events-none"
                         fill="none" stroke="currentColor" viewBox="0 0 24 24">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
                             d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
                     </svg>
 
                     <input type="text" v-model="searchQuery" @focus="isSearchDropdownOpen = true"
-                        @input="handleSearchInput" @keyup.enter="selectSearch(searchQuery)"
-                        :placeholder="$t('areas.index.searchPlaceholder')"
-                        class="w-64 focus:w-80 pl-12 pr-12 rtl:pl-12 rtl:pr-12 py-3 bg-slate-50 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-primary-300 rounded-2xl outline-none transition-all duration-300 shadow-sm focus:shadow-md focus:ring-4 focus:ring-primary-500/10 text-slate-700 placeholder:text-slate-400 font-medium relative z-40" />
+                        @input="handleSearchInput" @keyup.enter="triggerSearch" :placeholder="$t('areas.index.searchPlaceholder')"
+                        class="w-64 focus:w-80 pl-12 pr-12 rtl:pl-12 rtl:pr-12 py-3 bg-slate-50 hover:bg-slate-100 focus:bg-white border border-transparent focus:border-emerald-300 rounded-2xl outline-none transition-all duration-300 shadow-sm focus:shadow-md focus:ring-4 focus:ring-emerald-500/10 text-slate-700 placeholder:text-slate-400 font-medium relative z-40" />
 
                     <button v-if="searchQuery" @click="clearSearch"
                         class="absolute right-3 rtl:right-auto rtl:left-3 top-1/2 -translate-y-1/2 w-7 h-7 flex items-center justify-center rounded-full bg-slate-200/50 hover:bg-red-100 text-slate-500 hover:text-red-600 transition-all z-50">
@@ -182,10 +187,10 @@ const handleSaveArea = async (newAreaData: any) => {
                             <ul v-if="searchSuggestions.length > 0" class="py-2 overflow-y-auto custom-scrollbar">
                                 <li v-for="suggestion in searchSuggestions" :key="suggestion.id"
                                     @click="selectSearch(suggestion.name)"
-                                    class="flex items-center gap-3 px-4 py-2.5 mx-2 my-1 rounded-xl text-sm font-medium text-slate-600 hover:bg-primary-50 hover:text-primary-700 cursor-pointer transition-all group/item">
+                                    class="flex items-center gap-3 px-4 py-2.5 mx-2 my-1 rounded-xl text-sm font-medium text-slate-600 hover:bg-emerald-50 hover:text-emerald-700 cursor-pointer transition-all group/item">
 
                                     <div
-                                        class="w-8 h-8 rounded-lg bg-slate-50 group-hover/item:bg-white flex items-center justify-center text-slate-400 group-hover/item:text-primary-500 transition-colors shadow-sm border border-slate-100">
+                                        class="w-8 h-8 rounded-lg bg-slate-50 group-hover/item:bg-white flex items-center justify-center text-slate-400 group-hover/item:text-emerald-500 transition-colors shadow-sm border border-slate-100">
                                         <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none"
                                             viewBox="0 0 24 24" stroke="currentColor">
                                             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
