@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { getAllAreas, getAreasList, createArea } = useAdminArea()
+const { getAllAreas, getAreasList, createArea } = useAdminAreas()
 
 const filters = ['All Areas', 'Active', 'Inactive', 'Planned', 'Maintenance']
 const filterButtons = ['all', 'active', 'inactive', 'planned', 'maintenance']

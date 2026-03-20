@@ -5,8 +5,8 @@ interface Area {
     description: string;
     managerName?: string;
     managerId?: string;
-    departmentsCount: number;
-    reportsCount: number;
+    totalDepartments: number;
+    totalReports: number;
     status: 'Active' | 'Inactive' | 'Maintenance' | 'Planned';
 }
 
@@ -54,6 +54,19 @@ const getStatusColor = (status: string) => {
         <div v-if="Area.status.toLowerCase() !== 'planned'"
             class="hidden md:flex items-center gap-6 shrink-0 border-l border-slate-100 pl-6 rtl:border-l-0 rtl:border-r rtl:pl-0 rtl:pr-6">
 
+            <div class="flex items-center gap-4">
+                <div class="flex flex-col items-center justify-center min-w-[40px]">
+                    <p class="text-sm font-black text-slate-700 mb-0.5">{{ Area.totalDepartments }}</p>
+                    <p class="text-[9px] text-slate-400 font-bold uppercase tracking-widest">{{ $t('areas.card.depts')
+                        }}</p>
+                </div>
+                <div class="flex flex-col items-center justify-center min-w-[40px]">
+                    <p class="text-sm font-black text-slate-700 mb-0.5">{{ Area.totalReports }}</p>
+                    <p class="text-[9px] text-slate-400 font-bold uppercase tracking-widest">{{ $t('areas.card.reports')
+                        }}</p>
+                </div>
+            </div>
+            
             <div class="flex flex-col items-end min-w-[100px]">
                 <p class="text-sm font-bold text-slate-700 mb-0.5 truncate max-w-[120px]" :title="Area.managerName">
                     {{ Area.managerName || Area.managerId || $t('areas.card.unassigned') }}
@@ -63,19 +76,6 @@ const getStatusColor = (status: string) => {
                 </p>
             </div>
 
-            <div class="flex items-center gap-4">
-                <div class="flex flex-col items-center justify-center min-w-[40px]">
-                    <p class="text-sm font-black text-slate-700 mb-0.5">{{ Area.departmentsCount }}</p>
-                    <p class="text-[9px] text-slate-400 font-bold uppercase tracking-widest">{{ $t('areas.card.depts')
-                        }}</p>
-                </div>
-                <div class="flex flex-col items-center justify-center min-w-[40px]">
-                    <p class="text-sm font-black text-slate-700 mb-0.5"
-                        :class="{ 'text-red-500': Area.reportsCount > 0 }">{{ Area.reportsCount }}</p>
-                    <p class="text-[9px] text-slate-400 font-bold uppercase tracking-widest">{{ $t('areas.card.reports')
-                        }}</p>
-                </div>
-            </div>
         </div>
 
         <div v-else

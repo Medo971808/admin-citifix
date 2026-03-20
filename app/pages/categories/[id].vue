@@ -16,13 +16,21 @@ const loading = ref(false)
 // --- View State for Reports ---
 const viewMode = ref<'grid' | 'list'>('grid')
 
-// --- NEW: Pagination Logic ---
 const PAGE_SIZE = 6
 const visibleCount = ref(PAGE_SIZE)
 
-const visibleReports = computed(() => {
+const sortedReports = computed(() => {
     if (!categoryStore.value?.reports) return [];
-    return categoryStore.value.reports.slice(0, visibleCount.value);
+    return [...categoryStore.value.reports].sort((a, b) => {
+        if (a.createdAt && b.createdAt) {
+            return new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime();
+        }
+        return b.id - a.id;
+    });
+})
+
+const visibleReports = computed(() => {
+    return sortedReports.value.slice(0, visibleCount.value);
 })
 
 const hasMoreReports = computed(() => {
@@ -210,8 +218,8 @@ const executeDeleteCategory = async () => {
                     <div style="background-color: rgb(50, 50, 50)"
                         class="text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-green-400 animate-pulse"></span>
-                        {{ visibleReports.length }} / {{ categoryStore?.reports?.length || 0 }} {{
-                            $t('categories.details.reportsCountLabel', 'Reports') }}
+                        {{ visibleReports.length }} / {{
+                            $t('categories.details.reportsCount', { count: categoryStore?.reportsCount || 0 }) }}
                     </div>
 
                     <div class="flex bg-white p-1 rounded-lg border border-gray-100 shadow-sm shrink-0">
@@ -289,7 +297,7 @@ const executeDeleteCategory = async () => {
                 leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-4">
 
                 <div v-if="isDeleteModalOpen" @click.self="isDeleteModalOpen = false"
-                    class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+                    class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
 
                     <div
                         class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100 text-center p-8">
@@ -299,7 +307,7 @@ const executeDeleteCategory = async () => {
                         </div>
 
                         <h3 class="text-2xl font-bold text-slate-800 mb-2">{{ $t('categories.details.deleteModal.title')
-                            }}</h3>
+                        }}</h3>
                         <p class="text-sm text-gray-500 leading-relaxed mb-8">
                             {{ $t('categories.details.deleteModal.warning') }} <strong class="text-slate-700">{{
                                 categoryStore.name }}</strong>{{ $t('categories.details.deleteModal.consequence') }}

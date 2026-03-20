@@ -6,14 +6,31 @@ interface Department {
     image?: string;
     stats: { staff: number; managers: number; issues: number };
     description: string;
+    reportsCount: number;
+    workersCount: number;
+    handledCategoriesCount: number;
 }
 
-defineProps<{ Department: Department }>();
-
+const props = defineProps<{ Department: Department }>();
 const statusMap = {
     Active: 'bg-emerald-50 text-emerald-600 border-emerald-200',
     INACTIVE: 'bg-red-50 text-red-600 border-red-200'
 };
+
+const totalItems = computed(() => [
+    {
+        value: props.Department.workersCount,
+        labelKey: 'departments.card.stats.workers'
+    },
+    {
+        value: props.Department.reportsCount,
+        labelKey: 'departments.card.stats.reports'
+    },
+    {
+        value: props.Department.handledCategoriesCount,
+        labelKey: 'departments.card.stats.categories'
+    }
+]);
 </script>
 
 <template>
@@ -65,13 +82,10 @@ const statusMap = {
                 }}</span>
         </div>
 
-        <div v-if="Department.status !== 'INACTIVE'"
-            class="hidden lg:flex -space-x-2.5 rtl:space-x-reverse shrink-0 ml-4 rtl:ml-0 rtl:mr-4">
-            <div v-for="i in 3" :key="i"
-                class="w-8 h-8 rounded-full border-2 border-white bg-slate-200 overflow-hidden shadow-sm">
-                <img :src="`https://i.pravatar.cc/100?u=${Department.id}${i}`" alt="Team member"
-                    class="w-full h-full object-cover" />
-            </div>
+        <div v-for="(item, index) in totalItems" :key="index" class="flex flex-col items-center justify-center">
+            <p class="text-sm font-black text-slate-700 mb-0.5">{{ item.value || 0 }}</p>
+            <p class="text-[9px] text-slate-400 font-bold uppercase tracking-widest">{{
+                $t(item.labelKey) }}</p>
         </div>
 
         <div

@@ -51,8 +51,10 @@ const formatDate = (dateString: string) => {
         <div class="p-6 flex flex-col flex-grow">
 
             <div class="flex items-center gap-2 mb-4">
-                <span class="text-xs font-bold text-slate-500 bg-slate-50 px-2 py-1 rounded-md border border-slate-100">
-                    📍 {{ report.areaName }}
+                <span
+                    class="inline-flex items-center gap-1.5 px-2.5 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg shadow-sm">
+                    <span class="opacity-75">📍</span>
+                    <span class="truncate max-w-[140px]">{{ report.areaName || $t('reports.card.unknownArea') }}</span>
                 </span>
                 <span class="text-xs font-medium text-slate-400">
                     {{ formatDate(report.createdAt) }}

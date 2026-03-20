@@ -1,7 +1,4 @@
 <script setup>
-import { useI18n } from 'vue-i18n'
-
-// Let the i18n module tell YOU what language was detected
 const { locale } = useI18n()
 
 // Reactively compute the direction based on the detected locale

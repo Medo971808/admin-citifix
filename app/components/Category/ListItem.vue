@@ -10,7 +10,7 @@ interface Category {
     departmentName: string;
     status?: string;
     isActive?: boolean;
-    reports?: Report[];
+    reportsCount?: number;
 }
 
 defineProps<{ category: Category }>();
@@ -69,13 +69,9 @@ defineProps<{ category: Category }>();
 
             <div class="flex items-center gap-3 min-w-[80px] justify-end">
                 <div class="hidden lg:flex -space-x-1.5 rtl:space-x-reverse shrink-0">
-                    <div v-for="i in Math.min(category.reports?.length || 0, 2)" :key="i"
-                        class="w-5 h-5 rounded-full border border-white bg-slate-200 flex items-center justify-center text-[8px] font-bold text-slate-500">
-                        {{ i }}
-                    </div>
                 </div>
                 <div class="flex flex-col items-center justify-center">
-                    <p class="text-sm font-black text-slate-700 mb-0.5">{{ category.reports?.length || 0 }}</p>
+                    <p class="text-sm font-black text-slate-700 mb-0.5">{{ category.reportsCount || 0 }}</p>
                     <p class="text-[9px] text-slate-400 font-bold uppercase tracking-widest">{{
                         $t('categories.card.reports') }}</p>
                 </div>

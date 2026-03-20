@@ -335,6 +335,17 @@
       "workersTitle": "Department Staff",
       "workersSubtitle": "Manage individuals assigned to this department.",
       "workersCount": "{count} Workers",
+      "assignSuccess": "Manager assigned successfully.",
+      "unassignSuccess": "Manager unassigned successfully.",
+      "unassignConfirm": "Are you sure you want to remove the manager from this department? They will no longer have management access.",
+      "loadingError": "Failed to load department data.",
+      "updateSuccess": "Department updated successfully!",
+      "updateError": "Failed to update department.",
+      "assignError": "Failed to assign manager.",
+      "unassignError": "Failed to unassign manager.",
+      "deleteError": "Failed to delete department.",
+      "statusUpdateSuccess": "Status updated successfully.",
+      "statusUpdateError": "Failed to update status.",
       "emptyWorkers": {
         "title": "No Assigned Staff",
         "subtitle": "This department doesn't have any staff yet."
@@ -551,7 +562,8 @@
     "card": {
       "untitled": "Untitled Report",
       "review": "Review",
-      "noImages": "No Images"
+      "noImages": "No Images",
+      "unknownArea": "Unknown Area"
     },
     "details": {
       "title": "Report Details",

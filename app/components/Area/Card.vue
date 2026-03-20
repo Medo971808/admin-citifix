@@ -12,34 +12,11 @@ interface Area {
     managerId: number;
     managerName: string;
     status: string;
-    coordinates: Coordinate[];
+    totalDepartments: number;
+    totalReports: number;
 }
 
 const props = defineProps<{ Area: Area }>();
-
-const { getAreaDepartmentsCount, getAreaReportsCount } = useAdminArea();
-
-// Local State for fetched stats
-const isFetchingStats = ref(true);
-const departmentsCount = ref(0);
-const reportsCount = ref<any[]>([]); // To power the avatars
-
-onMounted(async () => {
-    isFetchingStats.value = true;
-
-    // Fetch departments for this specific area
-    const deptResponse = await getAreaDepartmentsCount(props.Area.id);
-    if (deptResponse.success) {
-        departmentsCount.value = deptResponse.count
-    }
-
-    const repResponse = await getAreaReportsCount(props.Area.id)
-    if (repResponse.success) {
-        reportsCount.value = repResponse.count
-    }
-
-    isFetchingStats.value = false;
-});
 
 const statusMap: Record<string, string> = {
     ACTIVE: 'bg-primary-500 text-white',
@@ -87,14 +64,12 @@ const currentStatus = computed(() => props.Area.status?.toUpperCase() || 'PLANNE
             <div v-if="currentStatus !== 'PLANNED'" class="grid grid-cols-3 gap-2 mb-6 text-center">
 
                 <div class="bg-gray-50 p-2 rounded-xl flex flex-col justify-center min-h-[64px]">
-                    <div v-if="isFetchingStats" class="w-6 h-6 bg-gray-200 animate-pulse rounded mx-auto mb-1"></div>
-                    <p v-else class="text-lg font-bold text-slate-800">{{ departmentsCount }}</p>
+                    <p class="text-lg font-bold text-slate-800">{{ Area.totalDepartments }}</p>
                     <p class="text-[9px] text-gray-400 font-bold uppercase">{{ $t('areas.card.depts') }}</p>
                 </div>
 
                 <div class="bg-gray-50 p-2 rounded-xl flex flex-col justify-center min-h-[64px]">
-                    <div v-if="isFetchingStats" class="w-6 h-6 bg-gray-200 animate-pulse rounded mx-auto mb-1"></div>
-                    <p v-else class="text-lg font-bold text-slate-800">{{ reportsCount }}</p>
+                    <p class="text-lg font-bold text-slate-800">{{ Area.totalReports }}</p>
                     <p class="text-[9px] text-gray-400 font-bold uppercase">{{ $t('areas.card.reports') }}</p>
                 </div>
 

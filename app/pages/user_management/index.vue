@@ -86,7 +86,7 @@
 
         <div class="flex flex-1 overflow-hidden relative">
             <div v-if="isSidebarOpen" @click="isSidebarOpen = false"
-                class="fixed inset-0 bg-slate-900/40 z-30 md:hidden backdrop-blur-sm"></div>
+                class="fixed inset-0 bg-slate-900/40 z-[70] md:hidden backdrop-blur-sm"></div>
 
             <aside :class="[
                 'bg-white border-r rtl:border-l rtl:border-r-0 border-gray-200 transition-all duration-300 flex flex-col overflow-y-auto overflow-x-hidden z-[70]',
@@ -653,6 +653,17 @@ const filterSections = computed(() => [
 
 const isSidebarOpen = ref(false)
 
+onMounted(() => {
+  const checkScreenSize = () => {
+    isSidebarOpen.value = window.innerWidth >= 768;
+  };
+  checkScreenSize();
+  window.addEventListener('resize', checkScreenSize);
+  onUnmounted(() => {
+    window.removeEventListener('resize', checkScreenSize);
+  });
+});
+
 const users = ref<any[]>([])
 const loading = ref(false)
 
@@ -665,11 +676,6 @@ const totalCount = ref(0)
 onMounted(() => {
     fetchUsers()
     fetchSearchSuggestions() // Load search data on mount
-})
-
-watch(selectedFilters, () => {
-    currentPage.value = 1
-    fetchUsers()
 })
 
 const formatRelativeTime = (dateString: string | null) => {
@@ -707,12 +713,6 @@ const formatRelativeTime = (dateString: string | null) => {
 
 // 1. Add the new state variable (null means "don't filter by verification")
 const selectedVerification = ref<boolean | null>(null)
-
-// 2. Update the watch function to listen to BOTH filters
-watch([selectedFilters, selectedVerification], () => {
-    currentPage.value = 1
-    fetchUsers()
-})
 
 const selectedStatus = ref<any>(null)
 

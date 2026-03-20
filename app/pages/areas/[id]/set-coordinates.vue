@@ -3,7 +3,7 @@ const route = useRoute()
 const areaId = route.params.id as string
 const currentAreaName = ref('')
 
-const { editAreaBoundaries, getAreaById, getAreasList } = useAdminArea()
+const { editAreaBoundaries, getAreaById, getAreasList } = useAdminAreas()
 
 // Map configuration
 const zoom = ref(13)

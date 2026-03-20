@@ -53,15 +53,13 @@ export default defineNuxtConfig({
     ],
     lazy: true,
     langDir: "locales",
-    defaultLocale: "en",
-    fallbackLocale: "en",
+    defaultLocale: "ar",
+    fallbackLocale: "ar",
     strategy: "no_prefix",
 
     detectBrowserLanguage: {
-      useCookie: true,
-      cookieKey: "citifix_admin_lang",
       alwaysRedirect: true,
-      fallbackLocale: "en",
+      fallbackLocale: "ar",
     },
   },
 

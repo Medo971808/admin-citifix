@@ -1,8 +1,8 @@
 <script setup lang="ts">
-const { editDepartmentById, deleteDepartmentById, getDepartmentById, updateDepartmentStatus } = useAdminDepartment()
-
+const { editDepartmentById, deleteDepartmentById } = useAdminDepartment()
+const { getAreaDepartment, updateDepartmentStatus } = useAdminAreas()
 // Import User & Manager composables
-const { getUsers } = useAdminUsers()
+const { getUsers, getUserById } = useAdminUsers()
 const { assignDepartmentToManager, unassignDepartmentFromManager } = useAdminManager()
 
 const { t } = useI18n()
@@ -52,12 +52,12 @@ const showMessage = (msg: string, color: 'success' | 'error' = 'success') => {
 const loadDepartments = async () => {
     loading.value = true
     try {
-        const res = await getDepartmentById(currentDepartmentId)
-        department.value = res
+        const res = await getAreaDepartment(currentAreaId, currentDepartmentId)
+        department.value = res.department
         visibleReportsCount.value = 6
     } catch (error) {
         console.error("Failed to load department", error)
-        showMessage(t('common.error', 'Failed to load department data.'), 'error')
+        showMessage(t('departments.details.loadingError'), 'error')
     }
     loading.value = false
 }
@@ -68,10 +68,10 @@ const handleSaveDept = async (data: { id: string | number, name: string; descrip
     try {
         await editDepartmentById(data)
         isDeptModalOpen.value = false
-        showMessage(t('common.success', 'Department updated successfully!'), 'success')
+        showMessage(t('departments.details.updateSuccess'), 'success')
         await loadDepartments()
     } catch (e) {
-        showMessage(t('common.error', 'Failed to update department.'), 'error')
+        showMessage(t('departments.details.updateError'), 'error')
     }
 }
 
@@ -94,7 +94,7 @@ const executeDeleteDepartment = async () => {
     if (res === 'Department deleted successfully.') {
         router.push('/departments') // Or back to area page: router.push(`/areas/${currentAreaId}`)
     } else {
-        showMessage(t('departments.details.deleteError', 'Failed to delete department.'), 'error');
+        showMessage(t('departments.details.deleteError'), 'error');
         isDeleting.value = false;
         isDeleteModalOpen.value = false;
     }
@@ -108,16 +108,17 @@ const toggleDepartmentStatus = async (dept: any) => {
     isTogglingStatus.value = true;
 
     const newStatus = dept.status === 'Active' ? 'Inactive' : 'Active';
-    const res = await updateDepartmentStatus({
-        id: dept.id,
-        status: newStatus
-    }) as any
+    const res = await updateDepartmentStatus(
+        currentAreaId,
+        currentDepartmentId,
+        { status: newStatus }
+    ) as any;
 
     if (res.success) {
         dept.status = newStatus;
-        showMessage(t('common.success', 'Status updated successfully!'), 'success');
+        showMessage(t('departments.details.statusUpdateSuccess'), 'success');
     } else {
-        showMessage(res.err || t('common.error', 'Failed to update status.'), 'error');
+        showMessage(res.err || t('departments.details.statusUpdateError'), 'error');
     }
 
     isTogglingStatus.value = false;
@@ -149,7 +150,7 @@ const openManagerModal = async () => {
         const res = await getUsers({ role: 'manager' });
         if (res.success && res.users) {
             availableManagers.value = res.users.map((u: any) => ({
-                id: u.userId,
+                id: u.id,
                 fullName: u.fullName,
                 email: u.email,
                 avatar: u.imageUrl
@@ -166,15 +167,17 @@ const openManagerModal = async () => {
 
 const executeAssignManager = async (manager: any) => {
     isAssigningManager.value = true;
-    const res = await assignDepartmentToManager(currentAreaId, manager.managerId, currentDepartmentId);
+
+    const userRes = await getUserById(manager.id)
+    const res = await assignDepartmentToManager(currentAreaId, userRes.data?.managerId, currentDepartmentId);
 
     if (res.success) {
-        department.value.managerId = manager.id;
+        department.value.managerId = userRes.data?.managerId;
         department.value.managerName = manager.fullName;
         isManagerModalOpen.value = false;
-        showMessage(t('departments.details.assignSuccess', 'Manager assigned successfully!'), 'success');
+        showMessage(t('departments.details.assignSuccess'), 'success');
     } else {
-        showMessage(res.message || t('common.error', 'Failed to assign manager.'), 'error');
+        showMessage(t('departments.details.assignError'), 'error');
     }
     isAssigningManager.value = false;
 };
@@ -194,9 +197,9 @@ const executeUnassignManager = async () => {
     if (res.success) {
         department.value.managerId = null;
         department.value.managerName = null;
-        showMessage(t('departments.details.unassignSuccess', 'Manager removed successfully!'), 'success');
+        showMessage(t('departments.details.unassignSuccess'), 'success');
     } else {
-        showMessage(res.message || t('common.error', 'Failed to remove manager.'), 'error');
+        showMessage(res.message || t('departments.details.unassignError'), 'error');
     }
     isUnassigningManager.value = false;
 };
@@ -214,7 +217,7 @@ const executeUnassignManager = async () => {
                     <span class="pointer-events-none">></span>
                     <NuxtLink to="/departments">{{ $t('nav.departments') }}</NuxtLink>
                     <span class="pointer-events-none">></span>
-                    <span class="text-emerald-600 pointer-events-none">{{ department?.name }}</span>
+                    <span class="text-emerald-600 pointer-events-none">{{ department?.departmentName }}</span>
                 </div>
             </div>
 
@@ -230,7 +233,7 @@ const executeUnassignManager = async () => {
                     <div v-else class="space-y-4 max-w-2xl w-full">
                         <div class="flex items-center gap-3 flex-wrap">
                             <h1 class="text-3xl lg:text-4xl font-black tracking-tight">
-                                {{ department.name }}
+                                {{ department.departmentName }}
                             </h1>
                             <span
                                 class="px-2.5 py-1 bg-slate-100/10 text-slate-300 text-[10px] font-mono rounded-lg uppercase tracking-widest border border-slate-600">
@@ -253,23 +256,19 @@ const executeUnassignManager = async () => {
                             class="items-center gap-2 bg-slate-800/50 px-3 py-2 rounded-xl border border-slate-600 flex-wrap sm:flex-nowrap inline-flex">
                             <span class="text-sm text-slate-300">{{ $t('common.manager') }}:
                                 <strong :class="department.managerId ? 'text-emerald-400' : 'text-slate-400'">
-                                    {{ department.managerName || $t('common.unassigned') }}
+                                    {{ department.managerName || department.managerId || $t('common.unassigned') }}
                                 </strong>
                             </span>
 
                             <div class="flex items-center gap-2 sm:border-l sm:border-slate-600 sm:pl-3 sm:ml-1">
                                 <button v-if="!department.managerId" @click="openManagerModal"
                                     class="text-[10px] font-bold uppercase tracking-wider bg-primary-500/20 text-primary-300 border border-primary-500/30 px-2.5 py-1 rounded-lg hover:bg-primary-500/40 transition-colors">
-                                    {{ $t('common.assign', 'Assign') }}
+                                    {{ $t('common.assign') }}
                                 </button>
                                 <template v-else>
-                                    <button @click="openManagerModal"
-                                        class="text-[10px] font-bold uppercase tracking-wider bg-slate-700 text-slate-300 border border-slate-600 px-2.5 py-1 rounded-lg hover:bg-slate-600 transition-colors">
-                                        {{ $t('common.change', 'Change') }}
-                                    </button>
                                     <button @click="promptUnassignManager" :disabled="isUnassigningManager"
                                         class="text-[10px] font-bold uppercase tracking-wider bg-red-500/20 text-red-400 border border-red-500/30 px-2.5 py-1 rounded-lg hover:bg-red-500/40 transition-colors disabled:opacity-50">
-                                        {{ isUnassigningManager ? '...' : $t('common.remove', 'Remove') }}
+                                        {{ isUnassigningManager ? '...' : $t('common.remove') }}
                                     </button>
                                 </template>
                             </div>
@@ -282,7 +281,7 @@ const executeUnassignManager = async () => {
                         <div class="pt-4 border-t border-slate-600">
                             <h3 class="text-xs font-bold text-slate-400 uppercase tracking-widest mb-3">
                                 {{ $t('departments.details.categoriesTitle') }} ({{ department.handledCategoriesCount ||
-                                0 }})
+                                    0 }})
                             </h3>
                             <div v-if="department.handledCategories?.length" class="flex flex-wrap gap-2">
                                 <span v-for="cat in department.handledCategories" :key="cat.id"
@@ -363,7 +362,7 @@ const executeUnassignManager = async () => {
                         class="text-white px-4 py-1.5 rounded-full text-sm font-bold shadow-md inline-flex items-center gap-2">
                         <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
                         {{ visibleReports.length }} / {{ department?.reports?.length || 0 }} {{ $t('common.reports',
-                        'Reports') }}
+                            'Reports') }}
                     </div>
                     <div class="flex bg-white p-1 rounded-lg border border-gray-100 shadow-sm shrink-0">
                         <button @click="viewMode = 'grid'"
@@ -447,7 +446,7 @@ const executeUnassignManager = async () => {
                 enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-200 ease-in"
                 leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-4">
                 <div v-if="isDeleteModalOpen" @click.self="isDeleteModalOpen = false"
-                    class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+                    class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
                     <div
                         class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100 text-center p-8">
                         <div
@@ -463,7 +462,7 @@ const executeUnassignManager = async () => {
                         <div class="flex items-center gap-3 w-full">
                             <button @click="isDeleteModalOpen = false" :disabled="isDeleting"
                                 class="flex-1 py-3 rounded-xl font-bold text-gray-500 bg-gray-50 hover:bg-gray-100 hover:text-slate-700 transition-colors disabled:opacity-50">{{
-                                $t('common.cancel') }}</button>
+                                    $t('common.cancel') }}</button>
                             <button @click="executeDeleteDepartment" :disabled="isDeleting"
                                 class="flex-1 py-3 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 shadow-lg shadow-red-500/30 transition-all active:scale-95 disabled:opacity-70 flex items-center justify-center gap-2">
                                 <span v-if="isDeleting"
@@ -480,7 +479,7 @@ const executeUnassignManager = async () => {
                 enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-200 ease-in"
                 leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-4">
                 <div v-if="isUnassignManagerModalOpen" @click.self="isUnassignManagerModalOpen = false"
-                    class="fixed inset-0 z-[100] flex items-center justify-center p-4 sm:p-6 bg-slate-900/40 backdrop-blur-sm">
+                    class="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 bg-slate-900/40 backdrop-blur-sm">
                     <div
                         class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100 text-center p-6 sm:p-8">
                         <div
@@ -488,7 +487,7 @@ const executeUnassignManager = async () => {
                             <v-icon icon="mdi-account-off-outline"></v-icon>
                         </div>
                         <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mb-2">{{ $t('common.remove', 'Remove')
-                            }} {{
+                        }} {{
                                 $t('common.manager', 'Manager') }}</h3>
                         <p class="text-sm text-gray-500 leading-relaxed mb-6 sm:mb-8">
                             {{ $t('departments.details.unassignConfirm') }}
@@ -517,7 +516,7 @@ const executeUnassignManager = async () => {
                             class="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0">
                             <h3 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">{{
                                 $t('common.assign',
-                                'Assign') }} {{ $t('common.manager', 'Manager') }}</h3>
+                                    'Assign') }} {{ $t('common.manager', 'Manager') }}</h3>
                             <button @click="isManagerModalOpen = false"
                                 class="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition-colors">
                                 <span class="text-xl">&times;</span>
@@ -539,13 +538,13 @@ const executeUnassignManager = async () => {
                                 <button v-for="manager in filteredManagers" :key="manager.id"
                                     @click="executeAssignManager(manager)" :disabled="isAssigningManager"
                                     class="w-full text-start p-3 rounded-xl border border-slate-100 hover:border-primary-200 hover:bg-primary-50/50 transition-all flex items-center gap-3 sm:gap-4 group disabled:opacity-50 disabled:cursor-not-allowed">
-                                    <img :src="manager.avatar || '/images/users.png'"
+                                    <img src="/images/users.png" :alt="manager.fullName"
                                         class="w-9 h-9 sm:w-10 sm:h-10 rounded-full border border-slate-200 object-cover shrink-0" />
                                     <div class="flex-1 min-w-0">
                                         <p
                                             class="text-sm sm:text-base font-bold text-slate-800 group-hover:text-primary-700 truncate">
                                             {{ manager.fullName }}</p>
-                                        <p class="text-xs text-slate-500 truncate">{{ manager.email }}</p>
+                                        <p class="text-xs text-slate-500 truncate">{{ manager.email || 'sss' }}</p>
                                     </div>
                                     <div
                                         class="w-6 h-6 rounded-full bg-slate-100 text-slate-400 group-hover:bg-primary-100 group-hover:text-primary-600 flex items-center justify-center transition-colors shrink-0">

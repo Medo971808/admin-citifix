@@ -112,15 +112,10 @@
 </template>
 
 <script setup>
-import { useI18n } from 'vue-i18n'
-
-// Grab both the current locale and the setter function
 const { locale, setLocale } = useI18n()
 
 const changeLanguage = (lang) => {
-    if (locale.value === lang) return; // Do nothing if already selected
-
-    // This instantly changes the app language AND updates your cookie automatically!
+    if (locale.value === lang) return
     setLocale(lang)
 }
 </script>

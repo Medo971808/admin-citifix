@@ -85,7 +85,7 @@
     "assign": "تعيين",
     "change": "تغيير",
     "remove": "إزالة",
-    "reports": "التقارير",
+    "reports": "البلاغات",
     "noResults": "لم يتم العثور على نتائج",
     "filters": {
       "all": "الكل",
@@ -211,7 +211,7 @@
     "card": {
       "id": "المعرف",
       "depts": "الأقسام",
-      "reports": "التقارير",
+      "reports": "البلاغات",
       "manager": "المدير",
       "pending": "في انتظار التهيئة...",
       "launchDate": "تاريخ الإطلاق",
@@ -228,7 +228,7 @@
       "stats": {
         "departments": "الأقسام",
         "managers": "المديرين",
-        "totalReports": "إجمالي التقارير"
+        "totalReports": "إجمالي البلاغات"
       },
       "about": {
         "title": "عن هذه المنطقة",
@@ -335,6 +335,17 @@
       "workersTitle": "موظفي القسم",
       "workersSubtitle": "إدارة الأفراد المعينين في هذا القسم.",
       "workersCount": "{count} موظفين",
+      "unassignConfirm": "هل أنت متأكد من رغبتك في إزالة المدير من هذا القسم؟ لن يكون لديه صلاحيات الإدارة بعد الآن.",
+      "loadingError": "فشل في تحميل بيانات القسم.",
+      "updateSuccess": "تم تحديث القسم بنجاح!",
+      "updateError": "فشل في تحديث القسم.",
+      "assignError": "فشل في تعيين المدير.",
+      "unassignError": "فشل في إلغاء تعيين المدير.",
+      "deleteError": "فشل في حذف القسم.",
+      "statusUpdateSuccess": "تم تحديث الحالة بنجاح!",
+      "statusUpdateError": "فشل في تحديث الحالة.",
+      "assignSuccess": "تم تعيين المدير بنجاح.",
+      "unassignSuccess": "تم إلغاء تعيين المدير بنجاح.",
       "emptyWorkers": {
         "title": "لا يوجد موظفين معينين",
         "subtitle": "هذا القسم لا يحتوي على أي موظفين حالياً."
@@ -551,7 +562,8 @@
     "card": {
       "untitled": "بلاغ بدون عنوان",
       "review": "مراجعة",
-      "noImages": "لا يوجد صور"
+      "noImages": "لا يوجد صور",
+      "unknownArea": "منطقة غير معروفة"
     },
     "details": {
       "title": "تفاصيل البلاغ",

@@ -62,9 +62,10 @@ const formatDate = (dateString: string) => {
         <div
             class="hidden sm:flex flex-col items-end shrink-0 gap-2 border-l border-slate-100 pl-6 rtl:border-l-0 rtl:border-r rtl:pl-0 rtl:pr-6">
             <span
-                class="text-xs font-bold text-slate-600 bg-slate-50 px-2.5 py-1 rounded-md border border-slate-100 flex items-center gap-1.5">
-                📍 <span class="truncate max-w-[120px]" :title="report.areaName">{{ report.areaName || 'Unknown Area'
-                    }}</span>
+                class="inline-flex items-center gap-1.5 px-3 py-1 text-xs font-medium text-slate-700 bg-white border border-slate-200 rounded-lg shadow-sm">
+                <span class="opacity-75">📍</span>
+                <span class="truncate max-w-[120px]" :title="report.areaName">{{ report.areaName ||
+                    $t('reports.card.unknownArea') }}</span>
             </span>
             <span class="text-xs font-medium text-slate-400 flex items-center gap-1.5">
                 🕒 {{ formatDate(report.createdAt) }}

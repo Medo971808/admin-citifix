@@ -71,7 +71,7 @@ const statusMap = {
                 <div
                     class="bg-slate-50/50 border border-slate-100 p-3 rounded-2xl flex flex-col items-center justify-center group-hover:bg-slate-50 transition-colors">
                     <p class="text-xl font-black mb-0.5 text-slate-800">
-                        {{ Department.handledCategoriesCount || 0 }}
+                        {{ Department.handledCategoriesCount }}
                     </p>
                     <p
                         class="text-[9px] text-slate-400 font-bold uppercase tracking-widest text-center truncate w-full">

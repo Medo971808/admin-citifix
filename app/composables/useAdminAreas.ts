@@ -24,7 +24,7 @@ interface GetAllAreas {
   totalPages: number;
 }
 
-export const useAdminArea = () => {
+export const useAdminAreas = () => {
   const accessToken = useCookie<string | undefined | null>("accessToken", {
     secure: true,
     // sameSite: 'lax',
@@ -50,7 +50,12 @@ export const useAdminArea = () => {
   };
 
   // GET /api/admin/areas
-  const getAllAreas = async (page: number, pageSize: number, status: string = '', searchQuery?: string) => {
+  const getAllAreas = async (
+    page: number,
+    pageSize: number,
+    status: string = "",
+    searchQuery?: string,
+  ) => {
     try {
       const data = await $fetch<GetAllAreas>(apiAdminAreas, {
         method: "GET",
@@ -58,7 +63,7 @@ export const useAdminArea = () => {
           page,
           pageSize,
           status,
-          searchQuery
+          searchQuery,
         },
         headers: {
           Authorization: `Bearer ${accessToken.value}`,
@@ -149,6 +154,30 @@ export const useAdminArea = () => {
         departments: data.items,
         totalCount: data.totalCount,
         totalPages: data.totalPages,
+      };
+    } catch (err) {
+      return { success: false, err };
+    }
+  };
+
+  const getAreaDepartment = async (
+    areaId: string | number,
+    departmentId: string | number,
+  ) => {
+    try {
+      const data = await $fetch(
+        `${apiAdminAreas}/${areaId}/departments/${departmentId}`,
+        {
+          method: "GET",
+          headers: {
+            Authorization: `Bearer ${accessToken.value}`,
+          },
+        },
+      );
+
+      return {
+        success: true,
+        department: data,
       };
     } catch (err) {
       return { success: false, err };
@@ -284,12 +313,16 @@ export const useAdminArea = () => {
 
       return { success: true, areas: data };
     } catch (err: any) {
-      const errorMessage = err.data?.message || err.data?.title || err.message || "Failed to fetch areas list.";
-      
-      return { 
-        success: false, 
-        message: errorMessage, 
-        err 
+      const errorMessage =
+        err.data?.message ||
+        err.data?.title ||
+        err.message ||
+        "Failed to fetch areas list.";
+
+      return {
+        success: false,
+        message: errorMessage,
+        err,
       };
     }
   };
@@ -302,6 +335,7 @@ export const useAdminArea = () => {
     editAreaById,
     deleteAreaById,
     getAreaDepartments,
+    getAreaDepartment,
     editAreaBoundaries,
     getAreaReportsCount,
     getAreaManagersCount,

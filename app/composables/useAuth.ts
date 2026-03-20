@@ -32,6 +32,7 @@ export const useAuth = () => {
   });
 
   const refreshToken = useCookie<string | undefined | null>("refreshToken", {
+    maxAge: 60 * 60 * 24 * 7, // 7 days
     secure: true,
     // sameSite: 'lax',
   });

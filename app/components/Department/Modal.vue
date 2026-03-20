@@ -17,7 +17,7 @@ watch(() => props.isOpen, (newVal) => {
         if (props.initialData) {
             // Edit Mode
             form.value = {
-                id: props.initialData.id,
+                id: props.initialData.id || props.initialData.departmentId,
                 name: props.initialData.name,
                 description: props.initialData.description,
             };
