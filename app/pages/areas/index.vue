@@ -101,6 +101,7 @@ watch(currentFilter, () => {
 onMounted(() => {
     fetchAreas()
     fetchSearchSuggestions()
+    console.log(areas)
 })
 
 const handleSaveArea = async (newAreaData: any) => {

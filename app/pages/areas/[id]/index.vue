@@ -343,10 +343,6 @@ const executeUnassignDepartment = async (deptId: string | number) => {
                                         {{ $t('common.assign') }}
                                     </button>
                                     <template v-else>
-                                        <button @click="openManagerModal"
-                                            class="text-[10px] font-bold uppercase tracking-wider bg-slate-100 text-slate-600 px-2 py-1 rounded hover:bg-slate-200 transition-colors">
-                                            {{ $t('common.change') }}
-                                        </button>
                                         <button @click="executeUnassignManager" :disabled="isUnassigningManager"
                                             class="text-[10px] font-bold uppercase tracking-wider bg-red-50 text-red-600 px-2 py-1 rounded hover:bg-red-100 transition-colors disabled:opacity-50">
                                             {{ isUnassigningManager ? '...' : $t('common.remove') }}

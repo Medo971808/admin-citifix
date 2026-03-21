@@ -5,6 +5,7 @@
 .nitro
 .cache
 dist
+.VScodeCounter
 
 # Node dependencies
 node_modules
