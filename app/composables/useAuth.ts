@@ -97,37 +97,33 @@ export const useAuth = () => {
   // refreshUserToken
   const refreshUserToken = async () => {
     const nuxtApp = useNuxtApp() as any;
-
+    const { $api } = nuxtApp;
     if (nuxtApp._refreshTokenPromise) {
       return await (nuxtApp._refreshTokenPromise as Promise<any>);
     }
 
     nuxtApp._refreshTokenPromise = (async () => {
       try {
-        const { data, error } = await useFetch<RefreshAndAccessToken>(
-          `${apiAuthUrl}/refresh-token`,
-          {
-            method: "POST",
-            body: {
-              refreshToken: refreshToken.value,
-            },
-            key: `refresh-${Date.now()}`,
+        const response = (await $api(`${apiAuthUrl}/refresh-token`, {
+          method: "POST",
+          body: {
+            refreshToken: refreshToken.value,
           },
-        );
-
-        if (error.value) {
-          return {
-            success: false,
-            message: error.value.data?.errors?.[0] || "Failed to refresh token",
-          };
+        })) as RefreshAndAccessToken;
+        if (response) {
+          refreshToken.value = response.refreshToken;
+          accessToken.value = response.accessToken;
+          return { success: true, data: response };
         }
-
-        if (data.value) {
-          refreshToken.value = data.value.refreshToken;
-          accessToken.value = data.value.accessToken;
-        }
-
-        return { success: true, data };
+      } catch (error: any) {
+        console.error("Token refresh failed:", error);
+        return {
+          success: false,
+          message:
+            error.data?.errors?.[0] ||
+            error.message ||
+            "Failed to refresh token",
+        };
       } finally {
         nuxtApp._refreshTokenPromise = null;
       }
@@ -142,7 +138,6 @@ export const useAuth = () => {
       headers: {
         Authorization: `Bearer ${accessToken.value}`,
       },
-      // 🚨 مفتاح ديناميكي عشان لما نناديه المرة التانية بعد التجديد يبعت التوكن الجديد للباك إند
       key: `profile-${Date.now()}`,
       cache: "no-store",
     });

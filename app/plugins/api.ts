@@ -1,12 +1,15 @@
 export default defineNuxtPlugin(() => {
   const langCookie = useCookie("i18n_redirected");
-
-  globalThis.$fetch = $fetch.create({
+  const customFetch = $fetch.create({
     onRequest({ options }) {
-      const headers = new Headers(options.headers);
+      options.headers = new Headers(options.headers || {});
       const currentLocale = (langCookie.value as string) || "en";
-      headers.set("Accept-Language", currentLocale);
-      options.headers = headers;
+      options.headers.set("Accept-Language", currentLocale);
     },
   });
+  return {
+    provide: {
+      api: customFetch,
+    },
+  };
 });
