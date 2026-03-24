@@ -3,6 +3,18 @@ const isCatModalOpen = ref(false);
 const { getAllCategories, createCategory } = useAdminCategory()
 const { getDepartmentsList } = useAdminDepartment()
 
+const snackbar = ref({
+    show: false,
+    message: '',
+    color: 'success'
+});
+
+const showMessage = (msg: string, color: 'success' | 'error' = 'success') => {
+    snackbar.value.message = msg;
+    snackbar.value.color = color;
+    snackbar.value.show = true;
+};
+
 // State
 const categories = ref<any>([])
 const departmentsStore = useState<any>("departmentsItems", () => [])
@@ -30,9 +42,7 @@ const searchSuggestions = computed(() => {
     ).slice(0, 10)
 })
 
-// Fetch a large list strictly for the local search dropdown
 const fetchSearchSuggestions = async () => {
-    // UPDATED: Now passing arguments as an object
     const res = await getAllCategories({ page: 1, pageSize: 1000 })
     if (res.success && res.categories) {
         allCategoriesList.value = res.categories
@@ -46,7 +56,7 @@ const handleSearchInput = () => {
 const triggerSearch = () => {
     isSearchDropdownOpen.value = false
     currentPage.value = 1
-    loadCategories() // UPDATED: Trigger API call when search is submitted
+    loadCategories()
 }
 
 const clearSearch = () => {
@@ -54,24 +64,20 @@ const clearSearch = () => {
     triggerSearch()
 }
 
-// Pagination State
 const currentPage = ref(1)
 const pageSize = ref(6)
 const totalPages = ref(0)
 const totalCount = ref(0)
 
-// --- Data Fetching ---
 const loading = ref(false)
 
 const loadCategories = async () => {
     loading.value = true
 
-    // Map UI filter to API status parameter
     const statusParam = currentFilter.value === 'All Categories'
         ? ''
         : currentFilter.value;
 
-    // UPDATED: Passing arguments as an object with status and searchQuery
     const res = await getAllCategories({
         page: currentPage.value,
         pageSize: pageSize.value,
@@ -84,14 +90,14 @@ const loadCategories = async () => {
         totalPages.value = res.totalPages || 1
         totalCount.value = res.totalCount || 0
     } else {
-        console.error("Failed to fetch categories:", res.err);
+        showMessage(`${res.err}`, 'error');
     }
     loading.value = false
 }
 
 const loadDepartments = async () => {
     const res = await getDepartmentsList()
-    departmentsStore.value = res
+    departmentsStore.value = res.data
 }
 
 watch(currentFilter, () => {
@@ -99,7 +105,6 @@ watch(currentFilter, () => {
     loadCategories()
 })
 
-// Create a new category
 interface CategoryFormData {
     name: { en: string; ar: string };
     description: { en: string; ar: string };
@@ -125,7 +130,7 @@ const addNewCategory = async (newCat: CategoryFormData) => {
             await fetchSearchSuggestions();
         }
     } else {
-        console.error("Failed to create category:", res.err);
+        showMessage(`${res.err}`, 'error');
     }
 };
 
@@ -325,21 +330,30 @@ onMounted(() => {
             @update:modelValue="loadCategories" active-color="primary" density="comfortable"></v-pagination>
 
         <CategoryModal :isOpen="isCatModalOpen" @close="isCatModalOpen = false" @save="addNewCategory" />
+
+        <v-snackbar v-model="snackbar.show" :color="snackbar.color" :timeout="3000" location="top" elevation="24">
+            <div class="flex items-center gap-2 font-medium">
+                <v-icon v-if="snackbar.color === 'success'" icon="mdi-check-circle"></v-icon>
+                <v-icon v-else icon="mdi-alert-circle"></v-icon>
+                {{ snackbar.message }}
+            </div>
+            <template v-slot:actions>
+                <button @click="snackbar.show = false" class="p-1 rounded-full hover:bg-white/20 transition-colors">
+                    <v-icon icon="mdi-close" size="small"></v-icon>
+                </button>
+            </template>
+        </v-snackbar>
     </div>
 </template>
 
 <style scoped>
-/* Hide scrollbar for Chrome, Safari and Opera */
 .hide-scrollbar::-webkit-scrollbar {
     display: none;
 }
 
-/* Hide scrollbar for IE, Edge and Firefox */
 .hide-scrollbar {
     -ms-overflow-style: none;
-    /* IE and Edge */
     scrollbar-width: none;
-    /* Firefox */
 }
 
 .stagger-grid>* {

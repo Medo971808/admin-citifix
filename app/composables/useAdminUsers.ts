@@ -1,9 +1,18 @@
 export const useAdminUsers = () => {
   const accessToken = useCookie<string | undefined | null>("accessToken", {
     secure: true,
-    // sameSite: 'lax',
   });
+
+  // جلب كوكي اللغة
+  const langCookie = useCookie<string>("i18n_redirected");
+
   const { apiAdminUsers } = useRuntimeConfig().public;
+
+  // دالة لجلب الهيدرز بشكل ديناميكي
+  const getHeaders = () => ({
+    Authorization: `Bearer ${accessToken.value}`,
+    "Accept-Language": langCookie.value || "en",
+  });
 
   const getUsers = async (params: {
     role?: string;
@@ -24,9 +33,7 @@ export const useAdminUsers = () => {
           PageSize: params.pageSize,
           status: params.status,
         },
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
       });
 
       return {
@@ -45,9 +52,7 @@ export const useAdminUsers = () => {
     try {
       const data = await $fetch(`${apiAdminUsers}/${id}`, {
         method: "GET",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
       });
 
       return { success: true, data };
@@ -60,9 +65,7 @@ export const useAdminUsers = () => {
     try {
       const data = await $fetch(`${apiAdminUsers}/${id}/deactivate`, {
         method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
       });
 
       return { success: true, data };
@@ -75,9 +78,7 @@ export const useAdminUsers = () => {
     try {
       const data = await $fetch(`${apiAdminUsers}/${id}/reactivate`, {
         method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
       });
 
       return { success: true, data };
@@ -90,9 +91,7 @@ export const useAdminUsers = () => {
     try {
       const data = await $fetch(`${apiAdminUsers}/${id}`, {
         method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
       });
 
       return { success: true, data };

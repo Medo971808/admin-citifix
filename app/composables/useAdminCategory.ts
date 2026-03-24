@@ -28,31 +28,28 @@ interface GetAllCategories {
 }
 
 export const useAdminCategory = () => {
-  const accessToken = useCookie<string | undefined | null>("accessToken", {
-    secure: true,
-    // sameSite: 'lax',
-  });
+  const accessToken = useCookie<string | undefined | null>("accessToken", { secure: true });
+  const langCookie = useCookie<string>("i18n_redirected");
+  
   const { apiAdminCategories } = useRuntimeConfig().public;
+  const getHeaders = () => {
+    return {
+      "Authorization": `Bearer ${accessToken.value}`,
+      "Accept-Language": langCookie.value || "en",
+    };
+  };
 
   const createCategory = async (payload: CreateCategory) => {
     try {
       const data = await $fetch(apiAdminCategories, {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
-        body: {
-          nameEn: payload.nameEn,
-          nameAr: payload.nameAr,
-          descriptionEn: payload.descriptionEn,
-          descriptionAr: payload.descriptionAr,
-          departmentId: payload.departmentId,
-        },
+        headers: getHeaders(),
+        body: payload,
       });
-
       return { success: true, data };
-    } catch (err) {
-      return { success: false, err };
+    } catch (err: any) {
+      const backendMessage = err.data?.error
+      return { success: false, err: backendMessage };
     }
   };
 
@@ -64,22 +61,16 @@ export const useAdminCategory = () => {
       searchQuery?: string;
     } = {},
   ) => {
-    // Set default pagination values if not provided
-    const Page = params.page || 1;
-    const PageSize = params.pageSize || 50;
-
     try {
       const data = await $fetch<GetAllCategories>(apiAdminCategories, {
         method: "GET",
         query: {
           status: params.status,
           searchQuery: params.searchQuery,
-          Page,
-          PageSize,
+          Page: params.page || 1,
+          PageSize: params.pageSize || 50,
         },
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
       });
 
       return {
@@ -88,8 +79,9 @@ export const useAdminCategory = () => {
         totalCount: data.totalCount,
         totalPages: data.totalPages,
       };
-    } catch (err) {
-      return { success: false, err };
+    } catch (err: any) {
+      const backendMessage = err.data?.error
+      return { success: false, err: backendMessage };
     }
   };
 
@@ -97,14 +89,13 @@ export const useAdminCategory = () => {
     try {
       const data = await $fetch(`${apiAdminCategories}/${id}`, {
         method: "GET",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
       });
 
       return { success: true, category: data };
-    } catch (err) {
-      return { success: false, err };
+    } catch (err: any) {
+      const backendMessage = err.data?.error
+      return { success: false, err: backendMessage };
     }
   };
 
@@ -112,55 +103,46 @@ export const useAdminCategory = () => {
     try {
       const data = await $fetch(`${apiAdminCategories}/${id}`, {
         method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
       });
 
       return { success: true, data };
-    } catch (err) {
-      return { success: false, err };
+    } catch (err: any) {
+      const backendMessage = err.data?.error
+      return { success: false, err: backendMessage };
     }
   };
 
   const editCategoryById = async (inputs: EditCategoryById) => {
     try {
-      const data = await $fetch(`${apiAdminCategories}/${inputs.id}`, {
+      const { id, ...body } = inputs;
+      const data = await $fetch(`${apiAdminCategories}/${id}`, {
         method: "PUT",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
-        body: {
-          nameEn: inputs.nameEn,
-          nameAr: inputs.nameAr,
-          descriptionEn: inputs.descriptionEn,
-          descriptionAr: inputs.descriptionAr,
-          departmentId: inputs.departmentId,
-        },
+        headers: getHeaders(),
+        body: body,
       });
 
       return { success: true, data };
-    } catch (err) {
-      return { success: false, err };
+    } catch (err: any) {
+      const backendMessage = err.data?.error
+      return { success: false, err: backendMessage };
     }
   };
 
-  // --- NEW METHOD: Update Status ---
   const updateCategoryStatus = async (inputs: UpdateCategoryStatus) => {
     try {
       const data = await $fetch(`${apiAdminCategories}/${inputs.id}/status`, {
         method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
         body: {
           status: inputs.status,
         },
       });
 
       return { success: true, data };
-    } catch (err) {
-      return { success: false, err };
+    } catch (err: any) {
+      const backendMessage = err.data?.error
+      return { success: false, err: backendMessage };
     }
   };
 

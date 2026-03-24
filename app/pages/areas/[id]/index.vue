@@ -16,6 +16,8 @@ const {
     updateDepartmentStatus
 } = useAdminAreas();
 
+const { getUserById } = useAdminUsers();
+
 // Manager assignments
 const { assignAreaToManager, unassignAreaFromManager } = useAdminManager();
 
@@ -25,6 +27,18 @@ const { getDepartmentsList, assignDepartmentToArea, unassignDepartmentFromArea }
 // State
 const isLoading = ref(true);
 const errorMessage = ref<string | null>(null);
+
+const snackbar = ref({
+    show: false,
+    message: '',
+    color: 'success'
+});
+
+const showMessage = (msg: string, color: 'success' | 'error' = 'success') => {
+    snackbar.value.message = msg;
+    snackbar.value.color = color;
+    snackbar.value.show = true;
+};
 
 const area = ref<any>(null);
 const departments = ref<any[]>([]);
@@ -54,8 +68,9 @@ const changeAreaStatus = async (newStatus: string) => {
     const res = await updateAreaStatus(areaId, { status: newStatus });
     if (res.success) {
         area.value.status = newStatus;
+        showMessage(res.data.value, 'success');
     } else {
-        alert(t('common.oops'));
+        showMessage(res.err, 'error');
     }
 };
 
@@ -126,7 +141,7 @@ const executeDeleteArea = async () => {
     if (res.success) {
         router.push('/areas');
     } else {
-        alert("Failed to delete area.");
+        showMessage(res.err, 'error');
         isDeleting.value = false;
         isDeleteModalOpen.value = false;
     }
@@ -138,8 +153,9 @@ const toggleDepartmentStatus = async (dept: any) => {
 
     if (res.success) {
         dept.status = newStatus;
+        showMessage(res.data.value, 'success');
     } else {
-        alert("Failed to update department status.");
+        showMessage(res.err, 'error');
     }
 };
 
@@ -169,7 +185,7 @@ const openManagerModal = async () => {
         const res = await getUsers({ role: 'manager' });
         if (res.success && res.users) {
             availableManagers.value = res.users.map((u: any) => ({
-                id: u.userId,
+                id: u.id,
                 fullName: u.fullName,
                 email: u.email,
             }));
@@ -185,14 +201,17 @@ const openManagerModal = async () => {
 
 const executeAssignManager = async (manager: any) => {
     isAssigningManager.value = true;
-    const res = await assignAreaToManager(manager.id, areaId);
+
+    const userRes = await getUserById(manager.id)
+    const res = await assignAreaToManager(userRes.data?.managerId, areaId);
 
     if (res.success) {
-        area.value.managerId = manager.id;
+        area.value.managerId = userRes.data?.managerId;
         area.value.managerName = manager.fullName;
         isManagerModalOpen.value = false;
+        showMessage(res.data, 'success');
     } else {
-        alert(res.message || "Failed to assign manager.");
+        showMessage(res.err, 'error');
     }
     isAssigningManager.value = false;
 };
@@ -205,8 +224,9 @@ const executeUnassignManager = async () => {
     if (res.success) {
         area.value.managerId = null;
         area.value.managerName = null;
+        showMessage(res.data, 'success');
     } else {
-        alert(res.message || "Failed to unassign manager.");
+        showMessage(res.err, 'error');
     }
     isUnassigningManager.value = false;
 };
@@ -259,7 +279,7 @@ const executeAssignDepartment = async (dept: any) => {
         isDeptModalOpen.value = false;
         await fetchAllData(); // Reload area data to get updated counts and list
     } else {
-        alert(res.err || "Failed to assign department.");
+        showMessage(res.err as any, 'error');
     }
     isAssigningDept.value = false;
 };
@@ -271,9 +291,10 @@ const executeUnassignDepartment = async (deptId: string | number) => {
     const res = await unassignDepartmentFromArea({ departmentId: deptId, areaId });
 
     if (res.success) {
-        await fetchAllData(); // Reload area data to get updated counts and list
+        await fetchAllData();
+        showMessage(res.data as any, 'success');
     } else {
-        alert(res.err || "Failed to unassign department.");
+        showMessage(res.err as any, 'error');
     }
     unassigningDeptId.value = null;
 };
@@ -668,6 +689,19 @@ const executeUnassignDepartment = async (deptId: string | number) => {
             </Transition>
 
         </Teleport>
+
+        <v-snackbar v-model="snackbar.show" :color="snackbar.color" :timeout="3000" location="top" elevation="24">
+            <div class="flex items-center gap-2 font-medium">
+                <v-icon v-if="snackbar.color === 'success'" icon="mdi-check-circle"></v-icon>
+                <v-icon v-else icon="mdi-alert-circle"></v-icon>
+                {{ snackbar.message }}
+            </div>
+            <template v-slot:actions>
+                <button @click="snackbar.show = false" class="p-1 rounded-full hover:bg-white/20 transition-colors">
+                    <v-icon icon="mdi-close" size="small"></v-icon>
+                </button>
+            </template>
+        </v-snackbar>
     </div>
 </template>
 

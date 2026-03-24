@@ -31,25 +31,31 @@ interface GetAllAreas {
 export const useAdminAreas = () => {
   const accessToken = useCookie<string | undefined | null>("accessToken", {
     secure: true,
-    // sameSite: 'lax',
   });
 
+  // جلب كوكي اللغة
+  const langCookie = useCookie<string>("i18n_redirected");
+
   const { apiAdminAreas } = useRuntimeConfig().public;
+
+  // دالة لتوليد الهيدرز بشكل ديناميكي عند كل طلب
+  const getHeaders = () => ({
+    Authorization: `Bearer ${accessToken.value}`,
+    "Accept-Language": langCookie.value || "en",
+  });
 
   // POST /api/admin/areas
   const createArea = async (payload: CreateArea) => {
     try {
       const data = await $fetch(apiAdminAreas, {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
         body: payload,
       });
-
       return { success: true, data };
-    } catch (err) {
-      return { success: false, err };
+    } catch (err: any) {
+      const backendMessage = err.data?.error;
+      return { success: false, err: backendMessage };
     }
   };
 
@@ -69,9 +75,7 @@ export const useAdminAreas = () => {
           status,
           searchQuery,
         },
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
       });
 
       return {
@@ -80,8 +84,9 @@ export const useAdminAreas = () => {
         totalCount: data.totalCount,
         totalPages: data.totalPages,
       };
-    } catch (err) {
-      return { success: false, err };
+    } catch (err: any) {
+      const backendMessage = err.data?.error;
+      return { success: false, err: backendMessage };
     }
   };
 
@@ -90,14 +95,12 @@ export const useAdminAreas = () => {
     try {
       const data = await $fetch(`${apiAdminAreas}/${areaId}`, {
         method: "GET",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
       });
-
       return { success: true, area: data };
-    } catch (err) {
-      return { success: false, err };
+    } catch (err: any) {
+      const backendMessage = err.data?.error;
+      return { success: false, err: backendMessage };
     }
   };
 
@@ -107,15 +110,13 @@ export const useAdminAreas = () => {
       const { id, ...bodyData } = inputs;
       const data = await $fetch(`${apiAdminAreas}/${id}`, {
         method: "PUT",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
         body: bodyData,
       });
-
       return { success: true, data };
-    } catch (err) {
-      return { success: false, err };
+    } catch (err: any) {
+      const backendMessage = err.data?.error;
+      return { success: false, err: backendMessage };
     }
   };
 
@@ -124,14 +125,12 @@ export const useAdminAreas = () => {
     try {
       const data = await $fetch(`${apiAdminAreas}/${areaId}`, {
         method: "DELETE",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
       });
-
       return { success: true, data };
-    } catch (err) {
-      return { success: false, err };
+    } catch (err: any) {
+      const backendMessage = err.data?.error;
+      return { success: false, err: backendMessage };
     }
   };
 
@@ -144,13 +143,8 @@ export const useAdminAreas = () => {
     try {
       const data = await $fetch(`${apiAdminAreas}/${areaId}/departments`, {
         method: "GET",
-        query: {
-          page,
-          pageSize,
-        },
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        query: { page, pageSize },
+        headers: getHeaders(),
       });
 
       return {
@@ -159,8 +153,9 @@ export const useAdminAreas = () => {
         totalCount: data.totalCount,
         totalPages: data.totalPages,
       };
-    } catch (err) {
-      return { success: false, err };
+    } catch (err: any) {
+      const backendMessage = err.data?.error;
+      return { success: false, err: backendMessage };
     }
   };
 
@@ -173,18 +168,13 @@ export const useAdminAreas = () => {
         `${apiAdminAreas}/${areaId}/departments/${departmentId}`,
         {
           method: "GET",
-          headers: {
-            Authorization: `Bearer ${accessToken.value}`,
-          },
+          headers: getHeaders(),
         },
       );
-
-      return {
-        success: true,
-        department: data,
-      };
-    } catch (err) {
-      return { success: false, err };
+      return { success: true, department: data };
+    } catch (err: any) {
+      const backendMessage = err.data?.error;
+      return { success: false, err: backendMessage };
     }
   };
 
@@ -195,76 +185,63 @@ export const useAdminAreas = () => {
         `${apiAdminAreas}/${inputs.areaId}/boundaries`,
         {
           method: "PUT",
-          headers: {
-            Authorization: `Bearer ${accessToken.value}`,
-          },
+          headers: getHeaders(),
           body: {
             boundaries: inputs.boundaries,
           },
         },
       );
-
       return { success: true, data };
     } catch (err: any) {
-    // السطر ده بيجيب رسالة الباك-اند، ولو مش موجودة بيحط رسالة بديلة
-    const backendMessage = err.data?.error || err.data?.message || err;
-    
-    return { success: false, err: backendMessage };
-  }
+      const backendMessage = err.data?.error || err.data?.message || err;
+      return { success: false, err: backendMessage };
+    }
   };
 
-  // GET /api/admin/areas/{areaId}/reports/count
+  // GET Counts
   const getAreaReportsCount = async (areaId: string | number) => {
     try {
       const data = await $fetch(`${apiAdminAreas}/${areaId}/reports/count`, {
         method: "GET",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
       });
-
       return { success: true, count: data };
-    } catch (err) {
-      return { success: false, err };
+    } catch (err: any) {
+      const backendMessage = err.data?.error;
+      return { success: false, err: backendMessage };
     }
   };
 
-  // GET /api/admin/areas/{areaId}/managers/count
   const getAreaManagersCount = async (areaId: string | number) => {
     try {
       const data = await $fetch(`${apiAdminAreas}/${areaId}/managers/count`, {
         method: "GET",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
       });
-
       return { success: true, count: data };
-    } catch (err) {
-      return { success: false, err };
+    } catch (err: any) {
+      const backendMessage = err.data?.error;
+      return { success: false, err: backendMessage };
     }
   };
 
-  // GET /api/admin/areas/{areaId}/departments/count
   const getAreaDepartmentsCount = async (areaId: string | number) => {
     try {
       const data = await $fetch(
         `${apiAdminAreas}/${areaId}/departments/count`,
         {
           method: "GET",
-          headers: {
-            Authorization: `Bearer ${accessToken.value}`,
-          },
+          headers: getHeaders(),
         },
       );
-
       return { success: true, count: data };
-    } catch (err) {
-      return { success: false, err };
+    } catch (err: any) {
+      const backendMessage = err.data?.error;
+      return { success: false, err: backendMessage };
     }
   };
 
-  // PATCH /api/admin/areas/{areaId}/status
+  // PATCH Status Updates
   const updateAreaStatus = async (
     areaId: string | number,
     payload: UpdateStatus,
@@ -272,19 +249,16 @@ export const useAdminAreas = () => {
     try {
       const data = await $fetch(`${apiAdminAreas}/${areaId}/status`, {
         method: "PATCH",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
         body: payload,
       });
-
       return { success: true, data };
-    } catch (err) {
-      return { success: false, err };
+    } catch (err: any) {
+      const backendMessage = err.data?.error;
+      return { success: false, err: backendMessage };
     }
   };
 
-  // PATCH /api/admin/areas/{areaId}/departments/{departmentId}/status
   const updateDepartmentStatus = async (
     areaId: string | number,
     departmentId: string | number,
@@ -295,16 +269,14 @@ export const useAdminAreas = () => {
         `${apiAdminAreas}/${areaId}/departments/${departmentId}/status`,
         {
           method: "PATCH",
-          headers: {
-            Authorization: `Bearer ${accessToken.value}`,
-          },
+          headers: getHeaders(),
           body: payload,
         },
       );
-
       return { success: true, data };
-    } catch (err) {
-      return { success: false, err };
+    } catch (err: any) {
+      const backendMessage = err.data?.error;
+      return { success: false, err: backendMessage };
     }
   };
 
@@ -313,24 +285,12 @@ export const useAdminAreas = () => {
     try {
       const data = await $fetch(`${apiAdminAreas}/list`, {
         method: "GET",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
       });
-
       return { success: true, areas: data };
     } catch (err: any) {
-      const errorMessage =
-        err.data?.message ||
-        err.data?.title ||
-        err.message ||
-        "Failed to fetch areas list.";
-
-      return {
-        success: false,
-        message: errorMessage,
-        err,
-      };
+      const backendMessage = err.data?.error;
+      return { success: false, err: backendMessage };
     }
   };
 

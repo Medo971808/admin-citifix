@@ -1,5 +1,5 @@
 interface PaginatedReportsResponse {
-  items: any[]; // Replace 'any' with your actual Report interface if you have one
+  items: any[];
   totalCount: number;
   totalPages: number;
 }
@@ -9,12 +9,16 @@ export const useAdminReports = () => {
     secure: true,
   });
 
-  // Make sure to add apiAdminReports to your nuxt.config.ts runtimeConfig
+  // جلب كوكي اللغة
+  const langCookie = useCookie<string>("i18n_redirected");
+
   const { apiAdminReports } = useRuntimeConfig().public;
 
-  const headers = {
+  // دالة لجلب الهيدرز المحدثة عند كل طلب
+  const getHeaders = () => ({
     Authorization: `Bearer ${accessToken.value}`,
-  };
+    "Accept-Language": langCookie.value || "en",
+  });
 
   const getAllReports = async (
     params: {
@@ -27,7 +31,6 @@ export const useAdminReports = () => {
       areaName?: string;
     } = {},
   ) => {
-    // Set default pagination values if not provided
     const Page = params.page || 1;
     const PageSize = params.pageSize || 50;
 
@@ -45,7 +48,7 @@ export const useAdminReports = () => {
             categoryName: params.categoryName,
             areaName: params.areaName,
           },
-          headers,
+          headers: getHeaders(),
         },
       );
       return {
@@ -63,7 +66,7 @@ export const useAdminReports = () => {
     try {
       const data = await $fetch(`${apiAdminReports}/${id}`, {
         method: "GET",
-        headers,
+        headers: getHeaders(),
       });
       return { success: true, data };
     } catch (error) {
@@ -85,7 +88,7 @@ export const useAdminReports = () => {
             pageNumber,
             pageSize,
           },
-          headers,
+          headers: getHeaders(),
         },
       );
       return {
@@ -113,7 +116,7 @@ export const useAdminReports = () => {
             pageNumber,
             pageSize,
           },
-          headers,
+          headers: getHeaders(),
         },
       );
       return {
@@ -141,7 +144,7 @@ export const useAdminReports = () => {
             pageNumber,
             pageSize,
           },
-          headers,
+          headers: getHeaders(),
         },
       );
       return {
@@ -170,7 +173,7 @@ export const useAdminReports = () => {
             pageNumber,
             pageSize,
           },
-          headers,
+          headers: getHeaders(),
         },
       );
       return {
@@ -198,7 +201,7 @@ export const useAdminReports = () => {
             pageNumber,
             pageSize,
           },
-          headers,
+          headers: getHeaders(),
         },
       );
       return {

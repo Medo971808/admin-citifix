@@ -441,21 +441,21 @@ const executeUnassignManager = async () => {
         <DepartmentModal :isOpen="isDeptModalOpen" :initial-data="department" @close="isDeptModalOpen = false"
             @save="handleSaveDept" />
 
+        <v-snackbar v-model="snackbar.show" :color="snackbar.color" :timeout="3000" location="top" elevation="24">
+            <div class="flex items-center gap-2 font-medium">
+                <v-icon v-if="snackbar.color === 'success'" icon="mdi-check-circle"></v-icon>
+                <v-icon v-else icon="mdi-alert-circle"></v-icon>
+                {{ snackbar.message }}
+            </div>
+            <template v-slot:actions>
+                <button @click="snackbar.show = false" class="p-1 rounded-full hover:bg-white/20 transition-colors">
+                    <v-icon icon="mdi-close" size="small"></v-icon>
+                </button>
+            </template>
+        </v-snackbar>
+        
         <Teleport to="body">
 
-            <v-snackbar v-model="snackbar.show" :color="snackbar.color" :timeout="3000" location="top"
-                elevation="24">
-                <div class="flex items-center gap-2 font-medium">
-                    <v-icon v-if="snackbar.color === 'success'" icon="mdi-check-circle"></v-icon>
-                    <v-icon v-else icon="mdi-alert-circle"></v-icon>
-                    {{ snackbar.message }}
-                </div>
-                <template v-slot:actions>
-                    <button @click="snackbar.show = false" class="p-1 rounded-full hover:bg-white/20 transition-colors">
-                        <v-icon icon="mdi-close" size="small"></v-icon>
-                    </button>
-                </template>
-            </v-snackbar>
 
             <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="opacity-0 translate-y-4"
                 enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-200 ease-in"
@@ -502,7 +502,7 @@ const executeUnassignManager = async () => {
                             <v-icon icon="mdi-account-off-outline"></v-icon>
                         </div>
                         <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mb-2">{{ $t('common.remove', 'Remove')
-                            }} {{
+                        }} {{
                                 $t('common.manager', 'Manager') }}</h3>
                         <p class="text-sm text-gray-500 leading-relaxed mb-6 sm:mb-8">
                             {{ $t('departments.details.unassignConfirm') }}

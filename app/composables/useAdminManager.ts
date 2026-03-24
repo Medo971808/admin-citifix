@@ -11,16 +11,21 @@ export const useAdminManager = () => {
     secure: true,
   });
 
+  const langCookie = useCookie<string>("i18n_redirected");
+
   const { apiAdminManager } = useRuntimeConfig().public;
+
+  const getHeaders = () => ({
+    Authorization: `Bearer ${accessToken.value}`,
+    "Accept-Language": langCookie.value || "en",
+  });
 
   // 1. Create a new Manager
   const createManager = async (payload: CreateManagerInput) => {
     try {
       const data = await $fetch(`${apiAdminManager}`, {
         method: "POST",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
         body: {
           ...payload,
           frontendBaseUrl: "https://citifix.netlify.app",
@@ -40,9 +45,7 @@ export const useAdminManager = () => {
     try {
       const data = await $fetch(`${apiAdminManager}/${id}`, {
         method: "GET",
-        headers: {
-          Authorization: `Bearer ${accessToken.value}`,
-        },
+        headers: getHeaders(),
       });
       return { success: true, manager: data };
     } catch (error: any) {
@@ -63,17 +66,13 @@ export const useAdminManager = () => {
         `${apiAdminManager}/${managerId}/assign-area/${areaId}`,
         {
           method: "POST",
-          headers: {
-            Authorization: `Bearer ${accessToken.value}`,
-          },
+          headers: getHeaders(),
         },
       );
       return { success: true, data };
-    } catch (error: any) {
-      return {
-        success: false,
-        message: error.data?.errors?.[0] || "Failed to assign area.",
-      };
+    } catch (err: any) {
+      const backendMessage = err.data?.error;
+      return { success: false, err: backendMessage };
     }
   };
 
@@ -87,17 +86,13 @@ export const useAdminManager = () => {
         `${apiAdminManager}/${managerId}/unassign-area/${areaId}`,
         {
           method: "POST",
-          headers: {
-            Authorization: `Bearer ${accessToken.value}`,
-          },
+          headers: getHeaders(),
         },
       );
       return { success: true, data };
-    } catch (error: any) {
-      return {
-        success: false,
-        message: error.data?.errors?.[0] || "Failed to unassign area.",
-      };
+    } catch (err: any) {
+      const backendMessage = err.data?.error;
+      return { success: false, err: backendMessage };
     }
   };
 
@@ -108,14 +103,11 @@ export const useAdminManager = () => {
     departmentId: string | number,
   ) => {
     try {
-      // Endpoint: /api/admin/managers/areas/{areaId}/managers/{managerId}/departments/{departmentId}
       const data = await $fetch(
         `${apiAdminManager}/areas/${areaId}/managers/${managerId}/departments/${departmentId}`,
         {
           method: "POST",
-          headers: {
-            Authorization: `Bearer ${accessToken.value}`,
-          },
+          headers: getHeaders(),
         },
       );
       return { success: true, data };
@@ -134,14 +126,11 @@ export const useAdminManager = () => {
     departmentId: string | number,
   ) => {
     try {
-      // Endpoint: /api/admin/managers/areas/{areaId}/managers/{managerId}/departments/{departmentId}/unassign
       const data = await $fetch(
         `${apiAdminManager}/areas/${areaId}/managers/${managerId}/departments/${departmentId}/unassign`,
         {
           method: "POST",
-          headers: {
-            Authorization: `Bearer ${accessToken.value}`,
-          },
+          headers: getHeaders(),
         },
       );
       return { success: true, data };

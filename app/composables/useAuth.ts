@@ -28,16 +28,25 @@ export const useAuth = () => {
   const user = useState<any>("user", () => null);
   const accessToken = useCookie<string | undefined | null>("accessToken", {
     secure: true,
-    // sameSite: 'lax',
   });
 
   const refreshToken = useCookie<string | undefined | null>("refreshToken", {
     maxAge: 60 * 60 * 24 * 7, // 7 days
     secure: true,
-    // sameSite: 'lax',
   });
 
+  const langCookie = useCookie<string>("i18n_redirected");
   const { apiAuthUrl } = useRuntimeConfig().public;
+
+  const getHeaders = (withAuth = true) => {
+    const headers: Record<string, string> = {
+      "Accept-Language": langCookie.value || "en",
+    };
+    if (withAuth && accessToken.value) {
+      headers["Authorization"] = `Bearer ${accessToken.value}`;
+    }
+    return headers;
+  };
 
   // login
   const login = async (inputs: LoginInput) => {
@@ -46,6 +55,7 @@ export const useAuth = () => {
       {
         method: "POST",
         body: inputs,
+        headers: getHeaders(false), // لا نحتاج توكن هنا، فقط اللغة
         key: `login-${Date.now()}`,
       },
     );
@@ -60,7 +70,10 @@ export const useAuth = () => {
     if (data.value?.role !== "Admin") {
       return {
         success: false,
-        message: "Invalid email or password",
+        message:
+          langCookie.value === "ar"
+            ? "بريد إلكتروني أو كلمة مرور غير صالحة"
+            : "Invalid email or password",
       };
     }
 
@@ -74,9 +87,7 @@ export const useAuth = () => {
   const logout = async () => {
     const { data, error } = await useFetch(`${apiAuthUrl}/logout`, {
       method: "POST",
-      headers: {
-        Authorization: `Bearer ${accessToken.value}`,
-      },
+      headers: getHeaders(), // يرسل التوكن واللغة
       body: {
         refreshToken: refreshToken.value,
       },
@@ -108,6 +119,7 @@ export const useAuth = () => {
           `${apiAuthUrl}/refresh-token`,
           {
             method: "POST",
+            headers: getHeaders(false), // يرسل اللغة فقط
             body: {
               refreshToken: refreshToken.value,
             },
@@ -128,6 +140,8 @@ export const useAuth = () => {
         }
 
         return { success: true, data };
+      } catch (err) {
+        return { success: false, message: "Network Error" };
       } finally {
         nuxtApp._refreshTokenPromise = null;
       }
@@ -139,10 +153,7 @@ export const useAuth = () => {
   // getProfile
   const getProfile = async () => {
     const { data, error } = await useFetch<User>(`${apiAuthUrl}/profile`, {
-      headers: {
-        Authorization: `Bearer ${accessToken.value}`,
-      },
-      // 🚨 مفتاح ديناميكي عشان لما نناديه المرة التانية بعد التجديد يبعت التوكن الجديد للباك إند
+      headers: getHeaders(),
       key: `profile-${Date.now()}`,
       cache: "no-store",
     });

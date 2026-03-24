@@ -32,19 +32,24 @@ interface DepartmentAreaPayload {
 export const useAdminDepartment = () => {
   const accessToken = useCookie<string | undefined | null>("accessToken", {
     secure: true,
-    // sameSite: 'lax',
   });
+
+  // جلب كوكي اللغة
+  const langCookie = useCookie<string>("i18n_redirected");
+
   const { apiAdminDepartments } = useRuntimeConfig().public;
 
-  const headers = {
+  // جعل الهيدرز ديناميكية لجلب أحدث قيم من الكوكيز عند كل طلب
+  const getHeaders = () => ({
     Authorization: `Bearer ${accessToken.value}`,
-  };
+    "Accept-Language": langCookie.value || "en",
+  });
 
   const createDepartment = async (payload: CreateDepartment) => {
     try {
       return await $fetch(apiAdminDepartments, {
         method: "POST",
-        headers,
+        headers: getHeaders(),
         body: payload,
       });
     } catch (error) {
@@ -60,7 +65,6 @@ export const useAdminDepartment = () => {
       pageSize?: number;
     } = {},
   ) => {
-    // Set default pagination values if they aren't provided in the params object
     const Page = params.page || 1;
     const PageSize = params.pageSize || 50;
 
@@ -73,7 +77,7 @@ export const useAdminDepartment = () => {
           Page,
           PageSize,
         },
-        headers, // Assuming 'headers' is defined earlier in your composable
+        headers: getHeaders(),
       });
 
       return {
@@ -90,21 +94,21 @@ export const useAdminDepartment = () => {
   const getDepartmentById = async (id: string | number) => {
     return await $fetch(`${apiAdminDepartments}/${id}`, {
       method: "GET",
-      headers,
+      headers: getHeaders(),
     });
   };
 
   const deleteDepartmentById = async (id: string | number) => {
     return await $fetch(`${apiAdminDepartments}/${id}`, {
       method: "DELETE",
-      headers,
+      headers: getHeaders(),
     });
   };
 
   const editDepartmentById = async (inputs: EditDepartmentById) => {
     const data = await $fetch(`${apiAdminDepartments}/${inputs.id}`, {
       method: "PUT",
-      headers,
+      headers: getHeaders(),
       body: {
         NameEn: inputs.nameEn,
         NameAr: inputs.nameAr,
@@ -119,17 +123,17 @@ export const useAdminDepartment = () => {
   const getDepartmentsList = async () => {
     const data = await $fetch(`${apiAdminDepartments}/list`, {
       method: "GET",
-      headers,
+      headers: getHeaders(),
     });
 
-    return data;
+    return { success: true, data };
   };
 
   const updateDepartmentStatus = async (inputs: UpdateDepartmentStatus) => {
     try {
       const data = await $fetch(`${apiAdminDepartments}/${inputs.id}/status`, {
         method: "PATCH",
-        headers,
+        headers: getHeaders(),
         body: {
           status: inputs.status,
         },
@@ -141,14 +145,13 @@ export const useAdminDepartment = () => {
     }
   };
 
-  // --- NEW: Assign Department to Area ---
   const assignDepartmentToArea = async (payload: DepartmentAreaPayload) => {
     try {
       const data = await $fetch(
         `${apiAdminDepartments}/${payload.departmentId}/assign-area/${payload.areaId}`,
         {
           method: "POST",
-          headers,
+          headers: getHeaders(),
           body: {
             departmentId: payload.departmentId,
             areaId: payload.areaId,
@@ -162,14 +165,13 @@ export const useAdminDepartment = () => {
     }
   };
 
-  // --- NEW: Unassign Department from Area ---
   const unassignDepartmentFromArea = async (payload: DepartmentAreaPayload) => {
     try {
       const data = await $fetch(
         `${apiAdminDepartments}/${payload.departmentId}/unassign-area/${payload.areaId}`,
         {
           method: "POST",
-          headers,
+          headers: getHeaders(),
         },
       );
 

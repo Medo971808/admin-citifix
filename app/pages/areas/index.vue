@@ -1,6 +1,18 @@
 <script setup lang="ts">
 const { getAllAreas, getAreasList, createArea } = useAdminAreas()
 
+const snackbar = ref({
+    show: false,
+    message: '',
+    color: 'success'
+});
+
+const showMessage = (msg: string, color: 'success' | 'error' = 'success') => {
+    snackbar.value.message = msg;
+    snackbar.value.color = color;
+    snackbar.value.show = true;
+};
+
 const filters = ['All Areas', 'Active', 'Inactive', 'Planned', 'Maintenance']
 const filterButtons = ['all', 'active', 'inactive', 'planned', 'maintenance']
 const currentFilter = ref('All Areas')
@@ -54,7 +66,7 @@ const fetchAreas = async () => {
         totalAreas.value = response.totalCount
         totalPages.value = response.totalPages
     } else {
-        console.error('Failed to load areas:', response.err)
+        showMessage(`${response.err}`, 'error');
     }
     loading.value = false
 }
@@ -114,7 +126,7 @@ const handleSaveArea = async (formData: any) => {
     if (response.success) {
         await fetchAreas()
     } else {
-        console.error("حدث خطأ:", response.err);
+        showMessage(`${response.err}`, 'error');
     }
 };
 
@@ -212,7 +224,7 @@ const triggerSearch = () => {
                                     <span class="text-lg sm:text-xl opacity-50">🧭</span>
                                 </div>
                                 <p class="text-xs sm:text-sm font-bold text-slate-700">{{ $t('areas.index.noAreasFound')
-                                    }}</p>
+                                }}</p>
                                 <p class="text-[10px] sm:text-xs text-slate-400 mt-1">{{
                                     $t('areas.index.tryDifferentSearch') }}</p>
                             </div>
@@ -343,6 +355,18 @@ const triggerSearch = () => {
 
         <AreaModal :is-open="isAreaModalOpen" @close="isAreaModalOpen = false" @save="handleSaveArea" />
 
+        <v-snackbar v-model="snackbar.show" :color="snackbar.color" :timeout="3000" location="top" elevation="24">
+            <div class="flex items-center gap-2 font-medium">
+                <v-icon v-if="snackbar.color === 'success'" icon="mdi-check-circle"></v-icon>
+                <v-icon v-else icon="mdi-alert-circle"></v-icon>
+                {{ snackbar.message }}
+            </div>
+            <template v-slot:actions>
+                <button @click="snackbar.show = false" class="p-1 rounded-full hover:bg-white/20 transition-colors">
+                    <v-icon icon="mdi-close" size="small"></v-icon>
+                </button>
+            </template>
+        </v-snackbar>
     </div>
 </template>
 

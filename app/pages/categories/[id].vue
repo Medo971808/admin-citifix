@@ -8,6 +8,18 @@ definePageMeta({
 const { getDepartmentsList } = useAdminDepartment()
 const { getCategoryById, editCategoryById, deleteCategoryById, updateCategoryStatus } = useAdminCategory()
 
+const snackbar = ref({
+    show: false,
+    message: '',
+    color: 'success'
+});
+
+const showMessage = (msg: string, color: 'success' | 'error' = 'success') => {
+    snackbar.value.message = msg;
+    snackbar.value.color = color;
+    snackbar.value.show = true;
+};
+
 const categoryStore = ref<any>([])
 const departmentsStore = useState<any>("departmentsItems", () => [])
 
@@ -46,19 +58,21 @@ const loadMoreReports = () => {
 const loadCategoryDetails = async () => {
     loading.value = true
     const res = await getCategoryById(id)
-    departmentsStore.value = await getDepartmentsList()
+
+    const resDept = await getDepartmentsList()
+    departmentsStore.value = resDept.data
+
     categoryStore.value = res.category
 
-    // Reset pagination when loading new category
     visibleCount.value = PAGE_SIZE;
 
     loading.value = false
 }
 
 interface EditCategoryFormData {
-  name: { en: string; ar: string };
-  description: { en: string; ar: string };
-  departmentId: string | number;
+    name: { en: string; ar: string };
+    description: { en: string; ar: string };
+    departmentId: string | number;
 }
 const editCategory = async (newCat: EditCategoryFormData) => {
     const payload = {
@@ -75,7 +89,7 @@ const editCategory = async (newCat: EditCategoryFormData) => {
         isCatModalOpen.value = false;
         await loadCategoryDetails();
     } else {
-        console.error("Failed to edit category:", res.err);
+        showMessage(res.err, 'error');
     }
 }
 
@@ -106,8 +120,7 @@ const toggleStatus = async () => {
         // Instantly update the UI so the user doesn't have to wait for a full page reload
         categoryStore.value.status = newStatus;
     } else {
-        console.error("Failed to update status:", res.err);
-        alert("Failed to update the category status.");
+        showMessage(res.err, 'error');
     }
 
     isTogglingStatus.value = false;
@@ -133,7 +146,7 @@ const executeDeleteCategory = async () => {
     if (res.success) {
         router.push('/categories');
     } else {
-        alert("Failed to delete area.");
+        showMessage(res.err, 'error');
         isDeleting.value = false;
         isDeleteModalOpen.value = false;
     }
@@ -315,7 +328,7 @@ const executeDeleteCategory = async () => {
                         </div>
 
                         <h3 class="text-2xl font-bold text-slate-800 mb-2">{{ $t('categories.details.deleteModal.title')
-                        }}</h3>
+                            }}</h3>
                         <p class="text-sm text-gray-500 leading-relaxed mb-8">
                             {{ $t('categories.details.deleteModal.warning') }} <strong class="text-slate-700">{{
                                 categoryStore.name }}</strong>{{ $t('categories.details.deleteModal.consequence') }}
@@ -339,6 +352,19 @@ const executeDeleteCategory = async () => {
                 </div>
             </Transition>
         </Teleport>
+
+        <v-snackbar v-model="snackbar.show" :color="snackbar.color" :timeout="3000" location="top" elevation="24">
+            <div class="flex items-center gap-2 font-medium">
+                <v-icon v-if="snackbar.color === 'success'" icon="mdi-check-circle"></v-icon>
+                <v-icon v-else icon="mdi-alert-circle"></v-icon>
+                {{ snackbar.message }}
+            </div>
+            <template v-slot:actions>
+                <button @click="snackbar.show = false" class="p-1 rounded-full hover:bg-white/20 transition-colors">
+                    <v-icon icon="mdi-close" size="small"></v-icon>
+                </button>
+            </template>
+        </v-snackbar>
     </div>
 </template>
 
