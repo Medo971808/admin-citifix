@@ -5,6 +5,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const isPublic = publicRoutes.includes(to.path)
 
   if (!refreshToken.value) {
+    accessToken.value = null
     if (!isPublic) {
       return navigateTo("/login")
     }

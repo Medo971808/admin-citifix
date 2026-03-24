@@ -9,6 +9,4 @@ export default defineNuxtPlugin(() => {
       options.headers = headers;
     },
   });
-
-  console.log("API plugin initialized");
 });
