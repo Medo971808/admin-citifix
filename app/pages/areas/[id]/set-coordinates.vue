@@ -141,12 +141,11 @@ const saveBoundaries = async () => {
     if (response.success) {
         snackbar.value = true
         snackbarColor.value = 'success'
-        snackbarText.value = response.data
+        snackbarText.value = response.data.value
     } else {
-        console.error('Failed to save boundaries:', response.err)
         snackbar.value = true
         snackbarColor.value = 'error'
-        snackbarText.value = t('areas.map.instructions.conflictMessage', { areaName: "" })
+        snackbarText.value = response.err
     }
 
     isSaving.value = false

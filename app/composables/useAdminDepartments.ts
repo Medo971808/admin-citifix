@@ -1,12 +1,16 @@
 interface CreateDepartment {
-  name: string;
-  description: string;
+  nameEn: string;
+  nameAr: string;
+  descriptionEn: string;
+  descriptionAr: string;
 }
 
 interface EditDepartmentById {
   id: string | number;
-  name: string;
-  description: string;
+  nameEn: string;
+  nameAr: string;
+  descriptionEn: string;
+  descriptionAr: string;
 }
 
 interface getAllDepartments {
@@ -102,8 +106,10 @@ export const useAdminDepartment = () => {
       method: "PUT",
       headers,
       body: {
-        name: inputs.name,
-        description: inputs.description,
+        NameEn: inputs.nameEn,
+        NameAr: inputs.nameAr,
+        DescriptionEn: inputs.descriptionEn,
+        DescriptionAr: inputs.descriptionAr,
       },
     });
 

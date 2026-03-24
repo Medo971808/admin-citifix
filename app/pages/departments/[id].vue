@@ -40,10 +40,26 @@ const loadDepartments = async () => {
 
 const isDeptModalOpen = ref(false)
 
-const handleSaveDept = async (data: { id: string | number, name: string; description: string }) => {
-    await editDepartmentById(data)
-    isDeptModalOpen.value = false
-    await loadDepartments()
+interface EditDeptFormData {
+  id: string | number;
+  name: { en: string; ar: string };
+  description: { en: string; ar: string };
+}
+const handleSaveDept = async (formData: EditDeptFormData) => {
+    try {
+        const updatePayload = {
+            id: formData.id,
+            NameEn: formData.name.en,
+            NameAr: formData.name.ar,
+            DescriptionEn: formData.description.en,
+            DescriptionAr: formData.description.ar,
+        };
+        await editDepartmentById(updatePayload as any);
+        isDeptModalOpen.value = false;
+        await loadDepartments();
+    } catch (e) {
+        console.error("Error updating department:", e);
+    }
 }
 
 onMounted(() => {

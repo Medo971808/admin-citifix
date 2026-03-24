@@ -101,25 +101,22 @@ watch(currentFilter, () => {
 onMounted(() => {
     fetchAreas()
     fetchSearchSuggestions()
-    console.log(areas)
 })
 
-const handleSaveArea = async (newAreaData: any) => {
-    const payload = {
-        name: newAreaData.name,
-        description: newAreaData.description
-    }
-
-    const response = await createArea(payload)
-
+const handleSaveArea = async (formData: any) => {
+    const apiPayload: CreateArea = {
+        nameEn: formData.name.en,
+        nameAr: formData.name.ar,
+        descriptionEn: formData.description.en,
+        descriptionAr: formData.description.ar,
+    };
+    const response = await createArea(apiPayload);
     if (response.success) {
-        isAreaModalOpen.value = false
         await fetchAreas()
-        await fetchSearchSuggestions()
     } else {
-        console.error('Failed to create area:', response.err)
+        console.error("حدث خطأ:", response.err);
     }
-}
+};
 
 const triggerSearch = () => {
     isSearchDropdownOpen.value = false; // Hide the suggestions dropdown

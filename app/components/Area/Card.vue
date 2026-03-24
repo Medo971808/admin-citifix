@@ -85,10 +85,6 @@ const currentStatus = computed(() => props.Area.status?.toUpperCase() || 'PLANNE
             <div v-else
                 class="flex-grow flex flex-col justify-center items-center text-center py-4 border-t border-gray-50">
                 <p class="text-gray-400 text-sm italic">{{ $t('areas.card.pending') }}</p>
-                <div class="mt-4 flex justify-between w-full text-[10px] font-bold text-gray-400 uppercase">
-                    <span>{{ $t('areas.card.launchDate') }}: Oct 2024</span>
-                    <span class="cursor-pointer hover:text-primary-500">{{ $t('areas.card.setup') }} ⚙️</span>
-                </div>
             </div>
 
             <div v-if="currentStatus !== 'PLANNED'" class="flex justify-end items-center">

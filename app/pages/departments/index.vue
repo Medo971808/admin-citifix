@@ -92,17 +92,30 @@ watch(currentFilter, () => {
     loadDepartments()
 })
 
-const handleSaveDept = async (data: { name: string; description: string }) => {
-    await createDepartment(data)
+interface CreateDeptFormData {
+  name: { en: string; ar: string };
+  description: { en: string; ar: string };
+}
+const handleSaveDept = async (formData: CreateDeptFormData) => {
+    try {
+        const createPayload = {
+            nameEn: formData.name.en,
+            nameAr: formData.name.ar,
+            descriptionEn: formData.description.en,
+            descriptionAr: formData.description.ar,
+        };
+        await createDepartment(createPayload as any);
+        currentPage.value = 1;
+        currentFilter.value = 'all';
+        searchQuery.value = '';
+        await loadDepartments();
+        await fetchSearchSuggestions(); // Refresh suggestions with new dept
 
-    // Jump to page 1 and clear filters to see the newly created department
-    currentPage.value = 1
-    currentFilter.value = 'all';
-    searchQuery.value = '';
-    await loadDepartments()
-    await fetchSearchSuggestions() // Refresh suggestions with new dept
-
-    isDeptModalOpen.value = false
+        isDeptModalOpen.value = false;
+        
+    } catch (e) {
+        console.error("Error creating department:", e);
+    }
 }
 
 onMounted(() => {

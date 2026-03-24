@@ -55,13 +55,21 @@ const loadCategoryDetails = async () => {
     loading.value = false
 }
 
-const editCategory = async (newCat: any) => {
-    const res = await editCategoryById({
-        id,
-        name: newCat.name,
-        description: newCat.description,
-        departmentId: newCat.departmentId
-    });
+interface EditCategoryFormData {
+  name: { en: string; ar: string };
+  description: { en: string; ar: string };
+  departmentId: string | number;
+}
+const editCategory = async (newCat: EditCategoryFormData) => {
+    const payload = {
+        id: id,
+        nameEn: newCat.name.en,
+        nameAr: newCat.name.ar,
+        descriptionEn: newCat.description.en,
+        descriptionAr: newCat.description.ar,
+        departmentId: Number(newCat.departmentId)
+    };
+    const res = await editCategoryById(payload);
 
     if (res.success) {
         isCatModalOpen.value = false;

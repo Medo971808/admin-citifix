@@ -143,7 +143,7 @@ const executeDeleteUser = async () => {
 
                     <div class="flex gap-2 mb-6">
                         <span class="px-3 py-1 bg-gray-100 text-gray-700 text-xs font-bold rounded-md">
-                            {{ $t('users.filterOptions.' + user.role.toLowerCase() + 's') }}
+                            {{ $t('users.filterOptions.' + user.role.toLowerCase()) }}
                         </span>
                         <span :class="[
                             'px-3 py-1 text-xs font-bold rounded-md border',
@@ -278,33 +278,8 @@ const executeDeleteUser = async () => {
                         {{ $t('users.details.noReports') }}
                     </div>
 
-                    <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div v-for="report in userReports" :key="report.id"
-                            class="border-2 border-white rounded-xl p-4 hover:shadow-md transition-shadow group cursor-pointer"
-                            @click="$router.push(`/reports/${report.id}`)">
-
-                            <div class="flex justify-between items-start mb-3">
-                                <span
-                                    class="text-xs font-bold px-2 py-1 rounded-md bg-yellow-50 text-yellow-700 border border-yellow-200">
-                                    {{ report.status }}
-                                </span>
-                                <span class="text-[10px] text-gray-400 font-medium">{{ formatDate(report.createdAt)
-                                }}</span>
-                            </div>
-
-                            <h4 class="font-bold text-sm mb-1 truncate">{{ report.title ||
-                                $t('users.details.untitledReport') }}</h4>
-                            <p class="text-xs text-gray-500 line-clamp-2 mb-4">{{ report.description }}</p>
-
-                            <div v-if="report.imagesUrls?.length" class="flex gap-2">
-                                <img v-for="(img, index) in report.imagesUrls.slice(0, 3)" :key="index" :src="img"
-                                    class="w-10 h-10 rounded-lg object-cover border border-gray-200" />
-                                <div v-if="report.imagesUrls.length > 3"
-                                    class="w-10 h-10 rounded-lg bg-gray-50 flex items-center justify-center text-xs font-bold text-gray-500 border border-gray-200">
-                                    +{{ report.imagesUrls.length - 3 }}
-                                </div>
-                            </div>
-                        </div>
+                    <div v-else class="flex flex-col gap-4">
+                        <ReportListItem v-for="report in userReports" :key="report.id" :report="report" />
                     </div>
                 </div>
             </div>

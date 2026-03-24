@@ -64,14 +64,27 @@ const loadDepartments = async () => {
 
 const isDeptModalOpen = ref(false)
 
-const handleSaveDept = async (data: { id: string | number, name: string; description: string }) => {
+interface EditDeptFormData {
+    id: string | number;
+    name: { en: string; ar: string };
+    description: { en: string; ar: string };
+}
+const handleSaveDept = async (formData: EditDeptFormData) => {
     try {
-        await editDepartmentById(data)
-        isDeptModalOpen.value = false
-        showMessage(t('departments.details.updateSuccess'), 'success')
-        await loadDepartments()
+        const updatePayload = {
+            id: formData.id,
+            nameEn: formData.name.en,
+            nameAr: formData.name.ar,
+            descriptionEn: formData.description.en,
+            descriptionAr: formData.description.ar,
+        };
+        await editDepartmentById(updatePayload as any);
+        isDeptModalOpen.value = false;
+        showMessage(t('departments.details.updateSuccess'), 'success');
+        await loadDepartments();
     } catch (e) {
-        showMessage(t('departments.details.updateError'), 'error')
+        showMessage(t('departments.details.updateError'), 'error');
+        console.error("Error updating department:", e);
     }
 }
 
@@ -213,7 +226,9 @@ const executeUnassignManager = async () => {
                 <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase flex flex-wrap gap-1">
                     <NuxtLink to="/">{{ $t('common.home') }}</NuxtLink>
                     <span class="pointer-events-none">></span>
-                    <NuxtLink :to="`/areas/${currentAreaId}`">{{ $t('nav.areas') }}</NuxtLink>
+                    <NuxtLink :to="`/areas/`">{{ $t('nav.areas') }}</NuxtLink>
+                    <span class="pointer-events-none">></span>
+                    <NuxtLink :to="`/areas/${currentAreaId}`">{{ currentAreaId }}</NuxtLink>
                     <span class="pointer-events-none">></span>
                     <NuxtLink to="/departments">{{ $t('nav.departments') }}</NuxtLink>
                     <span class="pointer-events-none">></span>
@@ -428,11 +443,11 @@ const executeUnassignManager = async () => {
 
         <Teleport to="body">
 
-            <v-snackbar v-model="snackbar.show" :color="snackbar.color" :timeout="3000" location="top right"
+            <v-snackbar v-model="snackbar.show" :color="snackbar.color" :timeout="3000" location="top"
                 elevation="24">
                 <div class="flex items-center gap-2 font-medium">
-                    <v-icon v-if="snackbar.color === 'success'" icon="mdi-check-circle-outline"></v-icon>
-                    <v-icon v-else icon="mdi-alert-circle-outline"></v-icon>
+                    <v-icon v-if="snackbar.color === 'success'" icon="mdi-check-circle"></v-icon>
+                    <v-icon v-else icon="mdi-alert-circle"></v-icon>
                     {{ snackbar.message }}
                 </div>
                 <template v-slot:actions>
@@ -487,7 +502,7 @@ const executeUnassignManager = async () => {
                             <v-icon icon="mdi-account-off-outline"></v-icon>
                         </div>
                         <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mb-2">{{ $t('common.remove', 'Remove')
-                        }} {{
+                            }} {{
                                 $t('common.manager', 'Manager') }}</h3>
                         <p class="text-sm text-gray-500 leading-relaxed mb-6 sm:mb-8">
                             {{ $t('departments.details.unassignConfirm') }}

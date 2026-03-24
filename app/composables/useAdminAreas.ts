@@ -1,12 +1,16 @@
-interface CreateArea {
-  name: string;
-  description: string;
+export interface CreateArea {
+  nameEn: string;
+  nameAr: string;
+  descriptionEn: string;
+  descriptionAr: string;
 }
 
-interface EditAreaById {
+export interface EditAreaById {
   id: string | number;
-  name: string;
-  description: string;
+  nameEn: string;
+  nameAr: string;
+  descriptionEn: string;
+  descriptionAr: string;
 }
 
 interface UpdateAreaBoundaries {
@@ -201,9 +205,12 @@ export const useAdminAreas = () => {
       );
 
       return { success: true, data };
-    } catch (err) {
-      return { success: false, err };
-    }
+    } catch (err: any) {
+    // السطر ده بيجيب رسالة الباك-اند، ولو مش موجودة بيحط رسالة بديلة
+    const backendMessage = err.data?.error || err.data?.message || err;
+    
+    return { success: false, err: backendMessage };
+  }
   };
 
   // GET /api/admin/areas/{areaId}/reports/count

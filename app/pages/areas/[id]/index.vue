@@ -95,16 +95,19 @@ const fetchAllData = async () => {
 onMounted(() => { fetchAllData() });
 
 // --- AREA ACTIONS ---
-const handleSaveEdit = async (updatedData: any) => {
-    const res = await editAreaById({
-        id: areaId,
-        name: updatedData.name,
-        description: updatedData.description
-    });
-    if (res.success) {
-        await fetchAllData();
-    } else {
-        alert("Failed to update area.");
+const handleSaveEdit = async (formData: any) => {
+    if (formData.id) {
+        const updatePayload: EditAreaById = {
+            id: formData.id,
+            nameEn: formData.name.en,
+            nameAr: formData.name.ar,
+            descriptionEn: formData.description.en,
+            descriptionAr: formData.description.ar,
+        };
+        const response = await editAreaById(updatePayload)
+        if (response.success) {
+            await fetchAllData()
+        }
     }
 };
 
@@ -285,7 +288,7 @@ const executeUnassignDepartment = async (deptId: string | number) => {
             <NuxtLink to="/areas" class="hover:text-gray-600 transition-colors">{{ $t('nav.areas') }}</NuxtLink>
             <span class="pointer-events-none">></span>
             <span class="text-emerald-600 pointer-events-none truncate max-w-[150px] sm:max-w-xs">{{ area?.name
-                }}</span>
+            }}</span>
         </div>
 
         <div v-if="isLoading" class="flex flex-col items-center justify-center h-[50vh] sm:h-[60vh] gap-4">
@@ -402,7 +405,7 @@ const executeUnassignDepartment = async (deptId: string | number) => {
                     <div class="min-w-0">
                         <p class="text-xs sm:text-sm text-gray-500 font-medium truncate">{{
                             $t('areas.details.stats.totalReports')
-                            }}</p>
+                        }}</p>
                         <p class="text-xl sm:text-2xl font-black text-slate-800">{{ stats.reports }}</p>
                     </div>
                 </div>
@@ -423,7 +426,7 @@ const executeUnassignDepartment = async (deptId: string | number) => {
                             <div class="flex items-center gap-3">
                                 <h2 class="text-base sm:text-lg font-bold text-slate-800">{{
                                     $t('areas.details.assignedDepts.title')
-                                    }}</h2>
+                                }}</h2>
                                 <span
                                     class="bg-gray-100 text-gray-600 px-2.5 py-1 rounded-md text-xs font-bold whitespace-nowrap">
                                     {{ departments.length }} {{ $t('common.total') }}
@@ -448,7 +451,7 @@ const executeUnassignDepartment = async (deptId: string | number) => {
                                 <div class="min-w-0 flex-1">
                                     <div class="flex flex-wrap items-center gap-2 sm:gap-3 mb-1.5">
                                         <h3 class="font-bold text-slate-800 truncate max-w-full">{{ dept.departmentName
-                                            }}</h3>
+                                        }}</h3>
                                         <button @click.stop="toggleDepartmentStatus(dept)"
                                             :class="['text-[10px] font-bold px-2 py-0.5 rounded-xl uppercase tracking-wider border transition-colors shrink-0',
                                                 dept.status === 'Active' ? 'bg-emerald-50 text-emerald-600 border-emerald-200 hover:bg-emerald-100' : 'bg-red-50 text-red-500 border-red-200 hover:bg-red-100']">
@@ -523,7 +526,7 @@ const executeUnassignDepartment = async (deptId: string | number) => {
                             ⚠️</div>
                         <h3 class="text-xl sm:text-2xl font-bold text-slate-800 mb-2">{{
                             $t('areas.details.deleteModal.title')
-                            }}</h3>
+                        }}</h3>
                         <p class="text-sm text-gray-500 leading-relaxed mb-6 sm:mb-8">
                             {{ $t('areas.details.deleteModal.warning') }} <strong class="text-slate-700 break-words">{{
                                 area.name }}</strong>{{ $t('areas.details.deleteModal.consequence') }}
@@ -614,7 +617,7 @@ const executeUnassignDepartment = async (deptId: string | number) => {
                             class="px-5 sm:px-6 py-4 sm:py-5 border-b border-slate-100 flex justify-between items-center bg-slate-50/50 shrink-0">
                             <h3 class="text-lg sm:text-xl font-bold text-slate-800 tracking-tight">{{
                                 $t('common.assign',
-                                'Assign') }} {{ $t('nav.departments', 'Department') }}</h3>
+                                    'Assign') }} {{ $t('nav.departments', 'Department') }}</h3>
                             <button @click="isDeptModalOpen = false"
                                 class="w-8 h-8 flex items-center justify-center rounded-full text-slate-400 hover:bg-slate-200 hover:text-slate-600 transition-colors">
                                 <span class="text-xl">&times;</span>

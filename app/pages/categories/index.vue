@@ -100,20 +100,30 @@ watch(currentFilter, () => {
 })
 
 // Create a new category
-const addNewCategory = async (newCat: any) => {
-    const res = await createCategory({
-        name: newCat.name,
-        description: newCat.description,
-        departmentId: newCat.departmentId
-    });
+interface CategoryFormData {
+    name: { en: string; ar: string };
+    description: { en: string; ar: string };
+    departmentId: string | number;
+}
 
+const addNewCategory = async (newCat: CategoryFormData) => {
+    const payload: CreateCategory = {
+        nameEn: newCat.name.en,
+        nameAr: newCat.name.ar,
+        descriptionEn: newCat.description.en,
+        descriptionAr: newCat.description.ar,
+        departmentId: Number(newCat.departmentId)
+    };
+    const res = await createCategory(payload);
     if (res.success) {
         isCatModalOpen.value = false;
         currentFilter.value = 'All Categories';
         searchQuery.value = '';
         currentPage.value = 1;
         await loadCategories();
-        await fetchSearchSuggestions(); // Update dropdown data
+        if (typeof fetchSearchSuggestions === 'function') {
+            await fetchSearchSuggestions();
+        }
     } else {
         console.error("Failed to create category:", res.err);
     }
@@ -204,7 +214,7 @@ onMounted(() => {
                                     <span class="text-xl opacity-50">🧭</span>
                                 </div>
                                 <p class="text-sm font-bold text-slate-700">{{ $t('categories.index.noCategoriesFound')
-                                    }}</p>
+                                }}</p>
                             </div>
                         </div>
                     </Transition>
@@ -306,7 +316,7 @@ onMounted(() => {
                 </div>
                 <span class="font-bold text-sm sm:text-base text-slate-600 group-hover:text-primary-700">{{
                     $t('categories.index.defineNew')
-                }}</span>
+                    }}</span>
             </button>
 
         </div>

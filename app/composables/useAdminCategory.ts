@@ -1,20 +1,24 @@
-interface CreateCategory {
-  name: string;
-  description: string;
+export interface CreateCategory {
+  nameEn: string;
+  nameAr: string;
+  descriptionEn: string;
+  descriptionAr: string;
   departmentId: number;
 }
 
-interface EditCategoryById {
+export interface EditCategoryById {
   id: string | number;
-  name: string;
-  description: string;
+  nameEn: string;
+  nameAr: string;
+  descriptionEn: string;
+  descriptionAr: string;
   departmentId: number;
 }
 
 // Added interface for status update
 interface UpdateCategoryStatus {
   id: string | number;
-  status: "Active" | "Inactive" | string; // Adjust the literal types if you have other statuses
+  status: "Active" | "Inactive" | string;
 }
 
 interface GetAllCategories {
@@ -38,8 +42,10 @@ export const useAdminCategory = () => {
           Authorization: `Bearer ${accessToken.value}`,
         },
         body: {
-          name: payload.name,
-          description: payload.description,
+          nameEn: payload.nameEn,
+          nameAr: payload.nameAr,
+          descriptionEn: payload.descriptionEn,
+          descriptionAr: payload.descriptionAr,
           departmentId: payload.departmentId,
         },
       });
@@ -125,8 +131,10 @@ export const useAdminCategory = () => {
           Authorization: `Bearer ${accessToken.value}`,
         },
         body: {
-          name: inputs.name,
-          description: inputs.description,
+          nameEn: inputs.nameEn,
+          nameAr: inputs.nameAr,
+          descriptionEn: inputs.descriptionEn,
+          descriptionAr: inputs.descriptionAr,
           departmentId: inputs.departmentId,
         },
       });
