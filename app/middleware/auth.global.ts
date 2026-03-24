@@ -5,6 +5,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const isPublic = publicRoutes.includes(to.path)
 
   if (!refreshToken.value) {
+    accessToken.value = null
     if (!isPublic) {
       return navigateTo("/login")
     }
@@ -27,7 +28,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     }
   }
 
-  if ((isTokenExpired(accessToken.value) || accessToken.value === null) && refreshToken.value) {
+  if (isTokenExpired(accessToken.value)) {
     const refreshed = (await refreshUserToken()) as any
 
     if (!refreshed.success) {
