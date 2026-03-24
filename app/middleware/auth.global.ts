@@ -27,7 +27,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     }
   }
 
-  if (isTokenExpired(accessToken.value)) {
+  if ((isTokenExpired(accessToken.value) || accessToken.value === null) && refreshToken.value) {
     const refreshed = (await refreshUserToken()) as any
 
     if (!refreshed.success) {
