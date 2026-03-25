@@ -141,7 +141,7 @@ const saveBoundaries = async () => {
     if (response.success) {
         snackbar.value = true
         snackbarColor.value = 'success'
-        snackbarText.value = response.data.value
+        snackbarText.value = response.data
     } else {
         snackbar.value = true
         snackbarColor.value = 'error'
@@ -301,36 +301,32 @@ const handleRestrictedClick = (areaName: string) => {
                 </div>
 
                 <div class="flex-grow z-0">
-                    <ClientOnly fallback="Loading map...">
-                        <LMap v-model:zoom="zoom" v-model:center="center" :use-global-leaflet="false"
-                            @click="onMapClick" style="height: 100%; width: 100%;">
-                            <LTileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" layer-type="base"
-                                name="OpenStreetMap" />
+                    <LMap v-model:zoom="zoom" v-model:center="center" :use-global-leaflet="false" @click="onMapClick"
+                        style="height: 100%; width: 100%;">
+                        <LTileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" layer-type="base"
+                            name="OpenStreetMap" />
 
-                            <LPolygon v-for="area in otherAreas" :key="'context-area-' + area.id"
-                                :lat-lngs="area.points" :options="{ bubblingMouseEvents: false }" color="#94a3b8"
-                                fill-color="#94a3b8" :fill-opacity="0.3" :weight="2" dash-array="5, 5"
-                                @click="handleRestrictedClick(area.name)">
-                                <LTooltip>{{ area.name }} ({{ $t('areas.map.referenceArea') }})</LTooltip>
-                            </LPolygon>
+                        <LPolygon v-for="area in otherAreas" :key="'context-area-' + area.id" :lat-lngs="area.points"
+                            :options="{ bubblingMouseEvents: false }" color="#94a3b8" fill-color="#94a3b8"
+                            :fill-opacity="0.3" :weight="2" dash-array="5, 5" @click="handleRestrictedClick(area.name)">
+                            <LTooltip>{{ area.name }} ({{ $t('areas.map.referenceArea') }})</LTooltip>
+                        </LPolygon>
 
-                            <LPolyline v-if="polygonPoints.length === 2" :lat-lngs="polygonPoints" color="#3b82f6"
-                                :weight="3" />
-                            <LPolygon v-if="polygonPoints.length >= 3" :lat-lngs="polygonPoints" color="#3b82f6"
-                                fill-color="#3b82f6" :fill-opacity="0.3" :weight="3" />
+                        <LPolyline v-if="polygonPoints.length === 2" :lat-lngs="polygonPoints" color="#3b82f6"
+                            :weight="3" />
+                        <LPolygon v-if="polygonPoints.length >= 3" :lat-lngs="polygonPoints" color="#3b82f6"
+                            fill-color="#3b82f6" :fill-opacity="0.3" :weight="3" />
 
-                            <LMarker v-for="(point, index) in polygonPoints" :key="'marker-' + index" :lat-lng="point"
-                                :draggable="true" @dragend="updatePoint(index, $event)" @click.stop>
-                                <LIcon :icon-size="[16, 16]" :icon-anchor="[8, 8]"
-                                    class-name="bg-transparent border-none">
-                                    <div
-                                        class="w-full h-full bg-green-500 border-2 border-white rounded-full shadow-md cursor-grab active:cursor-grabbing">
-                                    </div>
-                                </LIcon>
-                                <LTooltip>{{ $t('areas.map.pointTooltip') }} {{ index + 1 }}</LTooltip>
-                            </LMarker>
-                        </LMap>
-                    </ClientOnly>
+                        <LMarker v-for="(point, index) in polygonPoints" :key="'marker-' + index" :lat-lng="point"
+                            :draggable="true" @dragend="updatePoint(index, $event)" @click.stop>
+                            <LIcon :icon-size="[16, 16]" :icon-anchor="[8, 8]" class-name="bg-transparent border-none">
+                                <div
+                                    class="w-full h-full bg-green-500 border-2 border-white rounded-full shadow-md cursor-grab active:cursor-grabbing">
+                                </div>
+                            </LIcon>
+                            <LTooltip>{{ $t('areas.map.pointTooltip') }} {{ index + 1 }}</LTooltip>
+                        </LMarker>
+                    </LMap>
                 </div>
 
                 <div

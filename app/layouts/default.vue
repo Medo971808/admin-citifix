@@ -48,9 +48,15 @@
                             {{ item.icon }}
                         </v-icon>
 
-                        <span>
+                        <span class="flex-1">
                             {{ $t(item.labelKey) }}
                         </span>
+
+                        <span v-if="item.link === '/notifications' && unreadCount > 0"
+                            class="bg-red-500 text-white text-[10px] font-bold px-2 py-0.5 rounded-full shadow-sm">
+                            {{ unreadCount > 99 ? '99+' : unreadCount }}
+                        </span>
+
                     </NuxtLink>
                 </div>
             </div>
@@ -108,20 +114,17 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch } from 'vue'
-
 const route = useRoute()
 const { logout, user, getProfile } = useAuth()
+const { getUnreadCount } = useNotifications()
 
-// Responsive sidebar state
 const isSidebarOpen = ref(false)
+const unreadCount = ref(0)
 
-// Close sidebar automatically when navigating on mobile
 watch(() => route.path, () => {
     isSidebarOpen.value = false
 })
 
-// Changed 'label' to 'labelKey' to store the path to the translation
 const navItems = [
     { icon: 'mdi-view-dashboard', labelKey: 'nav.dashboard', link: '/dashboard' },
     { icon: 'mdi-map', labelKey: 'nav.areas', link: '/areas' },
@@ -129,8 +132,18 @@ const navItems = [
     { icon: 'mdi-shape', labelKey: 'nav.categories', link: '/categories' },
     { icon: 'mdi-file-document-outline', labelKey: 'nav.reports', link: '/reports' },
     { icon: 'mdi-account-group-outline', labelKey: 'nav.users', link: '/user_management' },
+    // 💡 NEW: Added Notifications link
+    { icon: 'mdi-bell-outline', labelKey: 'nav.notifications', link: '/notifications' },
     { icon: 'mdi-cog-outline', labelKey: 'nav.settings', link: '/settings' },
 ]
+
+onMounted(async () => {
+    const { success, data } = await getUnreadCount()
+
+    if (success && data) {
+        unreadCount.value = data
+    }
+})
 
 await getProfile()
 

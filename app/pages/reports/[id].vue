@@ -45,20 +45,6 @@ const statusColorClass = computed(() => {
     if (status === 'in progress') return 'bg-blue-50 text-blue-700 border-blue-200';
     return 'bg-amber-50 text-amber-700 border-amber-200'; // Default/Pending
 });
-
-// Delete Logic
-const isDeleteModalOpen = ref(false);
-const isDeleting = ref(false);
-
-const executeDelete = async () => {
-    isDeleting.value = true;
-    // const res = await deleteReportById(reportId); // Add this function if needed
-    // Simulate API call
-    setTimeout(() => {
-        isDeleting.value = false;
-        router.push('/reports');
-    }, 1000);
-};
 </script>
 
 <template>

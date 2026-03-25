@@ -211,7 +211,7 @@ export const useAdminAreas = () => {
       );
       return { success: true, data };
     } catch (err: any) {
-      const backendMessage = err.data?.error || err.data?.message || err;
+      const backendMessage = err.data?.error
       return { success: false, err: backendMessage };
     }
   };

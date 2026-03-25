@@ -1,17 +1,3 @@
-<script setup>
-const { locale } = useI18n()
-
-// Reactively compute the direction based on the detected locale
-const htmlDirection = computed(() => locale.value === 'ar' ? 'rtl' : 'ltr')
-
-useHead({
-  htmlAttrs: {
-    lang: locale,
-    dir: htmlDirection
-  }
-})
-</script>
-
 <template>
   <div>
     <NuxtLayout>
@@ -20,10 +6,36 @@ useHead({
   </div>
 </template>
 
+<script setup>
+const { locale } = useI18n()
+const { fontSize } = useAppearance()
+
+const htmlDirection = computed(() => locale.value === 'ar' ? 'rtl' : 'ltr')
+
+useHead({
+  htmlAttrs: {
+    lang: locale,
+    dir: htmlDirection,
+    class: computed(() => `font-size-${fontSize.value}`)
+  }
+})
+</script>
+
 <style>
-/* Your existing styles remain exactly the same */
+html.font-size-small {
+  font-size: 14px !important;
+}
+
+html.font-size-medium {
+  font-size: 16px !important;
+}
+
+html.font-size-large {
+  font-size: 18px !important;
+}
+
 html {
-  transition: direction 0.3s ease;
+  transition: direction 0.3s ease, font-size 0.3s ease;
 }
 
 .page-enter-active,

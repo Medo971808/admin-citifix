@@ -102,7 +102,6 @@ export const useAuth = () => {
   };
 
   const refreshUserToken = async () => {
-    console.log(refreshToken.value)
     const { data, error } = await useFetch<RefreshAndAccessToken>(`${apiAuthUrl}/refresh-token`, {
         method: "POST",
         body: {

@@ -32,6 +32,7 @@ export default defineNuxtConfig({
       apiAdminUsers: process.env.API_ADMIN_USERS_URL,
       apiAdminManager: process.env.API_ADMIN_MANAGERS_URL,
       apiAdminReports: process.env.API_ADMIN_REPORTS_URL,
+      apiAdminNotifications: process.env.API_ADMIN_NOTIFICATIONS_URL,
     },
   },
 
@@ -43,12 +44,24 @@ export default defineNuxtConfig({
     "@nuxtjs/leaflet",
     "@nuxtjs/google-fonts",
     "@nuxtjs/i18n",
+    "@nuxtjs/color-mode",
   ],
+  colorMode: {
+    classSuffix: "",
+    preference: "system",
+    fallback: "dark",
+  },
 
   i18n: {
     baseUrl: process.env.BASE_URL,
     locales: [
-      { code: "en", iso: "en-US", file: "en.json", dir: "ltr", name: "English", },
+      {
+        code: "en",
+        iso: "en-US",
+        file: "en.json",
+        dir: "ltr",
+        name: "English",
+      },
       { code: "ar", iso: "ar", file: "ar.json", dir: "rtl", name: "العربية" },
     ],
     lazy: true,

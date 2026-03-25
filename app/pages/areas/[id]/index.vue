@@ -16,8 +16,6 @@ const {
     updateDepartmentStatus
 } = useAdminAreas();
 
-const { getUserById } = useAdminUsers();
-
 // Manager assignments
 const { assignAreaToManager, unassignAreaFromManager } = useAdminManager();
 
@@ -185,10 +183,11 @@ const openManagerModal = async () => {
         const res = await getUsers({ role: 'manager' });
         if (res.success && res.users) {
             availableManagers.value = res.users.map((u: any) => ({
-                id: u.id,
+                id: u.userId,
                 fullName: u.fullName,
                 email: u.email,
             }));
+            console.log("Available managers:", res.users);
         } else {
             availableManagers.value = [];
         }
@@ -201,12 +200,10 @@ const openManagerModal = async () => {
 
 const executeAssignManager = async (manager: any) => {
     isAssigningManager.value = true;
-
-    const userRes = await getUserById(manager.id)
-    const res = await assignAreaToManager(userRes.data?.managerId, areaId);
+    const res = await assignAreaToManager(manager.id, areaId);
 
     if (res.success) {
-        area.value.managerId = userRes.data?.managerId;
+        area.value.managerId = manager.id;
         area.value.managerName = manager.fullName;
         isManagerModalOpen.value = false;
         showMessage(res.data, 'success');
@@ -262,7 +259,8 @@ const openAssignDeptModal = async () => {
         const res: any = await getDepartmentsList();
         if (res) {
             // Adjust based on how your backend returns the list (e.g., res.items or just res)
-            availableDepartments.value = Array.isArray(res) ? res : (res.items || res.departments || []);
+            availableDepartments.value = res.data
+            console.log("Available departments for assignment:", res);
         }
     } catch (error) {
         console.error("Error fetching departments:", error);

@@ -1,5 +1,5 @@
 <script setup lang="ts">
-const { editDepartmentById, deleteDepartmentById } = useAdminDepartment()
+const { deleteDepartmentById } = useAdminDepartment()
 const { getAreaDepartment, updateDepartmentStatus } = useAdminAreas()
 // Import User & Manager composables
 const { getUsers, getUserById } = useAdminUsers()
@@ -56,36 +56,9 @@ const loadDepartments = async () => {
         department.value = res.department
         visibleReportsCount.value = 6
     } catch (error) {
-        console.error("Failed to load department", error)
-        showMessage(t('departments.details.loadingError'), 'error')
+        showMessage(error as string, 'error')
     }
     loading.value = false
-}
-
-const isDeptModalOpen = ref(false)
-
-interface EditDeptFormData {
-    id: string | number;
-    name: { en: string; ar: string };
-    description: { en: string; ar: string };
-}
-const handleSaveDept = async (formData: EditDeptFormData) => {
-    try {
-        const updatePayload = {
-            id: formData.id,
-            nameEn: formData.name.en,
-            nameAr: formData.name.ar,
-            descriptionEn: formData.description.en,
-            descriptionAr: formData.description.ar,
-        };
-        await editDepartmentById(updatePayload as any);
-        isDeptModalOpen.value = false;
-        showMessage(t('departments.details.updateSuccess'), 'success');
-        await loadDepartments();
-    } catch (e) {
-        showMessage(t('departments.details.updateError'), 'error');
-        console.error("Error updating department:", e);
-    }
 }
 
 onMounted(() => {
@@ -105,9 +78,9 @@ const executeDeleteDepartment = async () => {
     const res = await deleteDepartmentById(currentDepartmentId);
 
     if (res === 'Department deleted successfully.') {
-        router.push('/departments') // Or back to area page: router.push(`/areas/${currentAreaId}`)
+        router.push('/departments')
     } else {
-        showMessage(t('departments.details.deleteError'), 'error');
+        showMessage(res, 'error');
         isDeleting.value = false;
         isDeleteModalOpen.value = false;
     }
@@ -129,9 +102,9 @@ const toggleDepartmentStatus = async (dept: any) => {
 
     if (res.success) {
         dept.status = newStatus;
-        showMessage(t('departments.details.statusUpdateSuccess'), 'success');
+        showMessage(res.data, 'success');
     } else {
-        showMessage(res.err || t('departments.details.statusUpdateError'), 'error');
+        showMessage(res.err, 'error');
     }
 
     isTogglingStatus.value = false;
@@ -163,7 +136,7 @@ const openManagerModal = async () => {
         const res = await getUsers({ role: 'manager' });
         if (res.success && res.users) {
             availableManagers.value = res.users.map((u: any) => ({
-                id: u.id,
+                id: u.userId,
                 fullName: u.fullName,
                 email: u.email,
                 avatar: u.imageUrl
@@ -181,11 +154,10 @@ const openManagerModal = async () => {
 const executeAssignManager = async (manager: any) => {
     isAssigningManager.value = true;
 
-    const userRes = await getUserById(manager.id)
-    const res = await assignDepartmentToManager(currentAreaId, userRes.data?.managerId, currentDepartmentId);
+    const res = await assignDepartmentToManager(currentAreaId, manager.id, currentDepartmentId);
 
     if (res.success) {
-        department.value.managerId = userRes.data?.managerId;
+        department.value.managerId = manager.id;
         department.value.managerName = manager.fullName;
         isManagerModalOpen.value = false;
         showMessage(t('departments.details.assignSuccess'), 'success');
@@ -228,7 +200,7 @@ const executeUnassignManager = async () => {
                     <span class="pointer-events-none">></span>
                     <NuxtLink :to="`/areas/`">{{ $t('nav.areas') }}</NuxtLink>
                     <span class="pointer-events-none">></span>
-                    <NuxtLink :to="`/areas/${currentAreaId}`">{{ currentAreaId }}</NuxtLink>
+                    <NuxtLink :to="`/areas/${currentAreaId}`">{{ department?.areaName }}</NuxtLink>
                     <span class="pointer-events-none">></span>
                     <NuxtLink to="/departments">{{ $t('nav.departments') }}</NuxtLink>
                     <span class="pointer-events-none">></span>
@@ -310,10 +282,6 @@ const executeUnassignManager = async () => {
                     </div>
 
                     <div v-if="!loading" class="flex gap-3 shrink-0">
-                        <button @click="isDeptModalOpen = true"
-                            class="px-5 py-2.5 text-sm font-bold bg-white text-slate-700 border border-slate-200 rounded-xl hover:bg-slate-50 hover:border-slate-300 transition-all shadow-sm flex items-center gap-2">
-                            <span>✏️</span> {{ $t('common.edit') }}
-                        </button>
                         <button @click="promptDeleteDepartment"
                             class="px-5 py-2.5 text-sm font-bold bg-red-50 text-red-600 rounded-xl hover:bg-red-100 transition-all flex items-center gap-2">
                             <span><v-icon icon="mdi-delete"></v-icon></span> {{ $t('common.delete') }}
@@ -437,9 +405,6 @@ const executeUnassignManager = async () => {
             </div>
 
         </div>
-
-        <DepartmentModal :isOpen="isDeptModalOpen" :initial-data="department" @close="isDeptModalOpen = false"
-            @save="handleSaveDept" />
 
         <v-snackbar v-model="snackbar.show" :color="snackbar.color" :timeout="3000" location="top" elevation="24">
             <div class="flex items-center gap-2 font-medium">

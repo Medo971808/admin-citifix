@@ -10,7 +10,8 @@
     "categories": "Categories",
     "reports": "Reports",
     "users": "Users",
-    "settings": "Settings"
+    "settings": "Settings",
+    "notifications": "Notifications"
   },
   "auth": {
     "signOut": "Sign Out",
@@ -603,11 +604,44 @@
       "title": "Language & Region",
       "description": "Select your preferred language for the admin dashboard interface."
     },
-    "notifications": {
-      "title": "Notifications",
-      "description": "Manage how and when you receive alerts."
+    "comingSoon": "Coming Soon",
+    "appearance": {
+      "title": "Appearance",
+      "description": "Customize how the dashboard looks and feels.",
+      "theme": "Color Theme",
+      "light": "Light",
+      "dark": "Dark",
+      "system": "System",
+      "fontSize": "Interface Text Size",
+      "fontSizeDesc": "Adjust the text size for better readability.",
+      "small": "Small",
+      "medium": "Medium (Default)",
+      "large": "Large"
+    }
+  },
+
+  "notifications": {
+    "title": "Notifications",
+    "subtitle": "Stay updated with your latest alerts, reports, and messages.",
+    "clearAll": "Clear All",
+    "emptyTitle": "All caught up!",
+    "emptyDesc": "You don't have any new notifications at the moment. When you get an alert, it will show up right here.",
+    "systemNotification": "System Notification",
+    "markAsRead": "Mark as read",
+    "delete": "Delete",
+    "modal": {
+      "title": "Clear all notifications?",
+      "desc": "Are you sure you want to delete all your notifications? This action cannot be undone.",
+      "cancel": "Cancel",
+      "confirm": "Yes, Clear All"
     },
-    "comingSoon": "Coming Soon"
+    "time": {
+      "justNow": "Just now",
+      "minutesAgo": "{count}m ago",
+      "hoursAgo": "{count}h ago",
+      "daysAgo": "{count}d ago"
+    },
+    "markAllAsRead": "Mark all as read"
   },
 
   "$vuetify": {
