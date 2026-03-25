@@ -105,40 +105,38 @@ export const useAuth = () => {
     return { success: true, message: data.value };
   };
 
-  const refreshUserToken = async () => {
-    try {
-      const { data, error } = await useFetch<RefreshAndAccessToken>(
-        `${apiAuthUrl}/refresh-token`,
-        {
-          method: "POST",
-          headers: getHeaders(false),
-          body: {
-            refreshToken: refreshToken.value,
-          },
-          // 💡 CRITICAL: Using a static key instead of Date.now() tells Nuxt
-          // to automatically deduplicate simultaneous calls, replacing the
-          // need for your custom nuxtApp._refreshTokenPromise tracker.
-          key: "auth-refresh-token",
-        },
-      );
+  // const refreshUserToken = async () => {
+  //   try {
+  //     const { data, error } = await useFetch<RefreshAndAccessToken>(
+  //       `${apiAuthUrl}/refresh-token`,
+  //       {
+  //         method: "POST",
+  //         headers: getHeaders(false),
+  //         body: {
+  //           refreshToken: refreshToken.value,
+  //         },
+  //         key: "auth-refresh-token",
+  //       },
+  //     );
 
-      if (error.value) {
-        return {
-          success: false,
-          message: error.value.data?.errors?.[0] || "Failed to refresh token",
-        };
-      }
+  //     if (error.value) {
+  //       return {
+  //         success: false,
+  //         message: error.value.data?.errors?.[0] || "Failed to refresh token",
+  //       };
+  //     }
 
-      if (data.value) {
-        refreshToken.value = data.value.refreshToken;
-        accessToken.value = data.value.accessToken;
-      }
+  //     if (data.value) {
+  //       refreshToken.value = data.value.refreshToken;
+  //       accessToken.value = data.value.accessToken;
+  //     }
+  //     console.log("Token refreshed successfully:", data.value);
 
-      return { success: true, data };
-    } catch (err) {
-      return { success: false, message: "Network Error" };
-    }
-  };
+  //     return { success: true, data };
+  //   } catch (err) {
+  //     return { success: false, message: "Network Error" };
+  //   }
+  // };
 
   // getProfile
   const getProfile = async () => {
@@ -163,7 +161,7 @@ export const useAuth = () => {
     user,
     login,
     logout,
-    refreshUserToken,
+    // refreshUserToken,
     getProfile,
   };
 };
