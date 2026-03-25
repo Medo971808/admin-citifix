@@ -105,49 +105,39 @@ export const useAuth = () => {
     return { success: true, message: data.value };
   };
 
-  // refreshUserToken
   const refreshUserToken = async () => {
-    const nuxtApp = useNuxtApp() as any;
-
-    if (nuxtApp._refreshTokenPromise) {
-      return await (nuxtApp._refreshTokenPromise as Promise<any>);
-    }
-
-    nuxtApp._refreshTokenPromise = (async () => {
-      try {
-        const { data, error } = await useFetch<RefreshAndAccessToken>(
-          `${apiAuthUrl}/refresh-token`,
-          {
-            method: "POST",
-            headers: getHeaders(false), // يرسل اللغة فقط
-            body: {
-              refreshToken: refreshToken.value,
-            },
-            key: `refresh-${Date.now()}`,
+    try {
+      const { data, error } = await useFetch<RefreshAndAccessToken>(
+        `${apiAuthUrl}/refresh-token`,
+        {
+          method: "POST",
+          headers: getHeaders(false),
+          body: {
+            refreshToken: refreshToken.value,
           },
-        );
+          // 💡 CRITICAL: Using a static key instead of Date.now() tells Nuxt
+          // to automatically deduplicate simultaneous calls, replacing the
+          // need for your custom nuxtApp._refreshTokenPromise tracker.
+          key: "auth-refresh-token",
+        },
+      );
 
-        if (error.value) {
-          return {
-            success: false,
-            message: error.value.data?.errors?.[0] || "Failed to refresh token",
-          };
-        }
-
-        if (data.value) {
-          refreshToken.value = data.value.refreshToken;
-          accessToken.value = data.value.accessToken;
-        }
-
-        return { success: true, data };
-      } catch (err) {
-        return { success: false, message: "Network Error" };
-      } finally {
-        nuxtApp._refreshTokenPromise = null;
+      if (error.value) {
+        return {
+          success: false,
+          message: error.value.data?.errors?.[0] || "Failed to refresh token",
+        };
       }
-    })();
 
-    return await (nuxtApp._refreshTokenPromise as Promise<any>);
+      if (data.value) {
+        refreshToken.value = data.value.refreshToken;
+        accessToken.value = data.value.accessToken;
+      }
+
+      return { success: true, data };
+    } catch (err) {
+      return { success: false, message: "Network Error" };
+    }
   };
 
   // getProfile
