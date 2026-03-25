@@ -25,7 +25,10 @@ export const useAdminManager = () => {
     try {
       const data = await $fetch(`${apiAdminManager}`, {
         method: "POST",
-        headers: getHeaders(),
+        headers: {
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
+        },
         body: {
           ...payload,
           frontendBaseUrl: "https://citifix.netlify.app",
@@ -45,7 +48,10 @@ export const useAdminManager = () => {
     try {
       const data = await $fetch(`${apiAdminManager}/${id}`, {
         method: "GET",
-        headers: getHeaders(),
+        headers: {
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
+        },
       });
       return { success: true, manager: data };
     } catch (error: any) {
@@ -66,7 +72,10 @@ export const useAdminManager = () => {
         `${apiAdminManager}/${managerId}/assign-area/${areaId}`,
         {
           method: "POST",
-          headers: getHeaders(),
+          headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+          },
         },
       );
       return { success: true, data };
@@ -86,7 +95,10 @@ export const useAdminManager = () => {
         `${apiAdminManager}/${managerId}/unassign-area/${areaId}`,
         {
           method: "POST",
-          headers: getHeaders(),
+          headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+          },
         },
       );
       return { success: true, data };
@@ -107,7 +119,10 @@ export const useAdminManager = () => {
         `${apiAdminManager}/areas/${areaId}/managers/${managerId}/departments/${departmentId}`,
         {
           method: "POST",
-          headers: getHeaders(),
+          headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+          },
         },
       );
       return { success: true, data };
@@ -130,7 +145,10 @@ export const useAdminManager = () => {
         `${apiAdminManager}/areas/${areaId}/managers/${managerId}/departments/${departmentId}/unassign`,
         {
           method: "POST",
-          headers: getHeaders(),
+          headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+          },
         },
       );
       return { success: true, data };

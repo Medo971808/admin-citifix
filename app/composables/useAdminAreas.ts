@@ -38,18 +38,15 @@ export const useAdminAreas = () => {
 
   const { apiAdminAreas } = useRuntimeConfig().public;
 
-  // دالة لتوليد الهيدرز بشكل ديناميكي عند كل طلب
-  const getHeaders = () => ({
-    Authorization: `Bearer ${accessToken.value}`,
-    "Accept-Language": langCookie.value || "en",
-  });
-
   // POST /api/admin/areas
   const createArea = async (payload: CreateArea) => {
     try {
       const data = await $fetch(apiAdminAreas, {
         method: "POST",
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
         body: payload,
       });
       return { success: true, data };
@@ -75,7 +72,10 @@ export const useAdminAreas = () => {
           status,
           searchQuery,
         },
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
       });
 
       return {
@@ -95,7 +95,10 @@ export const useAdminAreas = () => {
     try {
       const data = await $fetch(`${apiAdminAreas}/${areaId}`, {
         method: "GET",
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
       });
       return { success: true, area: data };
     } catch (err: any) {
@@ -110,7 +113,10 @@ export const useAdminAreas = () => {
       const { id, ...bodyData } = inputs;
       const data = await $fetch(`${apiAdminAreas}/${id}`, {
         method: "PUT",
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
         body: bodyData,
       });
       return { success: true, data };
@@ -125,7 +131,10 @@ export const useAdminAreas = () => {
     try {
       const data = await $fetch(`${apiAdminAreas}/${areaId}`, {
         method: "DELETE",
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
       });
       return { success: true, data };
     } catch (err: any) {
@@ -144,7 +153,10 @@ export const useAdminAreas = () => {
       const data = await $fetch(`${apiAdminAreas}/${areaId}/departments`, {
         method: "GET",
         query: { page, pageSize },
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
       });
 
       return {
@@ -168,7 +180,10 @@ export const useAdminAreas = () => {
         `${apiAdminAreas}/${areaId}/departments/${departmentId}`,
         {
           method: "GET",
-          headers: getHeaders(),
+          headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
         },
       );
       return { success: true, department: data };
@@ -185,7 +200,10 @@ export const useAdminAreas = () => {
         `${apiAdminAreas}/${inputs.areaId}/boundaries`,
         {
           method: "PUT",
-          headers: getHeaders(),
+          headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
           body: {
             boundaries: inputs.boundaries,
           },
@@ -203,7 +221,10 @@ export const useAdminAreas = () => {
     try {
       const data = await $fetch(`${apiAdminAreas}/${areaId}/reports/count`, {
         method: "GET",
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
       });
       return { success: true, count: data };
     } catch (err: any) {
@@ -216,7 +237,10 @@ export const useAdminAreas = () => {
     try {
       const data = await $fetch(`${apiAdminAreas}/${areaId}/managers/count`, {
         method: "GET",
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
       });
       return { success: true, count: data };
     } catch (err: any) {
@@ -231,7 +255,10 @@ export const useAdminAreas = () => {
         `${apiAdminAreas}/${areaId}/departments/count`,
         {
           method: "GET",
-          headers: getHeaders(),
+          headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
         },
       );
       return { success: true, count: data };
@@ -249,7 +276,10 @@ export const useAdminAreas = () => {
     try {
       const data = await $fetch(`${apiAdminAreas}/${areaId}/status`, {
         method: "PATCH",
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
         body: payload,
       });
       return { success: true, data };
@@ -269,7 +299,10 @@ export const useAdminAreas = () => {
         `${apiAdminAreas}/${areaId}/departments/${departmentId}/status`,
         {
           method: "PATCH",
-          headers: getHeaders(),
+          headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
           body: payload,
         },
       );
@@ -285,7 +318,10 @@ export const useAdminAreas = () => {
     try {
       const data = await $fetch(`${apiAdminAreas}/list`, {
         method: "GET",
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
       });
       return { success: true, areas: data };
     } catch (err: any) {

@@ -8,12 +8,6 @@ export const useAdminUsers = () => {
 
   const { apiAdminUsers } = useRuntimeConfig().public;
 
-  // دالة لجلب الهيدرز بشكل ديناميكي
-  const getHeaders = () => ({
-    Authorization: `Bearer ${accessToken.value}`,
-    "Accept-Language": langCookie.value || "en",
-  });
-
   const getUsers = async (params: {
     role?: string;
     searchQuery?: string;
@@ -33,7 +27,10 @@ export const useAdminUsers = () => {
           PageSize: params.pageSize,
           status: params.status,
         },
-        headers: getHeaders(),
+        headers: {
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
+        },
       });
 
       return {
@@ -52,7 +49,10 @@ export const useAdminUsers = () => {
     try {
       const data = await $fetch(`${apiAdminUsers}/${id}`, {
         method: "GET",
-        headers: getHeaders(),
+        headers: {
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
+        },
       });
 
       return { success: true, data };
@@ -65,7 +65,10 @@ export const useAdminUsers = () => {
     try {
       const data = await $fetch(`${apiAdminUsers}/${id}/deactivate`, {
         method: "PATCH",
-        headers: getHeaders(),
+        headers: {
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
+        },
       });
 
       return { success: true, data };
@@ -78,7 +81,10 @@ export const useAdminUsers = () => {
     try {
       const data = await $fetch(`${apiAdminUsers}/${id}/reactivate`, {
         method: "PATCH",
-        headers: getHeaders(),
+        headers: {
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
+        },
       });
 
       return { success: true, data };
@@ -91,7 +97,10 @@ export const useAdminUsers = () => {
     try {
       const data = await $fetch(`${apiAdminUsers}/${id}`, {
         method: "DELETE",
-        headers: getHeaders(),
+        headers: {
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
+        },
       });
 
       return { success: true, data };

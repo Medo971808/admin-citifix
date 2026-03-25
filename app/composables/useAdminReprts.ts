@@ -14,12 +14,6 @@ export const useAdminReports = () => {
 
   const { apiAdminReports } = useRuntimeConfig().public;
 
-  // دالة لجلب الهيدرز المحدثة عند كل طلب
-  const getHeaders = () => ({
-    Authorization: `Bearer ${accessToken.value}`,
-    "Accept-Language": langCookie.value || "en",
-  });
-
   const getAllReports = async (
     params: {
       page?: number;
@@ -48,7 +42,10 @@ export const useAdminReports = () => {
             categoryName: params.categoryName,
             areaName: params.areaName,
           },
-          headers: getHeaders(),
+          headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+          },
         },
       );
       return {
@@ -66,7 +63,10 @@ export const useAdminReports = () => {
     try {
       const data = await $fetch(`${apiAdminReports}/${id}`, {
         method: "GET",
-        headers: getHeaders(),
+        headers: {
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
+        },
       });
       return { success: true, data };
     } catch (error) {
@@ -88,7 +88,10 @@ export const useAdminReports = () => {
             pageNumber,
             pageSize,
           },
-          headers: getHeaders(),
+          headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+          },
         },
       );
       return {
@@ -116,7 +119,10 @@ export const useAdminReports = () => {
             pageNumber,
             pageSize,
           },
-          headers: getHeaders(),
+          headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+          },
         },
       );
       return {
@@ -144,7 +150,10 @@ export const useAdminReports = () => {
             pageNumber,
             pageSize,
           },
-          headers: getHeaders(),
+          headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+          },
         },
       );
       return {
@@ -173,7 +182,10 @@ export const useAdminReports = () => {
             pageNumber,
             pageSize,
           },
-          headers: getHeaders(),
+          headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+          },
         },
       );
       return {
@@ -201,7 +213,10 @@ export const useAdminReports = () => {
             pageNumber,
             pageSize,
           },
-          headers: getHeaders(),
+          headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+          },
         },
       );
       return {

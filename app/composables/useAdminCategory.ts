@@ -32,18 +32,15 @@ export const useAdminCategory = () => {
   const langCookie = useCookie<string>("i18n_redirected");
   
   const { apiAdminCategories } = useRuntimeConfig().public;
-  const getHeaders = () => {
-    return {
-      "Authorization": `Bearer ${accessToken.value}`,
-      "Accept-Language": langCookie.value || "en",
-    };
-  };
 
   const createCategory = async (payload: CreateCategory) => {
     try {
       const data = await $fetch(apiAdminCategories, {
         method: "POST",
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
         body: payload,
       });
       return { success: true, data };
@@ -70,7 +67,10 @@ export const useAdminCategory = () => {
           Page: params.page || 1,
           PageSize: params.pageSize || 50,
         },
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
       });
 
       return {
@@ -89,7 +89,10 @@ export const useAdminCategory = () => {
     try {
       const data = await $fetch(`${apiAdminCategories}/${id}`, {
         method: "GET",
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
       });
 
       return { success: true, category: data };
@@ -103,7 +106,10 @@ export const useAdminCategory = () => {
     try {
       const data = await $fetch(`${apiAdminCategories}/${id}`, {
         method: "DELETE",
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
       });
 
       return { success: true, data };
@@ -118,7 +124,10 @@ export const useAdminCategory = () => {
       const { id, ...body } = inputs;
       const data = await $fetch(`${apiAdminCategories}/${id}`, {
         method: "PUT",
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
         body: body,
       });
 
@@ -133,7 +142,10 @@ export const useAdminCategory = () => {
     try {
       const data = await $fetch(`${apiAdminCategories}/${inputs.id}/status`, {
         method: "PATCH",
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
         body: {
           status: inputs.status,
         },

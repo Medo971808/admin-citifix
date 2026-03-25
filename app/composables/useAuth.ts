@@ -38,16 +38,6 @@ export const useAuth = () => {
   const langCookie = useCookie<string>("i18n_redirected");
   const { apiAuthUrl } = useRuntimeConfig().public;
 
-  const getHeaders = (withAuth = true) => {
-    const headers: Record<string, string> = {
-      "Accept-Language": langCookie.value || "en",
-    };
-    if (withAuth && accessToken.value) {
-      headers["Authorization"] = `Bearer ${accessToken.value}`;
-    }
-    return headers;
-  };
-
   // login
   const login = async (inputs: LoginInput) => {
     const { data, error } = await useFetch<RefreshAndAccessToken>(
@@ -55,7 +45,10 @@ export const useAuth = () => {
       {
         method: "POST",
         body: inputs,
-        headers: getHeaders(false), // لا نحتاج توكن هنا، فقط اللغة
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
         key: `login-${Date.now()}`,
       },
     );
@@ -87,7 +80,10 @@ export const useAuth = () => {
   const logout = async () => {
     const { data, error } = await useFetch(`${apiAuthUrl}/logout`, {
       method: "POST",
-      headers: getHeaders(), // يرسل التوكن واللغة
+      headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
       body: {
         refreshToken: refreshToken.value,
       },
@@ -105,43 +101,34 @@ export const useAuth = () => {
     return { success: true, message: data.value };
   };
 
-  // const refreshUserToken = async () => {
-  //   try {
-  //     const { data, error } = await useFetch<RefreshAndAccessToken>(
-  //       `${apiAuthUrl}/refresh-token`,
-  //       {
-  //         method: "POST",
-  //         headers: getHeaders(false),
-  //         body: {
-  //           refreshToken: refreshToken.value,
-  //         },
-  //         key: "auth-refresh-token",
-  //       },
-  //     );
+  const refreshUserToken = async () => {
+    console.log(refreshToken.value)
+    const { data, error } = await useFetch<RefreshAndAccessToken>(`${apiAuthUrl}/refresh-token`, {
+        method: "POST",
+        body: {
+          refreshToken: refreshToken.value,
+        },
+        key: "auth-refresh-token",
+      },
+    );
 
-  //     if (error.value) {
-  //       return {
-  //         success: false,
-  //         message: error.value.data?.errors?.[0] || "Failed to refresh token",
-  //       };
-  //     }
+    if (error.value || !data.value) {
+      return { success: false };
+    }
 
-  //     if (data.value) {
-  //       refreshToken.value = data.value.refreshToken;
-  //       accessToken.value = data.value.accessToken;
-  //     }
-  //     console.log("Token refreshed successfully:", data.value);
+    accessToken.value = data.value.accessToken;
+    refreshToken.value = data.value.refreshToken;
 
-  //     return { success: true, data };
-  //   } catch (err) {
-  //     return { success: false, message: "Network Error" };
-  //   }
-  // };
+    return { success: true, user: user.value };
+  };
 
   // getProfile
   const getProfile = async () => {
     const { data, error } = await useFetch<User>(`${apiAuthUrl}/profile`, {
-      headers: getHeaders(),
+      headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
       key: `profile-${Date.now()}`,
       cache: "no-store",
     });
@@ -161,7 +148,7 @@ export const useAuth = () => {
     user,
     login,
     logout,
-    // refreshUserToken,
+    refreshUserToken,
     getProfile,
   };
 };

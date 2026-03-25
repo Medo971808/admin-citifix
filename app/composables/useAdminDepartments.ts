@@ -39,17 +39,14 @@ export const useAdminDepartment = () => {
 
   const { apiAdminDepartments } = useRuntimeConfig().public;
 
-  // جعل الهيدرز ديناميكية لجلب أحدث قيم من الكوكيز عند كل طلب
-  const getHeaders = () => ({
-    Authorization: `Bearer ${accessToken.value}`,
-    "Accept-Language": langCookie.value || "en",
-  });
-
   const createDepartment = async (payload: CreateDepartment) => {
     try {
       return await $fetch(apiAdminDepartments, {
         method: "POST",
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
         body: payload,
       });
     } catch (error) {
@@ -77,7 +74,10 @@ export const useAdminDepartment = () => {
           Page,
           PageSize,
         },
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
       });
 
       return {
@@ -94,21 +94,30 @@ export const useAdminDepartment = () => {
   const getDepartmentById = async (id: string | number) => {
     return await $fetch(`${apiAdminDepartments}/${id}`, {
       method: "GET",
-      headers: getHeaders(),
+      headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
     });
   };
 
   const deleteDepartmentById = async (id: string | number) => {
     return await $fetch(`${apiAdminDepartments}/${id}`, {
       method: "DELETE",
-      headers: getHeaders(),
+      headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
     });
   };
 
   const editDepartmentById = async (inputs: EditDepartmentById) => {
     const data = await $fetch(`${apiAdminDepartments}/${inputs.id}`, {
       method: "PUT",
-      headers: getHeaders(),
+      headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
       body: {
         NameEn: inputs.nameEn,
         NameAr: inputs.nameAr,
@@ -123,7 +132,10 @@ export const useAdminDepartment = () => {
   const getDepartmentsList = async () => {
     const data = await $fetch(`${apiAdminDepartments}/list`, {
       method: "GET",
-      headers: getHeaders(),
+      headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
     });
 
     return { success: true, data };
@@ -133,7 +145,10 @@ export const useAdminDepartment = () => {
     try {
       const data = await $fetch(`${apiAdminDepartments}/${inputs.id}/status`, {
         method: "PATCH",
-        headers: getHeaders(),
+        headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
         body: {
           status: inputs.status,
         },
@@ -151,7 +166,10 @@ export const useAdminDepartment = () => {
         `${apiAdminDepartments}/${payload.departmentId}/assign-area/${payload.areaId}`,
         {
           method: "POST",
-          headers: getHeaders(),
+          headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
           body: {
             departmentId: payload.departmentId,
             areaId: payload.areaId,
@@ -171,7 +189,10 @@ export const useAdminDepartment = () => {
         `${apiAdminDepartments}/${payload.departmentId}/unassign-area/${payload.areaId}`,
         {
           method: "POST",
-          headers: getHeaders(),
+          headers: {
+            "Accept-Language": langCookie.value || "en",
+            Authorization: `Bearer ${accessToken.value}`,
+        },
         },
       );
 
