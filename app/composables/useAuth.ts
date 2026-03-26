@@ -46,8 +46,8 @@ export const useAuth = () => {
         method: "POST",
         body: inputs,
         headers: {
-            "Accept-Language": langCookie.value || "en",
-            Authorization: `Bearer ${accessToken.value}`,
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
         },
         key: `login-${Date.now()}`,
       },
@@ -81,9 +81,9 @@ export const useAuth = () => {
     const { data, error } = await useFetch(`${apiAuthUrl}/logout`, {
       method: "POST",
       headers: {
-            "Accept-Language": langCookie.value || "en",
-            Authorization: `Bearer ${accessToken.value}`,
-        },
+        "Accept-Language": langCookie.value || "en",
+        Authorization: `Bearer ${accessToken.value}`,
+      },
       body: {
         refreshToken: refreshToken.value,
       },
@@ -102,32 +102,35 @@ export const useAuth = () => {
   };
 
   const refreshUserToken = async () => {
-    const { data, error } = await useFetch<RefreshAndAccessToken>(`${apiAuthUrl}/refresh-token`, {
-        method: "POST",
-        body: {
-          refreshToken: refreshToken.value,
+    try {
+      const data = await $fetch<RefreshAndAccessToken>(
+        `${apiAuthUrl}/refresh-token`,
+        {
+          method: "POST",
+          body: {
+            refreshToken: refreshToken.value,
+          },
         },
-        key: "auth-refresh-token",
-      },
-    );
+      );
 
-    if (error.value || !data.value) {
+      if (!data) return { success: false };
+
+      accessToken.value = data.accessToken;
+      refreshToken.value = data.refreshToken;
+
+      return { success: true, user: user.value };
+    } catch (error) {
       return { success: false };
     }
-
-    accessToken.value = data.value.accessToken;
-    refreshToken.value = data.value.refreshToken;
-
-    return { success: true, user: user.value };
   };
 
   // getProfile
   const getProfile = async () => {
     const { data, error } = await useFetch<User>(`${apiAuthUrl}/profile`, {
       headers: {
-            "Accept-Language": langCookie.value || "en",
-            Authorization: `Bearer ${accessToken.value}`,
-        },
+        "Accept-Language": langCookie.value || "en",
+        Authorization: `Bearer ${accessToken.value}`,
+      },
       key: `profile-${Date.now()}`,
       cache: "no-store",
     });
