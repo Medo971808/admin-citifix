@@ -107,7 +107,6 @@ export const useAuth = () => {
         body: {
           refreshToken: refreshToken.value,
         },
-        key: "auth-refresh-token",
       },
     );
 
@@ -117,7 +116,7 @@ export const useAuth = () => {
 
     accessToken.value = data.value.accessToken;
     refreshToken.value = data.value.refreshToken;
-
+    
     return { success: true, user: user.value };
   };
 
