@@ -4,7 +4,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const publicRoutes = ["/login"];
   const isPublic = publicRoutes.includes(to.path);
 
-  // 1. لو مفيش ريفريش توكن من الأساس
   if (!refreshToken.value) {
     accessToken.value = null;
     if (!isPublic) {
@@ -13,7 +12,6 @@ export default defineNuxtRouteMiddleware(async (to) => {
     return;
   }
 
-  // دالة آمنة لفك التشفير تدعم السيرفر والمتصفح
   const decodeToken = (token: string) => {
     try {
       const payloadBase64 = token.split(".")[1] as string;

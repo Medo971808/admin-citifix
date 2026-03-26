@@ -116,10 +116,9 @@
 <script setup lang="ts">
 const route = useRoute()
 const { logout, user, getProfile } = useAuth()
-const { getUnreadCount } = useNotifications()
+const { getUnreadCount, unreadCount } = useNotifications()
 
 const isSidebarOpen = ref(false)
-const unreadCount = ref(0)
 
 watch(() => route.path, () => {
     isSidebarOpen.value = false
@@ -139,8 +138,7 @@ const navItems = [
 
 onMounted(async () => {
     const { success, data } = await getUnreadCount()
-
-    if (success && data) {
+    if (success && data !== undefined) {
         unreadCount.value = data
     }
 })

@@ -147,7 +147,14 @@
 
 <script setup lang="ts">
 const { t, locale } = useI18n()
-const { getNotifications, markAsRead, clearAllNotifications, deleteNotification } = useNotifications()
+const { 
+    getNotifications, 
+    markAsRead, 
+    markAllAsRead, 
+    clearAllNotifications, 
+    deleteNotification,
+    unreadCount
+} = useNotifications()
 
 const notifications = ref<any[]>([])
 const isLoading = ref(true)
@@ -162,24 +169,41 @@ const fetchNotifications = async () => {
     const { success, data } = await getNotifications()
     if (success && data) {
         notifications.value = data as any
+        unreadCount.value = notifications.value.filter(n => !n.isRead).length
     }
     isLoading.value = false
 }
 
 const handleMarkAsRead = async (id: number | string) => {
     const item = notifications.value.find(n => n.id === id)
-    if (item) item.isRead = true
+    if (item && !item.isRead) {
+        item.isRead = true
+        unreadCount.value = Math.max(0, unreadCount.value - 1)
+    }
     await markAsRead(id)
 }
 
 const handleMarkAllAsRead = async () => {
     const unreadItems = notifications.value.filter(n => !n.isRead)
     if (!unreadItems.length) return
+    
     unreadItems.forEach(n => n.isRead = true)
-    await Promise.all(unreadItems.map(n => markAsRead(n.id)))
+    
+    const previousCount = unreadCount.value
+    unreadCount.value = 0 
+    
+    const { success } = await markAllAsRead()
+    if (!success) {
+        unreadItems.forEach(n => n.isRead = false)
+        unreadCount.value = previousCount
+    }
 }
 
 const handleDelete = async (id: number | string) => {
+    const itemToDelete = notifications.value.find(n => n.id === id)
+    if (itemToDelete && !itemToDelete.isRead) {
+        unreadCount.value = Math.max(0, unreadCount.value - 1)
+    }
     notifications.value = notifications.value.filter(n => n.id !== id)
     await deleteNotification(id)
 }
@@ -187,6 +211,7 @@ const handleDelete = async (id: number | string) => {
 const confirmClearAll = async () => {
     isClearModalOpen.value = false
     notifications.value = []
+    unreadCount.value = 0
     await clearAllNotifications()
 }
 
@@ -202,20 +227,32 @@ const getNotificationConfig = (type: string | null) => {
 }
 
 const formatTimeAgo = (dateString: string | null) => {
-    if (!dateString) return t('notifications.time.justNow')
-    const date = new Date(dateString)
-    const now = new Date()
-    const seconds = Math.round((now.getTime() - date.getTime()) / 1000)
-    const minutes = Math.round(seconds / 60)
-    const hours = Math.round(minutes / 60)
-    const days = Math.round(hours / 24)
+    if (!dateString) return t('users.noActivity') || 'No activity';
 
-    if (seconds < 60) return t('notifications.time.justNow')
-    if (minutes < 60) return t('notifications.time.minutesAgo', { count: minutes })
-    if (hours < 24) return t('notifications.time.hoursAgo', { count: hours })
-    if (days < 7) return t('notifications.time.daysAgo', { count: days })
+    const utcDateString = dateString.endsWith('Z') ? dateString : `${dateString}Z`;
 
-    return date.toLocaleDateString(locale.value)
+    const date = new Date(utcDateString);
+    const now = new Date();
+
+    const diffInSeconds = Math.round((date.getTime() - now.getTime()) / 1000);
+
+    const rtf = new Intl.RelativeTimeFormat(locale.value, { numeric: 'auto' });
+
+    const absDiff = Math.abs(diffInSeconds);
+
+    if (absDiff < 60) {
+        return rtf.format(diffInSeconds, 'second');
+    } else if (absDiff < 3600) {
+        return rtf.format(Math.round(diffInSeconds / 60), 'minute');
+    } else if (absDiff < 86400) {
+        return rtf.format(Math.round(diffInSeconds / 3600), 'hour');
+    } else if (absDiff < 2592000) {
+        return rtf.format(Math.round(diffInSeconds / 86400), 'day');
+    } else if (absDiff < 31536000) {
+        return rtf.format(Math.round(diffInSeconds / 2592000), 'month');
+    } else {
+        return rtf.format(Math.round(diffInSeconds / 31536000), 'year');
+    }
 }
 
 onMounted(() => {

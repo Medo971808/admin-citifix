@@ -49,14 +49,6 @@ const toggleStatus = async () => {
 
 // ------------------------------
 
-const formatDate = (dateString: string) => {
-    if (!dateString) return 'N/A';
-    return new Date(dateString).toLocaleDateString('en-US', {
-        year: 'numeric', month: 'short', day: 'numeric',
-        hour: '2-digit', minute: '2-digit'
-    });
-};
-
 const userReports = computed(() => {
     if (!user.value) return [];
     return user.value.reports || user.value.assignedReports || [];
@@ -238,29 +230,16 @@ const executeDeleteUser = async () => {
                         {{ $t('users.details.noManagedDepts') }}
                     </div>
 
-                    <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-4">
-                        <div v-for="(dept, index) in user.areaDepartments" :key="index"
-                            class="border-2 border-white rounded-xl p-4 hover:shadow-md transition-shadow group">
-
-                            <div class="flex justify-between items-start mb-3">
-                                <span
-                                    :class="['text-[10px] font-bold px-2 py-1 rounded-md border uppercase', dept.status === 'Active' ? 'bg-primary-500 text-white' : 'bg-red-500 text-white']">
-                                    {{ dept.status }}
-                                </span>
-                                <span class="text-xs text-gray-400 font-medium">{{ $t('users.details.areaPrefix',
-                                    [dept.areaId]) }}</span>
-                            </div>
-
-                            <h4 class="font-bold text-base mb-1">{{ dept.departmentName || `Department Id:
-                                ${dept.departmentId}` }}</h4>
-                            <p class="text-sm text-gray-500 mb-4">{{ dept.areaName || `Area Id: ${dept.areaId}` }}</p>
-
-                            <div class="pt-3 border-t border-gray-50 flex items-center justify-between">
-                                <span class="text-xs font-bold text-primary-600 bg-primary-50 px-2 py-1 rounded">
-                                    👷 {{ $t('users.details.workersCount', { count: dept.workers?.length || 0 }) }}
-                                </span>
-                            </div>
-                        </div>
+                    <div v-else class="flex flex-col gap-4">
+                        <DepartmentListItem v-for="(dept, index) in user.areaDepartments" :key="index" :Department="{
+                            id: dept.departmentId,
+                            name: dept.departmentName,
+                            status: dept.status,
+                            description: dept.areaName,
+                            reportsCount: 0,
+                            workersCount: dept.workers?.length || 0,
+                            handledCategoriesCount: 0
+                        }" />
                     </div>
                 </div>
 

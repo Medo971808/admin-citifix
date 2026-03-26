@@ -4,7 +4,7 @@ interface Department {
     name: string;
     status: 'Active' | 'INACTIVE';
     image?: string;
-    stats: { staff: number; managers: number; issues: number };
+    stats?: { staff: number; managers: number; issues: number };
     description: string;
     reportsCount: number;
     workersCount: number;

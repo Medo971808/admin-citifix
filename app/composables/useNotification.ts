@@ -4,6 +4,7 @@ export const useNotifications = () => {
     secure: true,
   });
   const langCookie = useCookie<string>("i18n_redirected");
+  const unreadCount = useState<number>('unread-notifications-count', () => 0)
 
   const { apiAdminNotifications } = useRuntimeConfig().public;
 
@@ -54,6 +55,20 @@ export const useNotifications = () => {
       return { success: false, error };
     }
   };
+  const markAllAsRead = async () => {
+    try {
+      const response = await $fetch(`${apiAdminNotifications}/mark-all-read`, {
+        method: "PUT",
+        headers: {
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
+        },
+      });
+      return { success: true, data: response };
+    } catch (error) {
+      return { success: false, error };
+    }
+  };
 
   // 4. DELETE: Delete a specific notification
   const deleteNotification = async (id: string | number) => {
@@ -90,7 +105,9 @@ export const useNotifications = () => {
     getNotifications,
     getUnreadCount,
     markAsRead,
+    markAllAsRead,
     deleteNotification,
     clearAllNotifications,
+    unreadCount,
   };
 };
