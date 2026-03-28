@@ -1,18 +1,17 @@
 export default defineNuxtRouteMiddleware(async (to) => {
+  if (import.meta.server) {
+    return;
+  }
+
   const { refreshUserToken, accessToken, refreshToken } = useAuth();
 
   const publicRoutes = ["/login"];
   const isPublic = publicRoutes.includes(to.path);
 
-  if (import.meta.server) {
-    if (!accessToken.value && !isPublic) {
-      return navigateTo("/login");
-    }
-    return;
-  }
-
   if (!refreshToken.value) {
     accessToken.value = null;
+    localStorage.removeItem("accessToken");
+    localStorage.removeItem("refreshToken");
     if (!isPublic) {
       return navigateTo("/login");
     }
@@ -43,16 +42,27 @@ export default defineNuxtRouteMiddleware(async (to) => {
       const refreshed = await refreshUserToken();
 
       if (!refreshed.success) {
+        accessToken.value = null;
+        refreshToken.value = null;
+        localStorage.removeItem("accessToken");
+        localStorage.removeItem("refreshToken");
+
         if (!isPublic) return navigateTo("/login");
         return;
       }
     } else {
+      accessToken.value = null;
+      localStorage.removeItem("accessToken");
+
       if (!isPublic) return navigateTo("/login");
       return;
     }
   }
-
-  if (to.path === "/login" && accessToken.value) {
+  if (
+    to.path === "/login" &&
+    accessToken.value &&
+    !isTokenExpired(accessToken.value)
+  ) {
     return navigateTo("/");
   }
 });

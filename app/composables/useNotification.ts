@@ -1,8 +1,6 @@
 export const useNotifications = () => {
 
-  const accessToken = useCookie<string | undefined | null>("accessToken", {
-    secure: true,
-  });
+  const accessToken = useState<string | null>("accessToken", () => null);
   const langCookie = useCookie<string>("i18n_redirected");
   const unreadCount = useState<number>('unread-notifications-count', () => 0)
 

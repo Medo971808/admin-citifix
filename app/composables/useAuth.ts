@@ -1,3 +1,5 @@
+import { useState, useCookie, useRuntimeConfig } from "#app";
+
 interface LoginInput {
   email: string;
   password: string;
@@ -27,15 +29,29 @@ interface User {
 export const useAuth = () => {
   const user = useState<any>("user", () => null);
 
-  const accessToken = useCookie<string | undefined | null>("accessToken", {
-    secure: true,
-  });
-
+  // 1. Both tokens are now reactive states instead of cookies
+  const accessToken = useState<string | null>("accessToken", () => null);
   const refreshToken = useState<string | null>("refreshToken", () => null);
 
+  // 2. Safely load from localStorage ONLY on the client
   if (import.meta.client) {
+    accessToken.value = localStorage.getItem("accessToken");
     refreshToken.value = localStorage.getItem("refreshToken");
   }
+
+  // Helper function to keep State and LocalStorage perfectly synced
+  const syncTokens = (access: string | null, refresh: string | null) => {
+    accessToken.value = access;
+    refreshToken.value = refresh;
+
+    if (import.meta.client) {
+      if (access) localStorage.setItem("accessToken", access);
+      else localStorage.removeItem("accessToken");
+
+      if (refresh) localStorage.setItem("refreshToken", refresh);
+      else localStorage.removeItem("refreshToken");
+    }
+  };
 
   const langCookie = useCookie<string>("i18n_redirected");
   const { apiAuthUrl } = useRuntimeConfig().public;
@@ -61,12 +77,8 @@ export const useAuth = () => {
         };
       }
 
-      accessToken.value = data.accessToken;
-      refreshToken.value = data.refreshToken;
-
-      if (import.meta.client) {
-        localStorage.setItem("refreshToken", data.refreshToken);
-      }
+      // Use helper to update state & localStorage together
+      syncTokens(data.accessToken, data.refreshToken);
 
       return { success: true };
     } catch (error: any) {
@@ -91,13 +103,9 @@ export const useAuth = () => {
         },
       });
 
-      accessToken.value = null;
-      refreshToken.value = null;
+      // Wipe tokens and user data
+      syncTokens(null, null);
       user.value = null;
-
-      if (import.meta.client) {
-        localStorage.removeItem("refreshToken");
-      }
 
       return { success: true, message: "Logged out successfully" };
     } catch (error: any) {
@@ -108,52 +116,47 @@ export const useAuth = () => {
     }
   };
 
+  // refreshUserToken
   const refreshUserToken = async () => {
-    const { data, error } = await useFetch<RefreshAndAccessToken>(
-      `${apiAuthUrl}/refresh-token`,
-      {
-        method: "POST",
-        body: {
-          refreshToken: refreshToken.value,
+    try {
+      // Switched to $fetch for cleaner pure-CSR token management
+      const data = await $fetch<RefreshAndAccessToken>(
+        `${apiAuthUrl}/refresh-token`,
+        {
+          method: "POST",
+          body: {
+            refreshToken: refreshToken.value,
+          },
         },
-      },
-    );
+      );
 
-    if (error.value || !data.value) {
+      if (!data) return { success: false };
+
+      syncTokens(data.accessToken, data.refreshToken);
+
+      return { success: true, user: user.value };
+    } catch (error) {
       return { success: false };
     }
-
-    accessToken.value = data.value.accessToken;
-    refreshToken.value = data.value.refreshToken;
-
-    if (import.meta.client) {
-      localStorage.setItem("refreshToken", data.value.refreshToken);
-    }
-
-    return { success: true, user: user.value };
   };
 
   // getProfile
   const getProfile = async () => {
-    const { data, error, pending } = await useFetch<User>(
-      `${apiAuthUrl}/profile`,
-      {
+    try {
+      const data = await $fetch<User>(`${apiAuthUrl}/profile`, {
         headers: {
           "Accept-Language": langCookie.value || "en",
           Authorization: `Bearer ${accessToken.value}`,
         },
-        key: `profile-${Date.now()}`,
-        cache: "no-store",
-      },
-    );
+      });
 
-    if (error.value || !data.value) {
+      user.value = data;
+
+      return { success: true, user: user.value };
+    } catch (error: any) {
+      user.value = null;
       return { success: false };
     }
-
-    user.value = data.value;
-
-    return { success: true, user: user.value, pending: pending.value };
   };
 
   return {

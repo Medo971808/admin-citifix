@@ -5,9 +5,7 @@ interface PaginatedReportsResponse {
 }
 
 export const useAdminReports = () => {
-  const accessToken = useCookie<string | undefined | null>("accessToken", {
-    secure: true,
-  });
+  const accessToken = useState<string | null>("accessToken", () => null);
 
   // جلب كوكي اللغة
   const langCookie = useCookie<string>("i18n_redirected");

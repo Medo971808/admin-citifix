@@ -63,21 +63,31 @@
 
             <div class="mt-auto p-3 border-t border-[#e6f0ea] bg-[#f8fdf9] flex-shrink-0">
                 <div class="flex items-center gap-3 mb-5">
-                    <div v-if="!pending"
-                        class="h-12 w-12 rounded-full bg-[#d8f3dc] flex items-center justify-center text-[#2d6a4f] font-bold shadow-sm overflow-hidden">
-                        <img :src="user?.profileImage" alt="Admin Photo" class="w-full h-full object-cover">
+
+                    <div v-if="user"
+                        class="h-12 w-12 rounded-full bg-[#d8f3dc] flex items-center justify-center text-[#2d6a4f] text-lg font-bold shadow-sm overflow-hidden">
+                        <img v-if="user?.profileImage" :src="user.profileImage" alt="Admin Photo"
+                            class="w-full h-full object-cover">
+                        <span v-else>{{ user.fullName?.charAt(0).toUpperCase() }}</span>
                     </div>
                     <div v-else class="h-12 w-12 rounded-full bg-[#d8f3dc]/60 animate-pulse shadow-sm">
                     </div>
 
                     <div class="flex-1 min-w-0">
-                        <p class="text-sm font-semibold text-[#1b4332] truncate">
-                            {{ user?.fullName }}
-                        </p>
-                        <p class="text-xs text-[#74c69d] truncate">
-                            {{ user?.email }}
-                        </p>
+                        <template v-if="user">
+                            <p class="text-sm font-semibold text-[#1b4332] truncate">
+                                {{ user.fullName }}
+                            </p>
+                            <p class="text-xs text-[#74c69d] truncate">
+                                {{ user.email }}
+                            </p>
+                        </template>
+                        <template v-else>
+                            <div class="h-3.5 w-24 bg-[#d8f3dc]/60 animate-pulse rounded mb-1.5"></div>
+                            <div class="h-2.5 w-32 bg-[#d8f3dc]/40 animate-pulse rounded"></div>
+                        </template>
                     </div>
+
                 </div>
 
                 <button @click="handleSignOut"
@@ -133,22 +143,23 @@ const navItems = [
     { icon: 'mdi-shape', labelKey: 'nav.categories', link: '/categories' },
     { icon: 'mdi-file-document-outline', labelKey: 'nav.reports', link: '/reports' },
     { icon: 'mdi-account-group-outline', labelKey: 'nav.users', link: '/user_management' },
-    // 💡 NEW: Added Notifications link
     { icon: 'mdi-bell-outline', labelKey: 'nav.notifications', link: '/notifications' },
     { icon: 'mdi-cog-outline', labelKey: 'nav.settings', link: '/settings' },
 ]
 
 onMounted(async () => {
-    const { success, data } = await getUnreadCount()
-    if (success && data !== undefined) {
-        unreadCount.value = data
-    }
+    await getProfile(),
+    await Promise.all([
+        getUnreadCount().then(({ success, data }) => {
+            if (success && data !== undefined) {
+                unreadCount.value = data
+            }
+        })
+    ])
 })
-
-const { pending } = await getProfile()
 
 const handleSignOut = async () => {
     await logout()
-    navigateTo('/login')
+    navigateTo('/login', { external: true })
 }
 </script>
