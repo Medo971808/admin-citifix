@@ -34,7 +34,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
     const decoded = decodeToken(token);
     if (!decoded) return true;
 
-    const expirationTime = Date.now() - 10000;
+    const expirationTime = decoded.exp * 1000 - 10000;
     return Date.now() >= expirationTime;
   };
 
