@@ -1,9 +1,5 @@
 <script setup lang="ts">
 const route = useRoute();
-const router = useRouter();
-const { t } = useI18n();
-
-// Assuming you added getReportById to useAdminReports as discussed earlier
 const { getReportById } = useAdminReports();
 
 const reportId = route.params.id as string;

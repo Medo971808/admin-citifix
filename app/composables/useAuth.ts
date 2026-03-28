@@ -26,110 +26,128 @@ interface User {
 
 export const useAuth = () => {
   const user = useState<any>("user", () => null);
+
   const accessToken = useCookie<string | undefined | null>("accessToken", {
     secure: true,
   });
 
-  const refreshToken = useCookie<string | undefined | null>("refreshToken", {
-    maxAge: 60 * 60 * 24 * 7, // 7 days
-    secure: true,
-  });
+  const refreshToken = useState<string | null>("refreshToken", () => null);
+
+  if (import.meta.client) {
+    refreshToken.value = localStorage.getItem("refreshToken");
+  }
 
   const langCookie = useCookie<string>("i18n_redirected");
   const { apiAuthUrl } = useRuntimeConfig().public;
 
   // login
   const login = async (inputs: LoginInput) => {
-    const { data, error } = await useFetch<RefreshAndAccessToken>(
-      `${apiAuthUrl}/login`,
-      {
+    try {
+      const data = await $fetch<RefreshAndAccessToken>(`${apiAuthUrl}/login`, {
         method: "POST",
         body: inputs,
         headers: {
-            "Accept-Language": langCookie.value || "en",
-            Authorization: `Bearer ${accessToken.value}`,
+          "Accept-Language": langCookie.value || "en",
         },
-        key: `login-${Date.now()}`,
-      },
-    );
+      });
 
-    if (error.value) {
+      if (data?.role !== "Admin") {
+        return {
+          success: false,
+          message:
+            langCookie.value === "ar"
+              ? "بريد إلكتروني أو كلمة مرور غير صالحة"
+              : "Invalid email or password",
+        };
+      }
+
+      accessToken.value = data.accessToken;
+      refreshToken.value = data.refreshToken;
+
+      if (import.meta.client) {
+        localStorage.setItem("refreshToken", data.refreshToken);
+      }
+
+      return { success: true };
+    } catch (error: any) {
       return {
         success: false,
-        message: error.value.data?.errors?.[0] || "Login failed",
+        message: error.data?.errors?.[0] || "Login failed",
       };
     }
-
-    if (data.value?.role !== "Admin") {
-      return {
-        success: false,
-        message:
-          langCookie.value === "ar"
-            ? "بريد إلكتروني أو كلمة مرور غير صالحة"
-            : "Invalid email or password",
-      };
-    }
-
-    accessToken.value = data.value?.accessToken;
-    refreshToken.value = data.value?.refreshToken;
-
-    return { success: true };
   };
 
   // logout
   const logout = async () => {
-    const { data, error } = await useFetch(`${apiAuthUrl}/logout`, {
-      method: "POST",
-      headers: {
-            "Accept-Language": langCookie.value || "en",
-            Authorization: `Bearer ${accessToken.value}`,
-        },
-      body: {
-        refreshToken: refreshToken.value,
-      },
-      key: `logout-${Date.now()}`,
-    });
-
-    accessToken.value = null;
-    refreshToken.value = null;
-    user.value = null;
-
-    if (error.value) {
-      return { success: false, message: error.value.data?.errors?.[0] };
-    }
-
-    return { success: true, message: data.value };
-  };
-
-  const refreshUserToken = async () => {
-    const { data, error } = await useFetch<RefreshAndAccessToken>(`${apiAuthUrl}/refresh-token`, {
+    try {
+      await $fetch(`${apiAuthUrl}/logout`, {
         method: "POST",
+        headers: {
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
+        },
         body: {
           refreshToken: refreshToken.value,
         },
-      },
-    );
+      });
 
-    if (error.value || !data.value) {
+      accessToken.value = null;
+      refreshToken.value = null;
+      user.value = null;
+
+      if (import.meta.client) {
+        localStorage.removeItem("refreshToken");
+      }
+
+      return { success: true, message: "Logged out successfully" };
+    } catch (error: any) {
+      return {
+        success: false,
+        message: error.data?.errors?.[0] || "Logout failed",
+      };
+    }
+  };
+
+  const refreshUserToken = async () => {
+    try {
+      const data = await $fetch<RefreshAndAccessToken>(
+        `${apiAuthUrl}/refresh-token`,
+        {
+          method: "POST",
+          body: {
+            refreshToken: refreshToken.value,
+          },
+        },
+      );
+
+      if (!data) return { success: false };
+
+      accessToken.value = data.accessToken;
+      refreshToken.value = data.refreshToken;
+
+      if (import.meta.client) {
+        localStorage.setItem("refreshToken", data.refreshToken);
+      }
+
+      return { success: true, user: user.value };
+    } catch (error) {
       return { success: false };
     }
-
-    accessToken.value = data.value.accessToken;
-    refreshToken.value = data.value.refreshToken;
-    
-    return { success: true, user: user.value };
   };
 
   // getProfile
   const getProfile = async () => {
-    const { data, error } = await useFetch<User>(`${apiAuthUrl}/profile`, {
-      headers: {
-            "Accept-Language": langCookie.value || "en",
-            Authorization: `Bearer ${accessToken.value}`,
+    const { data, error, pending } = await useFetch<User>(
+      `${apiAuthUrl}/profile`,
+      {
+        headers: {
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
         },
-      key: `profile-${Date.now()}`,
-      cache: "no-store",
-    });
+        key: `profile-${Date.now()}`,
+        cache: "no-store",
+      },
+    );
 
     if (error.value || !data.value) {
       return { success: false };
@@ -137,7 +155,7 @@ export const useAuth = () => {
 
     user.value = data.value;
 
-    return { success: true, user: user.value };
+    return { success: true, user: user.value, pending: pending.value };
   };
 
   return {

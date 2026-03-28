@@ -63,9 +63,11 @@
 
             <div class="mt-auto p-3 border-t border-[#e6f0ea] bg-[#f8fdf9] flex-shrink-0">
                 <div class="flex items-center gap-3 mb-5">
-                    <div
+                    <div v-if="!pending"
                         class="h-12 w-12 rounded-full bg-[#d8f3dc] flex items-center justify-center text-[#2d6a4f] font-bold shadow-sm overflow-hidden">
                         <img :src="user?.profileImage" alt="Admin Photo" class="w-full h-full object-cover">
+                    </div>
+                    <div v-else class="h-12 w-12 rounded-full bg-[#d8f3dc]/60 animate-pulse shadow-sm">
                     </div>
 
                     <div class="flex-1 min-w-0">
@@ -143,7 +145,7 @@ onMounted(async () => {
     }
 })
 
-await getProfile()
+const { pending } = await getProfile()
 
 const handleSignOut = async () => {
     await logout()
