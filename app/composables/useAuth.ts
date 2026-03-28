@@ -109,30 +109,28 @@ export const useAuth = () => {
   };
 
   const refreshUserToken = async () => {
-    try {
-      const data = await $fetch<RefreshAndAccessToken>(
-        `${apiAuthUrl}/refresh-token`,
-        {
-          method: "POST",
-          body: {
-            refreshToken: refreshToken.value,
-          },
+    const { data, error } = await useFetch<RefreshAndAccessToken>(
+      `${apiAuthUrl}/refresh-token`,
+      {
+        method: "POST",
+        body: {
+          refreshToken: refreshToken.value,
         },
-      );
+      },
+    );
 
-      if (!data) return { success: false };
-
-      accessToken.value = data.accessToken;
-      refreshToken.value = data.refreshToken;
-
-      if (import.meta.client) {
-        localStorage.setItem("refreshToken", data.refreshToken);
-      }
-
-      return { success: true, user: user.value };
-    } catch (error) {
+    if (error.value || !data.value) {
       return { success: false };
     }
+
+    accessToken.value = data.value.accessToken;
+    refreshToken.value = data.value.refreshToken;
+
+    if (import.meta.client) {
+      localStorage.setItem("refreshToken", data.value.refreshToken);
+    }
+
+    return { success: true, user: user.value };
   };
 
   // getProfile
