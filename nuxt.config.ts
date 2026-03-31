@@ -76,6 +76,26 @@ export default defineNuxtConfig({
     },
   },
 
+  hooks: {
+    "pages:extend": function (pages) {
+      const pagesToRemove: NuxtPage[] = [];
+      pages.forEach((page) => {
+        if (
+          page.path.includes("component") ||
+          page.path.includes("/api") ||
+          page.path.includes("composable") ||
+          page.path.includes("type")
+        ) {
+          pagesToRemove.push(page);
+        }
+      });
+
+      pagesToRemove.forEach((page: NuxtPage) => {
+        pages.splice(pages.indexOf(page), 1);
+      });
+    },
+  },
+
   googleFonts: {
     families: {
       Poppins: [400, 500, 600, 700],

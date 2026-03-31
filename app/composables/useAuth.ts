@@ -1,5 +1,3 @@
-import { useState, useCookie, useRuntimeConfig } from "#app";
-
 interface LoginInput {
   email: string;
   password: string;

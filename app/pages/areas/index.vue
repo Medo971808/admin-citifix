@@ -1,140 +1,23 @@
 <script setup lang="ts">
-const { getAllAreas, getAreasList, createArea } = useAdminAreas()
+import { useAreasList } from './composables/useAreasList'
 
-const snackbar = ref({
-    show: false,
-    message: '',
-    color: 'success'
-});
+const {
+    // UI & General State
+    snackbar, showMessage, viewMode, isAreaModalOpen,
 
-const showMessage = (msg: string, color: 'success' | 'error' = 'success') => {
-    snackbar.value.message = msg;
-    snackbar.value.color = color;
-    snackbar.value.show = true;
-};
+    // Filters
+    filters, filterButtons, currentFilter,
 
-const filters = ['All Areas', 'Active', 'Inactive', 'Planned', 'Maintenance']
-const filterButtons = ['all', 'active', 'inactive', 'planned', 'maintenance']
-const currentFilter = ref('All Areas')
+    // Data & Pagination
+    areas, currentPage, pageSize, totalAreas, totalPages, loading,
 
-// --- View State ---
-const viewMode = ref<'grid' | 'list'>('grid')
+    // Search State
+    searchQuery, isSearchDropdownOpen, searchSuggestions,
 
-// State for the Area Modal
-const isAreaModalOpen = ref(false)
-
-// State for API Data
-const areas = ref<any>([])
-const currentPage = ref(1)
-const pageSize = ref(6)
-const totalAreas = ref<any>(0)
-const totalPages = ref<any>(0)
-const loading = ref(true)
-
-// --- Search State ---
-const searchQuery = ref('')
-const isSearchDropdownOpen = ref(false)
-const allAreasNames = ref<any>([])
-
-// Compute dropdown suggestions based on user input
-const searchSuggestions = computed(() => {
-    if (!searchQuery.value) return allAreasNames.value.slice(0, 5)
-
-    return allAreasNames.value.filter((area: any) =>
-        area.name?.toLowerCase().includes(searchQuery.value.toLowerCase())
-    ).slice(0, 10)
-})
-
-// Fetch the list of all areas strictly for the search dropdown
-const fetchSearchSuggestions = async () => {
-    const response = await getAreasList()
-    if (response.success) {
-        allAreasNames.value = response.areas
-    }
-}
-
-// Fetch paginated areas from the backend (Now includes searchQuery)
-const fetchAreas = async () => {
-    loading.value = true
-
-    const statusParam = currentFilter.value === 'All Areas' ? '' : currentFilter.value
-
-    const response = await getAllAreas(currentPage.value, pageSize.value, statusParam, searchQuery.value)
-
-    if (response.success) {
-        areas.value = response.areas
-        totalAreas.value = response.totalCount
-        totalPages.value = response.totalPages
-    } else {
-        showMessage(`${response.err}`, 'error');
-    }
-    loading.value = false
-}
-
-// --- Search Handlers ---
-const selectSearch = (searchValue: string) => {
-    searchQuery.value = searchValue;
-    isSearchDropdownOpen.value = false;
-
-    const matchedArea = allAreasNames.value.find(
-        (area: any) => area.name?.toLowerCase() === searchValue.toLowerCase().trim()
-    );
-
-    if (matchedArea) {
-        useRouter().push(`/areas/${matchedArea.id}`);
-    } else {
-        currentPage.value = 1;
-        fetchAreas();
-    }
-}
-
-const clearSearch = () => {
-    searchQuery.value = ''
-    isSearchDropdownOpen.value = false
-    currentPage.value = 1
-    fetchAreas()
-}
-
-const handleSearchInput = () => {
-    isSearchDropdownOpen.value = true
-    if (searchQuery.value.trim() === '') {
-        currentPage.value = 1
-        fetchAreas()
-    }
-}
-
-// Watchers
-watch(currentFilter, () => {
-    currentPage.value = 1
-    fetchAreas()
-})
-
-// Initial Fetch
-onMounted(() => {
-    fetchAreas()
-    fetchSearchSuggestions()
-})
-
-const handleSaveArea = async (formData: any) => {
-    const apiPayload: CreateArea = {
-        nameEn: formData.name.en,
-        nameAr: formData.name.ar,
-        descriptionEn: formData.description.en,
-        descriptionAr: formData.description.ar,
-    };
-    const response = await createArea(apiPayload);
-    if (response.success) {
-        await fetchAreas()
-    } else {
-        showMessage(`${response.err}`, 'error');
-    }
-};
-
-const triggerSearch = () => {
-    isSearchDropdownOpen.value = false; // Hide the suggestions dropdown
-    currentPage.value = 1; // Always good to reset to page 1 when searching
-    fetchAreas(); // Fetch the main table data with the current searchQuery.value
-};
+    // Methods
+    fetchAreas, handleSaveArea, selectSearch, clearSearch,
+    handleSearchInput, triggerSearch
+} = useAreasList()
 </script>
 
 <template>
@@ -224,7 +107,7 @@ const triggerSearch = () => {
                                     <span class="text-lg sm:text-xl opacity-50">🧭</span>
                                 </div>
                                 <p class="text-xs sm:text-sm font-bold text-slate-700">{{ $t('areas.index.noAreasFound')
-                                }}</p>
+                                    }}</p>
                                 <p class="text-[10px] sm:text-xs text-slate-400 mt-1">{{
                                     $t('areas.index.tryDifferentSearch') }}</p>
                             </div>

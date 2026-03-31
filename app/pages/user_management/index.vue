@@ -355,9 +355,16 @@
                             </tbody>
                         </table>
                     </div>
-                    
+
                     <v-pagination v-model="currentPage" :length="totalPages" @update:modelValue="fetchUsers"
-                        active-color="primary" density="comfortable"></v-pagination>
+                        active-color="primary" density="comfortable">
+                        <template v-slot:item="{ page, isActive, props }">
+                            <v-btn v-bind="props" icon :color="isActive ? 'primary' : undefined"
+                                :variant="isActive ? 'flat' : 'text'">
+                                {{ toArabicDigits(page) }}
+                            </v-btn>
+                        </template>
+                    </v-pagination>
 
                 </div>
             </main>
@@ -400,7 +407,7 @@
                                     <div class="space-y-1.5 sm:space-y-2">
                                         <label
                                             class="text-[11px] sm:text-sm font-black uppercase tracking-widest text-gray-700">{{
-                                            $t('users.modal.fullName') }}</label>
+                                                $t('users.modal.fullName') }}</label>
                                         <input v-model="fullName" type="text"
                                             :placeholder="$t('users.modal.fullNamePlaceholder')" :class="[
                                                 'w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-50 border rounded-xl text-sm outline-none transition-all',
@@ -408,12 +415,12 @@
                                             ]" />
                                         <span v-if="fullNameError"
                                             class="text-[10px] sm:text-xs font-semibold text-red-500 block mt-1">{{
-                                            fullNameError }}</span>
+                                                fullNameError }}</span>
                                     </div>
                                     <div class="space-y-1.5 sm:space-y-2">
                                         <label
                                             class="text-[11px] sm:text-sm font-black uppercase tracking-widest text-gray-700">{{
-                                            $t('users.modal.email') }}</label>
+                                                $t('users.modal.email') }}</label>
                                         <input v-model="email" type="email"
                                             :placeholder="$t('users.modal.emailPlaceholder')" :class="[
                                                 'w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-50 border rounded-xl text-sm outline-none transition-all',
@@ -421,7 +428,7 @@
                                             ]" />
                                         <span v-if="emailError"
                                             class="text-[10px] sm:text-xs font-semibold text-red-500 block mt-1">{{
-                                            emailError
+                                                emailError
                                             }}</span>
                                     </div>
                                 </div>
@@ -430,7 +437,7 @@
                                     <div class="space-y-1.5 sm:space-y-2">
                                         <label
                                             class="text-[11px] sm:text-sm font-black uppercase tracking-widest text-gray-700">{{
-                                            $t('users.modal.nationalId') }}</label>
+                                                $t('users.modal.nationalId') }}</label>
                                         <input v-model="nationalId" type="text"
                                             :placeholder="$t('users.modal.nationalIdPlaceholder')" :class="[
                                                 'w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-50 border rounded-xl text-sm outline-none transition-all',
@@ -438,12 +445,12 @@
                                             ]" />
                                         <span v-if="nationalIdError"
                                             class="text-[10px] sm:text-xs font-semibold text-red-500 block mt-1">{{
-                                            nationalIdError }}</span>
+                                                nationalIdError }}</span>
                                     </div>
                                     <div class="space-y-1.5 sm:space-y-2">
                                         <label
                                             class="text-[11px] sm:text-sm font-black uppercase tracking-widest text-gray-700">{{
-                                            $t('users.modal.phone') }}</label>
+                                                $t('users.modal.phone') }}</label>
                                         <input v-model="phoneNumber" type="text"
                                             :placeholder="$t('users.modal.phonePlaceholder')" :class="[
                                                 'w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-50 border rounded-xl text-sm outline-none transition-all',
@@ -451,14 +458,14 @@
                                             ]" />
                                         <span v-if="phoneNumberError"
                                             class="text-[10px] sm:text-xs font-semibold text-red-500 block mt-1">{{
-                                            phoneNumberError }}</span>
+                                                phoneNumberError }}</span>
                                     </div>
                                 </div>
 
                                 <div class="space-y-1.5 sm:space-y-2">
                                     <label
                                         class="text-[11px] sm:text-sm font-black uppercase tracking-widest text-gray-700">{{
-                                        $t('users.modal.address') }}</label>
+                                            $t('users.modal.address') }}</label>
                                     <input v-model="address" type="text"
                                         :placeholder="$t('users.modal.addressPlaceholder')" :class="[
                                             'w-full px-3 sm:px-4 py-2.5 sm:py-3 bg-gray-50 border rounded-xl text-sm outline-none transition-all',
@@ -466,7 +473,7 @@
                                         ]" />
                                     <span v-if="addressError"
                                         class="text-[10px] sm:text-xs font-semibold text-red-500 block mt-1">{{
-                                        addressError
+                                            addressError
                                         }}</span>
                                 </div>
 
@@ -485,7 +492,7 @@
                                             {{ $t('users.modal.systemAccess') }}</h4>
                                         <p class="text-[11px] sm:text-xs font-medium text-emerald-700 leading-relaxed">
                                             {{
-                                            $t('users.modal.systemAccessDesc') }}</p>
+                                                $t('users.modal.systemAccessDesc') }}</p>
                                     </div>
                                 </div>
 
@@ -522,375 +529,32 @@
 </template>
 
 <script setup lang="ts">
-import jsPDF from 'jspdf'
-import autoTable from 'jspdf-autotable'
-
 definePageMeta({
-    ssr: false
+  ssr: false
 })
+import { useUserManagement } from './composables/useUserManagement'
 
-const { t, locale } = useI18n()
-const { getUsers } = useAdminUsers()
-const { createManager } = useAdminManager()
-const { getCreateManagerSchema } = useValidation()
-
-// Reactive schema wrapper
-const schema = computed(() => getCreateManagerSchema())
-
-const { handleSubmit, resetForm } = useForm({
-    validationSchema: schema
-})
-
-const { value: fullName, errorMessage: fullNameError } = useField<string>('fullName')
-const { value: email, errorMessage: emailError } = useField<string>('email')
-const { value: nationalId, errorMessage: nationalIdError } = useField<string>('nationalId')
-const { value: phoneNumber, errorMessage: phoneNumberError } = useField<string>('phoneNumber')
-const { value: address, errorMessage: addressError } = useField<string>('address')
-
-const isLoading = ref(false)
-const generalError = ref('')
-
-const submitForm = handleSubmit(async (values) => {
-    if (isLoading.value) return
-    isLoading.value = true
-    generalError.value = ''
-
-    const payload = {
-        fullName: values.fullName,
-        email: values.email,
-        nationalId: values.nationalId,
-        phoneNumber: values.phoneNumber,
-        address: values.address,
-    }
-
-    const res = await createManager(payload)
-
-    if (res.success) {
-        isAddManagerOpen.value = false
-        resetForm()
-        selectedFilters.value = 'Manager'
-        currentPage.value = 1
-        await fetchUsers()
-    } else {
-        generalError.value = res.message || t('users.modal.failError')
-    }
-
-    isLoading.value = false
-})
-
-const isAddManagerOpen = ref(false)
-const selectedFilters = ref('')
-const isExportDropdownOpen = ref(false)
-
-// --- Search State & Logic ---
-const searchQuery = ref('')
-const isSearchDropdownOpen = ref(false)
-const allUsersList = ref<any[]>([])
-
-// Compute dropdown suggestions based on user input
-const searchSuggestions = computed(() => {
-    // Return the first 5 users if the search box is empty
-    if (!searchQuery.value) {
-        return allUsersList.value.slice(0, 5).map((u: any) => ({
-            ...u,
-            name: u.fullName
-        }))
-    }
-
-    const query = searchQuery.value.toLowerCase()
-
-    return allUsersList.value.filter((user: any) => {
-        const matchName = user.fullName?.toLowerCase().includes(query)
-        const matchEmail = user.email?.toLowerCase().includes(query)
-
-        return matchName || matchEmail
-    })
-        .map((u: any) => ({
-            ...u,
-            name: u.fullName
-        }))
-        .slice(0, 10) // Limit to 10 suggestions
-})
-
-// Fetch a large list of users specifically for the local search dropdown
-const fetchSearchSuggestions = async () => {
-    const response = await getUsers({ page: 1, pageSize: 1000 })
-
-    if (response.success && response.users) {
-        allUsersList.value = response.users
-    }
-}
-
-const handleSearchInput = () => {
-    isSearchDropdownOpen.value = true
-}
-
-const selectSearch = (query: string) => {
-    searchQuery.value = query
-    isSearchDropdownOpen.value = false
-    currentPage.value = 1
-    fetchUsers()
-}
-
-const clearSearch = () => {
-    searchQuery.value = ''
-    isSearchDropdownOpen.value = false
-    currentPage.value = 1
-    fetchUsers()
-}
-// ----------------------------
-
-const filterSections = computed(() => [
-    {
-        title: t('users.filterSections.role'),
-        options: [
-            { label: t('users.filterOptions.citizens'), value: 'Citizen' },
-            { label: t('users.filterOptions.workers'), value: 'Worker' },
-            { label: t('users.filterOptions.managers'), value: 'Manager' }
-        ]
-    },
-])
-
-const isSidebarOpen = ref(false)
-
-onMounted(() => {
-  const checkScreenSize = () => {
-    isSidebarOpen.value = window.innerWidth >= 768;
-  };
-  checkScreenSize();
-  window.addEventListener('resize', checkScreenSize);
-  onUnmounted(() => {
-    window.removeEventListener('resize', checkScreenSize);
-  });
-});
-
-const users = ref<any[]>([])
-const loading = ref(false)
-
-// Pagination
-const currentPage = ref(1)
-const pageSize = ref(5)
-const totalPages = ref(0)
-const totalCount = ref(0)
-
-onMounted(() => {
-    fetchUsers()
-    fetchSearchSuggestions() // Load search data on mount
-})
-
-const formatRelativeTime = (dateString: string | null) => {
-    if (!dateString) return t('users.noActivity') || 'No activity';
-
-    // FIX: Force the browser to recognize the incoming time as Greenwich (UTC)
-    // by appending 'Z' if it doesn't already have it.
-    const utcDateString = dateString.endsWith('Z') ? dateString : `${dateString}Z`;
-
-    const date = new Date(utcDateString);
-    const now = new Date();
-
-    // Get the difference in seconds. Past dates will be negative.
-    const diffInSeconds = Math.round((date.getTime() - now.getTime()) / 1000);
-
-    // Initialize native formatter with current locale ('en' or 'ar')
-    const rtf = new Intl.RelativeTimeFormat(locale.value, { numeric: 'auto' });
-
-    const absDiff = Math.abs(diffInSeconds);
-
-    if (absDiff < 60) {
-        return rtf.format(diffInSeconds, 'second');
-    } else if (absDiff < 3600) {
-        return rtf.format(Math.round(diffInSeconds / 60), 'minute');
-    } else if (absDiff < 86400) {
-        return rtf.format(Math.round(diffInSeconds / 3600), 'hour');
-    } else if (absDiff < 2592000) { // roughly 30 days
-        return rtf.format(Math.round(diffInSeconds / 86400), 'day');
-    } else if (absDiff < 31536000) { // roughly 365 days
-        return rtf.format(Math.round(diffInSeconds / 2592000), 'month');
-    } else {
-        return rtf.format(Math.round(diffInSeconds / 31536000), 'year');
-    }
-};
-
-// 1. Add the new state variable (null means "don't filter by verification")
-const selectedVerification = ref<boolean | null>(null)
-
-const selectedStatus = ref<any>(null)
-
-// 2. Add selectedStatus to your watch array!
-watch([selectedFilters, selectedVerification, selectedStatus], () => {
-    currentPage.value = 1
-    fetchUsers()
-})
-
-const clearAllFilters = () => {
-    selectedFilters.value = '';
-    selectedVerification.value = null;
-    selectedStatus.value = null; // Add this line!
-    searchQuery.value = '';
-
-    currentPage.value = 1;
-    fetchUsers();
-};
-
-const hasActiveFilters = computed(() => {
-    return selectedFilters.value !== '' ||
-        selectedVerification.value !== null ||
-        selectedStatus.value !== null || // Add this line!
-        searchQuery.value !== '';
-});
-
-const fetchUsers = async () => {
-    loading.value = true
-
-    // Pass the parameters to the API
-    const res = await getUsers({
-        role: selectedFilters.value.toLowerCase(),
-        searchQuery: searchQuery.value,
-        page: currentPage.value,
-        verified: selectedVerification.value !== null ? selectedVerification.value : undefined,
-        status: selectedStatus.value !== null ? selectedStatus.value : undefined,
-        pageSize: pageSize.value
-    })
-
-    if (res.success) {
-        totalPages.value = res.totalPages || 0
-        totalCount.value = res.totalCount || 0
-
-        users.value = res.users?.map((u: any) => ({
-            id: u.id,
-            name: u.fullName,
-            email: u.email,
-            avatar: u.profileImage || `/images/users.png`,
-            role: u.role,
-            roleColor: "bg-gray-100 text-gray-700",
-            roleIcon: false,
-            Area: u.address || "-",
-            dept: "-",
-            isVerified: u.verified,
-            isActive: u.isActive, // Make sure this is here for the table badge!
-            statusColor: u.verified
-                ? "border-emerald-200 text-emerald-700 bg-emerald-50"
-                : "border-yellow-200 text-yellow-700 bg-yellow-50",
-            lastActiveDate: formatRelativeTime(u.lastLogin)
-        }))
-    }
-
-    loading.value = false
-}
-
-const isExporting = ref(false)
-
-const exportToPDF = async (mode: 'all' | 'filtered') => {
-    isExportDropdownOpen.value = false
-    isExporting.value = true
-
-    try {
-        const roleToFetch = mode === 'all' ? '' : selectedFilters.value.toLowerCase()
-        const limit = mode === 'all' ? 100000 : (totalCount.value > 0 ? totalCount.value : 1000)
-
-        // UPDATED: Pass all the active filters to the API call if mode is 'filtered'
-        const res = await getUsers({
-            role: roleToFetch,
-            searchQuery: mode === 'all' ? '' : searchQuery.value,
-            verified: mode === 'all' ? undefined : (selectedVerification.value !== null ? selectedVerification.value : undefined),
-            status: mode === 'all' ? undefined : (selectedStatus.value !== null ? selectedStatus.value : undefined),
-            page: 1,
-            pageSize: limit
-        })
-
-        if (!res.success || !res.users) {
-            alert("Failed to fetch the complete user list for export.")
-            isExporting.value = false
-            return
-        }
-
-        const doc = new jsPDF()
-
-        doc.setFontSize(22)
-        doc.setTextColor(5, 150, 105)
-        doc.setFont("helvetica", "bold")
-        doc.text(t('CitiFix User Directory'), 14, 22)
-
-        doc.setFontSize(10)
-        doc.setTextColor(100, 100, 100)
-        doc.setFont("helvetica", "normal")
-        doc.text(`${t('Generated on:')} ${new Date().toLocaleDateString()}`, 14, 30)
-
-        doc.setFontSize(10)
-        doc.setTextColor(5, 150, 105)
-        let filterText = mode === 'all' ? t('Filter: All Users') : t(`Filter: ${selectedFilters.value}`)
-        if (searchQuery.value && mode !== 'all') {
-            filterText += ` | Search: "${searchQuery.value}"`
-        }
-        doc.text(filterText, 14, 35)
-
-        // UPDATED: Added 'Status' to match the new UI table
-        const tableColumns = ["Name", "Email", "Area", "Verification", "Status", "Role"]
-
-        const tableRows = res.users.map((u: any) => [
-            u.fullName,
-            u.email,
-            u.address || "-",
-            u.verified ? "Verified" : "Unverified",
-            u.isActive !== false ? "Active" : "Inactive", // Evaluates Active/Suspended
-            u.role
-        ])
-
-        autoTable(doc, {
-            head: [tableColumns],
-            body: tableRows,
-            startY: 42,
-            theme: 'grid',
-            // UPDATED: Adjusted column widths to accommodate the 6th column
-            columnStyles: {
-                0: { cellWidth: 40 }, // Name
-                1: { cellWidth: 50 }, // Email
-                2: { cellWidth: 30 }, // Area
-                3: { cellWidth: 25 }, // Verification
-                4: { cellWidth: 22 }, // Status
-                5: { cellWidth: 23 }, // Role
-            },
-            headStyles: {
-                fillColor: [5, 150, 105],
-                textColor: [255, 255, 255],
-                fontStyle: 'bold'
-            },
-            styles: {
-                fontSize: 7.5, // <--- DECREASED FONT SIZE (was 9)
-                cellPadding: 4, // <--- DECREASED PADDING TO MATCH SMALLER FONT (was 5)
-                textColor: [50, 50, 50]
-            },
-            alternateRowStyles: {
-                fillColor: [248, 250, 252]
-            },
-            didDrawPage: function (data) {
-                const pageStr = 'Page ' + (doc.internal as any).getNumberOfPages()
-                doc.setFontSize(8)
-                doc.setTextColor(150, 150, 150)
-                doc.text(pageStr, (data.settings.margin as any).left, doc.internal.pageSize.getHeight() - 10)
-            }
-        })
-
-        let finalY = (doc as any).lastAutoTable.finalY + 15
-
-        if (finalY > doc.internal.pageSize.getHeight() - 40) {
-            doc.addPage()
-        }
-
-        const filename = mode === 'all' ? 'citifix_all_users.pdf' : `citifix_${selectedFilters.value.toLowerCase()}.pdf`
-        doc.save(filename)
-
-    } catch (error) {
-        console.error('Failed to generate PDF', error)
-        alert('There was an error generating the PDF.')
-    } finally {
-        isExporting.value = false
-    }
-}
-
-const triggerSearch = () => {
-    isSearchDropdownOpen.value = false; // Hide the suggestions dropdown
-    currentPage.value = 1; // Always good to reset to page 1 when searching
-    fetchUsers(); // Fetch the main table data with the current searchQuery.value
-};
+const {
+  // Form variables
+  fullName, fullNameError, email, emailError, 
+  nationalId, nationalIdError, phoneNumber, phoneNumberError, 
+  address, addressError, submitForm, isLoading, generalError, 
+  isAddManagerOpen,
+  
+  // Table variables
+  users, loading, selectedFilters, selectedVerification, 
+  selectedStatus, isSidebarOpen, filterSections, hasActiveFilters, 
+  clearAllFilters, fetchUsers,
+  
+  // Search variables
+  searchQuery, isSearchDropdownOpen, searchSuggestions, 
+  handleSearchInput, selectSearch, clearSearch, triggerSearch,
+  
+  // Pagination variables
+  currentPage, totalPages, totalCount,
+  
+  // Export & Utility variables
+  isExportDropdownOpen, isExporting, exportToPDF, 
+  toArabicDigits
+} = useUserManagement()
 </script>

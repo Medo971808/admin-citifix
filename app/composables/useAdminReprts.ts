@@ -7,7 +7,6 @@ interface PaginatedReportsResponse {
 export const useAdminReports = () => {
   const accessToken = useState<string | null>("accessToken", () => null);
 
-  // جلب كوكي اللغة
   const langCookie = useCookie<string>("i18n_redirected");
 
   const { apiAdminReports } = useRuntimeConfig().public;

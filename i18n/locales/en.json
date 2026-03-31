@@ -253,6 +253,14 @@
         "consequence": "? This action cannot be undone and will remove all associated boundaries and assignments.",
         "confirm": "Yes, Delete",
         "deleting": "Deleting..."
+      },
+      "unassignManager": {
+        "title": "Remove Manager",
+        "message": "Are you sure you want to remove the currently assigned manager from {areaName}?"
+      },
+      "unassignDept": {
+        "title": "Remove Department",
+        "message": "Are you sure you want to unassign this department from {areaName}?"
       }
     },
     "map": {
