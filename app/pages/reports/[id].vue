@@ -6,6 +6,11 @@ const reportId = route.params.id as string;
 const report = ref<any>(null);
 const loading = ref(true);
 
+// Media Modal State
+const isMediaModalOpen = ref(false)
+const selectedMediaUrl = ref('')
+const selectedMediaType = ref<'image' | 'video'>('image')
+
 const fetchReportDetails = async () => {
     loading.value = true;
     const res = await getReportById(reportId);
@@ -23,14 +28,50 @@ onMounted(() => {
     fetchReportDetails();
 });
 
+// Helpers
 const formatDate = (dateString: string) => {
-    if (!dateString) return 'N/A';
-    return new Date(dateString).toLocaleString();
-};
+    if (!dateString) return 'N/A'
+    const safeDateString = dateString.endsWith('Z') ? dateString : `${dateString}Z`
+    return new Date(safeDateString).toLocaleString('en-US', {
+        month: 'short', day: 'numeric', year: 'numeric',
+        hour: 'numeric', minute: '2-digit', timeZone: 'africa/cairo',
+    })
+}
+
+const formatTime = (dateString: string) => {
+    if (!dateString) return ''
+    const safeDateString = dateString.endsWith('Z') ? dateString : `${dateString}Z`
+    return new Date(safeDateString).toLocaleTimeString('en-US', {
+        hour: 'numeric',
+        minute: '2-digit',
+        timeZone: 'africa/cairo',
+    })
+}
 
 const formatCoord = (num: number) => {
     return Math.round(num * 100000) / 100000;
 };
+
+const getInitials = (name: any) => {
+    if (!name) return 'U';
+    const parts = name.trim().split(' ');
+    if (parts.length >= 2) return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    return name[0].toUpperCase();
+}
+
+// Media Modal Handlers
+const openMediaModal = (url: string, type: 'image' | 'video') => {
+    selectedMediaUrl.value = url
+    selectedMediaType.value = type
+    isMediaModalOpen.value = true
+}
+
+const closeMediaModal = () => {
+    isMediaModalOpen.value = false
+    setTimeout(() => {
+        selectedMediaUrl.value = ''
+    }, 300)
+}
 
 // Compute status color
 const statusColorClass = computed(() => {
@@ -38,22 +79,22 @@ const statusColorClass = computed(() => {
     const status = report.value.status.toLowerCase();
     if (status === 'resolved') return 'bg-emerald-50 text-emerald-700 border-emerald-200';
     if (status === 'critical') return 'bg-red-50 text-red-700 border-red-200';
-    if (status === 'in progress') return 'bg-blue-50 text-blue-700 border-blue-200';
+    if (status === 'in progress' || status === 'assigned') return 'bg-blue-50 text-blue-700 border-blue-200';
     return 'bg-amber-50 text-amber-700 border-amber-200'; // Default/Pending
 });
 </script>
 
 <template>
-    <div class="min-h-screen bg-white p-6 lg:p-10 font-sans w-full">
+    <div class="min-h-screen bg-white p-6 lg:p-10 font-sans w-full pb-20">
 
         <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
             <div>
                 <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
                     <NuxtLink to="/">{{ $t('common.home') }}</NuxtLink>
                     <span class="mx-1">></span>
-                            <NuxtLink to="/reports">{{ $t('nav.reports') }}</NuxtLink>
-                            <span class="mx-1">></span>
-                                    <span class="text-emerald-600 pointer-events-none">{{ report?.title }}</span>
+                    <NuxtLink to="/reports">{{ $t('nav.reports') }}</NuxtLink>
+                    <span class="mx-1">></span>
+                    <span class="text-emerald-600 pointer-events-none">{{ report?.title || 'Loading...' }}</span>
                 </div>
                 <div class="flex items-center gap-3">
                     <button @click="$router.back()"
@@ -69,17 +110,6 @@ const statusColorClass = computed(() => {
                     </div>
                 </div>
             </div>
-
-            <!-- <div v-if="report" class="flex gap-3">
-                <button
-                    class="px-4 py-2.5 bg-white border border-gray-200 text-gray-700 rounded-xl text-sm font-bold hover:bg-gray-50 transition-colors flex items-center gap-2 shadow-sm">
-                    {{ $t('reports.details.actions.updateStatus') }}
-                </button>
-                <button @click="isDeleteModalOpen = true"
-                    class="px-4 py-2.5 bg-red-50 text-red-600 rounded-xl text-sm font-bold hover:bg-red-100 transition-colors flex items-center gap-2 shadow-sm">
-                    <v-icon icon="mdi-delete" size="small"></v-icon> {{ $t('reports.details.actions.deleteReport') }}
-                </button>
-            </div> -->
         </div>
 
         <div v-if="loading" class="grid grid-cols-1 lg:grid-cols-3 gap-8">
@@ -126,31 +156,105 @@ const statusColorClass = computed(() => {
                         <h3 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">{{
                             $t('reports.details.description') }}</h3>
                         <p dir="auto"
-                            class="text-slate-700 text-lg leading-relaxed bg-slate-50 p-6 rounded-2xl border border-slate-100">
-                            {{ report.description }}
+                            class="text-slate-700 text-lg leading-relaxed bg-slate-50 p-6 rounded-2xl border border-slate-100 whitespace-pre-wrap">
+                            {{ report.description || 'No description provided.' }}
                         </p>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm">
+                <div v-if="(report.imagesUrls?.length > 0 || report.videosUrls?.length > 0)"
+                    class="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm">
                     <h3 class="text-lg font-bold text-slate-900 mb-6 flex items-center gap-2">
                         📸 {{ $t('reports.details.images') }}
-                        <span class="text-xs font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">{{
-                            report.imagesUrls?.length || 0 }}</span>
+                        <span class="text-xs font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">
+                            {{ (report.imagesUrls?.length || 0) + (report.videosUrls?.length || 0) }}
+                        </span>
                     </h3>
 
-                    <div v-if="!report.imagesUrls || report.imagesUrls.length === 0"
-                        class="flex flex-col items-center justify-center py-12 bg-slate-50 rounded-2xl border border-dashed border-slate-200">
-                        <span class="text-3xl opacity-50 mb-2">📷</span>
-                        <p class="text-sm text-slate-500 font-medium">{{ $t('reports.details.noImages') }}</p>
+                    <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                        <div v-for="(img, idx) in report.imagesUrls" :key="'img-' + idx"
+                            class="aspect-square rounded-2xl overflow-hidden border border-gray-200 shadow-sm group cursor-pointer"
+                            @click="openMediaModal(img, 'image')">
+                            <img :src="img"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                        </div>
+
+                        <div v-for="(vid, idx) in report.videosUrls" :key="'vid-' + idx"
+                            class="relative aspect-square rounded-2xl overflow-hidden bg-slate-900 border border-gray-200 shadow-sm group cursor-pointer"
+                            @click="openMediaModal(vid, 'video')">
+                            <video :src="vid"
+                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80"
+                                muted playsinline preload="metadata"></video>
+                            <div
+                                class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/40 transition-colors">
+                                <div
+                                    class="w-12 h-12 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform">
+                                    <svg class="w-6 h-6 text-slate-800 ml-1" fill="currentColor" viewBox="0 0 20 20">
+                                        <path d="M4 4l12 6-12 6V4z"></path>
+                                    </svg>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div
+                    class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden flex flex-col h-[500px]">
+                    <div class="px-8 py-5 border-b border-gray-100 bg-slate-50 flex items-center justify-between">
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">💬 Discussion Log</h3>
+                        <span
+                            class="text-xs font-bold text-slate-500 uppercase tracking-wide bg-slate-200 px-3 py-1 rounded-full">
+                            {{ report?.comments?.length || 0 }} Messages
+                        </span>
                     </div>
 
-                    <div v-else class="grid grid-cols-2 md:grid-cols-3 gap-4">
-                        <div v-for="(img, idx) in report.imagesUrls" :key="idx"
-                            class="aspect-square rounded-2xl overflow-hidden border border-gray-200 shadow-sm group">
-                            <img :src="img"
-                                class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 cursor-pointer" />
+                    <div class="flex-1 overflow-y-auto p-8 bg-slate-50/50 space-y-6">
+                        <div v-if="!report?.comments || report.comments.length === 0"
+                            class="h-full flex flex-col items-center justify-center text-center text-slate-400">
+                            <svg class="w-10 h-10 mb-3 opacity-50" fill="none" stroke="currentColor"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"
+                                    d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z">
+                                </path>
+                            </svg>
+                            <p class="text-sm font-medium">No discussion yet.</p>
+                            <p class="text-xs mt-1">Comments between the worker and citizen will appear here.</p>
                         </div>
+
+                        <template v-else>
+                            <div v-for="(comment, index) in report.comments" :key="comment.id || index" :class="[
+                                'flex gap-3 max-w-[85%]',
+                                comment.userRole === 'Worker' ? 'self-end flex-row-reverse ml-auto' : 'self-start mr-auto'
+                            ]">
+                                <div :class="[
+                                    'w-10 h-10 rounded-full flex items-center justify-center font-bold text-xs shrink-0 border shadow-sm overflow-hidden',
+                                    comment.userRole === 'Worker' ? 'bg-emerald-100 text-emerald-700 border-emerald-200' : 'bg-white text-slate-600 border-gray-200'
+                                ]">
+                                    <img v-if="comment.userProfileImageUrl" :src="comment.userProfileImageUrl"
+                                        class="w-full h-full object-cover" />
+                                    <span v-else>{{ getInitials(comment.userName || comment.userRole) }}</span>
+                                </div>
+
+                                <div class="flex flex-col">
+                                    <div class="flex items-baseline gap-2 mb-1"
+                                        :class="comment.userRole === 'Worker' ? 'justify-end' : ''">
+                                        <span class="text-xs font-bold text-slate-700">
+                                            {{ comment.userName || comment.userRole }}
+                                        </span>
+                                        <span class="text-[10px] font-medium text-slate-400 uppercase tracking-wider">
+                                            {{ formatTime(comment.createdAt) }}
+                                        </span>
+                                    </div>
+
+                                    <div :class="[
+                                        'px-5 py-3 text-sm shadow-sm',
+                                        comment.userRole === 'Worker' ? 'bg-emerald-600 text-white rounded-2xl rounded-tr-sm' : 'bg-white border border-gray-100 text-slate-700 rounded-2xl rounded-tl-sm'
+                                    ]">
+                                        {{ comment.content }}
+                                    </div>
+                                </div>
+                            </div>
+                        </template>
                     </div>
                 </div>
 
@@ -160,12 +264,14 @@ const statusColorClass = computed(() => {
                     </h3>
                     <div
                         class="h-[300px] w-full rounded-2xl overflow-hidden border border-gray-200 bg-slate-100 relative z-0">
-                        <LMap style="height: 100%; width: 100%" :zoom="14" :center="[report.latitude, report.longitude]"
-                            :use-global-leaflet="false">
-                            <LTileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" layer-type="base"
-                                name="OpenStreetMap" />
-                            <LMarker :lat-lng="[report.latitude, report.longitude]"></LMarker>
-                        </LMap>
+                        <ClientOnly>
+                            <LMap style="height: 100%; width: 100%" :zoom="14"
+                                :center="[report.latitude, report.longitude]" :use-global-leaflet="false">
+                                <LTileLayer url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" layer-type="base"
+                                    name="OpenStreetMap" />
+                                <LMarker :lat-lng="[report.latitude, report.longitude]"></LMarker>
+                            </LMap>
+                        </ClientOnly>
                     </div>
                 </div>
             </div>
@@ -195,36 +301,61 @@ const statusColorClass = computed(() => {
 
                 <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm">
                     <h3 class="font-bold text-slate-900 mb-4 pb-4 border-b border-slate-100">{{
-                        $t('reports.details.reporter') }}</h3>
-                    <div class="flex items-center gap-4 mb-4">
+                        $t('reports.details.reporter') }}
+                    </h3>
+                    <div class="flex items-center gap-4">
                         <div
                             class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl font-bold shrink-0">
                             👤
                         </div>
-                        <NuxtLink :to="`/user_management/${report.userId}`">
+                        <NuxtLink v-if="report.citizenName" :to="`/user_management/${report.citizenUserId}`"
+                            class="hover:opacity-80 transition-opacity">
                             <p dir="auto" class="text-sm font-bold text-slate-900">{{ report.citizenName }}</p>
                             <p class="text-xs text-slate-500">{{ $t('reports.details.citizenId') }}: #{{
-                                report.citizenId }}</p>
+                                report.citizenUserId?.substring(0,8) || 'N/A' }}</p>
                         </NuxtLink>
+                        <div v-else>
+                            <p dir="auto" class="text-sm font-bold text-slate-900">Anonymous User</p>
+                            <p class="text-xs text-slate-500">Identity Protected</p>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm">
+                    <h3 class="font-bold text-slate-900 mb-4 pb-4 border-b border-slate-100">Assigned Worker</h3>
+                    <div v-if="report.workerId" class="flex items-center gap-4">
+                        <div
+                            class="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold shrink-0 border border-blue-200">
+                            {{ getInitials(report.workerName) }}
+                        </div>
+                        <NuxtLink :to="`/user_management/${report.workerId}`"
+                            class="hover:opacity-80 transition-opacity">
+                            <p dir="auto" class="text-sm font-bold text-slate-900">{{ report.workerName }}</p>
+                            <p class="text-xs text-blue-600 font-medium">Currently Assigned</p>
+                        </NuxtLink>
+                    </div>
+                    <div v-else class="text-center py-4 bg-slate-50 rounded-xl border border-dashed border-gray-300">
+                        <p class="text-sm text-slate-500 font-medium">No worker assigned</p>
                     </div>
                 </div>
 
                 <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm">
                     <h3 class="font-bold text-slate-900 mb-4 pb-4 border-b border-slate-100">{{
-                        $t('reports.details.location') }}</h3>
+                        $t('reports.details.location') }}
+                    </h3>
                     <div class="space-y-4">
-                        <NuxtLink v-if="report.areaName" :to="`/areas/${report.areaId}`">
+                        <div>
                             <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">{{
                                 $t('nav.areas') }}</p>
                             <p dir="auto"
                                 class="text-sm font-bold text-slate-700 bg-slate-50 px-3 py-2 rounded-lg border border-slate-100 inline-block">
-                                {{ report.areaName }}
+                                {{ report.areaName || 'N/A' }}
                             </p>
-                        </NuxtLink>
+                        </div>
                         <div>
                             <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">{{
                                 $t('reports.details.address') }}</p>
-                            <p dir="auto" class="text-sm font-medium text-slate-700">{{ report.location }}</p>
+                            <p dir="auto" class="text-sm font-medium text-slate-700">{{ report.location || 'N/A' }}</p>
                         </div>
                         <div>
                             <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">{{
@@ -240,42 +371,26 @@ const statusColorClass = computed(() => {
             </div>
         </div>
 
-        <!-- <Teleport to="body">
-            <Transition enter-active-class="transition duration-300 ease-out" enter-from-class="opacity-0 translate-y-4"
-                enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-200 ease-in"
-                leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-4">
+        <Teleport to="body">
+            <div v-if="isMediaModalOpen" class="fixed inset-0 z-[300] flex items-center justify-center p-4">
+                <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-md" @click="closeMediaModal"></div>
 
-                <div v-if="isDeleteModalOpen" @click.self="isDeleteModalOpen = false"
-                    class="fixed inset-0 z-[100] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
-                    <div
-                        class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100 text-center p-8">
-                        <div
-                            class="w-20 h-20 bg-red-50 text-red-500 rounded-full flex items-center justify-center text-4xl mx-auto mb-6 border-8 border-red-50/50">
-                            ⚠️
-                        </div>
-                        <h3 class="text-2xl font-bold text-slate-800 mb-2">{{ $t('reports.details.deleteModal.title') }}
-                        </h3>
-                        <p class="text-sm text-gray-500 leading-relaxed mb-8">
-                            {{ $t('reports.details.deleteModal.warning') }} <strong class="text-slate-700">#{{ reportId
-                                }}</strong>{{ $t('reports.details.deleteModal.consequence') }}
-                        </p>
-                        <div class="flex items-center gap-3 w-full">
-                            <button @click="isDeleteModalOpen = false" :disabled="isDeleting"
-                                class="flex-1 py-3 rounded-xl font-bold text-gray-500 bg-gray-50 hover:bg-gray-100 hover:text-slate-700 transition-colors disabled:opacity-50">
-                                {{ $t('common.cancel') }}
-                            </button>
-                            <button @click="executeDelete" :disabled="isDeleting"
-                                class="flex-1 py-3 rounded-xl font-bold text-white bg-red-500 hover:bg-red-600 shadow-lg shadow-red-500/30 transition-all active:scale-95 disabled:opacity-70 flex items-center justify-center gap-2">
-                                <span v-if="isDeleting"
-                                    class="w-4 h-4 border-2 border-red-200 border-t-white rounded-full animate-spin"></span>
-                                {{ isDeleting ? $t('reports.details.deleteModal.deleting') :
-                                    $t('reports.details.deleteModal.confirm') }}
-                            </button>
-                        </div>
-                    </div>
+                <div class="relative w-full max-w-5xl max-h-[90vh] flex flex-col items-center justify-center">
+                    <button @click="closeMediaModal"
+                        class="absolute -top-12 right-0 text-white/70 hover:text-white transition-colors bg-white/10 hover:bg-white/20 p-2 rounded-full backdrop-blur-md">
+                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M6 18L18 6M6 6l12 12">
+                            </path>
+                        </svg>
+                    </button>
+
+                    <img v-if="selectedMediaType === 'image'" :src="selectedMediaUrl"
+                        class="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl" />
+                    <video v-else-if="selectedMediaType === 'video'" :src="selectedMediaUrl" controls autoplay
+                        class="max-w-full max-h-[85vh] w-full rounded-lg shadow-2xl bg-black"></video>
                 </div>
-            </Transition>
-        </Teleport> -->
-
+            </div>
+        </Teleport>
     </div>
 </template>

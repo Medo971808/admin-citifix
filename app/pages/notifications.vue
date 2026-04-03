@@ -75,36 +75,39 @@
                         </div>
 
                         <div class="flex-1 min-w-0">
-                            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-1 sm:gap-4 mb-1">
-                                <h4 class="text-base font-bold truncate"
-                                    :class="!notification.isRead ? 'text-[#1b4332]' : 'text-[#344e41]'">
-                                    {{ notification.title || $t('notifications.systemNotification') }}
-                                </h4>
-                                <span
-                                    class="text-xs font-semibold text-[#74c69d] whitespace-nowrap flex items-center gap-1">
-                                    <v-icon size="x-small">mdi-clock-outline</v-icon>
-                                    {{ formatTimeAgo(notification.createdAt) }}
-                                </span>
-                            </div>
+                            <h4 class="text-base font-bold truncate mb-1"
+                                :class="!notification.isRead ? 'text-[#1b4332]' : 'text-[#344e41]'">
+                                {{ notification.title || $t('notifications.systemNotification') }}
+                            </h4>
                             <p v-if="notification.message"
                                 class="text-sm text-[#52796f] leading-relaxed line-clamp-2 pr-8 rtl:pr-0 rtl:pl-8 sm:pr-0 sm:rtl:pl-0">
                                 {{ notification.message }}
                             </p>
                         </div>
 
-                        <div
-                            class="flex sm:flex-col items-center sm:justify-center gap-2 mt-4 sm:mt-0 sm:opacity-0 group-hover:opacity-100 transition-opacity duration-200">
-                            <button v-if="!notification.isRead" @click="handleMarkAsRead(notification.id)"
-                                class="flex-1 sm:flex-none p-2 flex items-center justify-center text-[#2d6a4f] bg-[#edf7f1] hover:bg-[#d8f3dc] rounded-lg transition-colors tooltip"
-                                :title="$t('notifications.markAsRead')">
-                                <v-icon size="small">mdi-check-all</v-icon>
-                            </button>
+                        <div class="flex flex-col sm:items-end justify-between shrink-0 mt-3 sm:mt-0 gap-3 sm:gap-0">
 
-                            <button @click="handleDelete(notification.id)"
-                                class="flex-1 sm:flex-none p-2 flex items-center justify-center text-red-500 bg-red-50 hover:bg-red-100 hover:text-red-700 rounded-lg transition-colors tooltip"
-                                :title="$t('notifications.delete')">
-                                <v-icon size="small">mdi-trash-can-outline</v-icon>
-                            </button>
+                            <span
+                                class="text-xs font-semibold text-[#74c69d] whitespace-nowrap flex items-center gap-1 mb-1">
+                                <v-icon size="x-small">mdi-clock-outline</v-icon>
+                                {{ formatTimeAgo(notification.createdAt) }}
+                            </span>
+
+                            <div
+                                class="flex items-center sm:justify-center gap-2 sm:opacity-0 group-hover:opacity-100 transition-opacity duration-200">
+                                <button v-if="!notification.isRead" @click="handleMarkAsRead(notification.id)"
+                                    class="flex-1 sm:flex-none p-2 flex items-center justify-center text-[#2d6a4f] bg-[#edf7f1] hover:bg-[#d8f3dc] rounded-lg transition-colors tooltip"
+                                    :title="$t('notifications.markAsRead')">
+                                    <v-icon size="small">mdi-check-all</v-icon>
+                                </button>
+
+                                <button @click="handleDelete(notification.id)"
+                                    class="flex-1 sm:flex-none p-2 flex items-center justify-center text-red-500 bg-red-50 hover:bg-red-100 hover:text-red-700 rounded-lg transition-colors tooltip"
+                                    :title="$t('notifications.delete')">
+                                    <v-icon size="small">mdi-trash-can-outline</v-icon>
+                                </button>
+                            </div>
+
                         </div>
                     </div>
                 </div>
@@ -147,11 +150,11 @@
 
 <script setup lang="ts">
 const { t, locale } = useI18n()
-const { 
-    getNotifications, 
-    markAsRead, 
-    markAllAsRead, 
-    clearAllNotifications, 
+const {
+    getNotifications,
+    markAsRead,
+    markAllAsRead,
+    clearAllNotifications,
     deleteNotification,
     unreadCount
 } = useNotifications()
@@ -186,12 +189,12 @@ const handleMarkAsRead = async (id: number | string) => {
 const handleMarkAllAsRead = async () => {
     const unreadItems = notifications.value.filter(n => !n.isRead)
     if (!unreadItems.length) return
-    
+
     unreadItems.forEach(n => n.isRead = true)
-    
+
     const previousCount = unreadCount.value
-    unreadCount.value = 0 
-    
+    unreadCount.value = 0
+
     const { success } = await markAllAsRead()
     if (!success) {
         unreadItems.forEach(n => n.isRead = false)
