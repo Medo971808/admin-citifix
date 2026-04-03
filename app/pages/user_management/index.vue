@@ -356,15 +356,8 @@
                         </table>
                     </div>
 
-                    <v-pagination v-model="currentPage" :length="totalPages" @update:modelValue="fetchUsers"
-                        active-color="primary" density="comfortable">
-                        <template v-slot:item="{ page, isActive, props }">
-                            <v-btn v-bind="props" icon :color="isActive ? 'primary' : undefined"
-                                :variant="isActive ? 'flat' : 'text'">
-                                {{ toArabicDigits(page) }}
-                            </v-btn>
-                        </template>
-                    </v-pagination>
+                    <v-pagination v-if="totalPages > 0" v-model="currentPage" :length="totalPages"
+                        @update:modelValue="fetchUsers" active-color="primary" density="comfortable"></v-pagination>
 
                 </div>
             </main>
@@ -530,31 +523,30 @@
 
 <script setup lang="ts">
 definePageMeta({
-  ssr: false
+    ssr: false
 })
 import { useUserManagement } from './composables/useUserManagement'
 
 const {
-  // Form variables
-  fullName, fullNameError, email, emailError, 
-  nationalId, nationalIdError, phoneNumber, phoneNumberError, 
-  address, addressError, submitForm, isLoading, generalError, 
-  isAddManagerOpen,
-  
-  // Table variables
-  users, loading, selectedFilters, selectedVerification, 
-  selectedStatus, isSidebarOpen, filterSections, hasActiveFilters, 
-  clearAllFilters, fetchUsers,
-  
-  // Search variables
-  searchQuery, isSearchDropdownOpen, searchSuggestions, 
-  handleSearchInput, selectSearch, clearSearch, triggerSearch,
-  
-  // Pagination variables
-  currentPage, totalPages, totalCount,
-  
-  // Export & Utility variables
-  isExportDropdownOpen, isExporting, exportToPDF, 
-  toArabicDigits
+    // Form variables
+    fullName, fullNameError, email, emailError,
+    nationalId, nationalIdError, phoneNumber, phoneNumberError,
+    address, addressError, submitForm, isLoading, generalError,
+    isAddManagerOpen,
+
+    // Table variables
+    users, loading, selectedFilters, selectedVerification,
+    selectedStatus, isSidebarOpen, filterSections, hasActiveFilters,
+    clearAllFilters, fetchUsers,
+
+    // Search variables
+    searchQuery, isSearchDropdownOpen, searchSuggestions,
+    handleSearchInput, selectSearch, clearSearch, triggerSearch,
+
+    // Pagination variables
+    currentPage, totalPages, totalCount,
+
+    // Export & Utility variables
+    isExportDropdownOpen, isExporting, exportToPDF
 } = useUserManagement()
 </script>

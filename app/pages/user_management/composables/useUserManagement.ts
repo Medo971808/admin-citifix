@@ -356,10 +356,6 @@ export const useUserManagement = () => {
     }
   };
 
-  const toArabicDigits = (str: string) => {
-    return String(str).replace(/\d/g, (d) => "٠١٢٣٤٥٦٧٨٩"[d]);
-  };
-
   // --- Watchers & Lifecycle Hooks ---
   watch([selectedFilters, selectedVerification, selectedStatus], () => {
     currentPage.value = 1;
@@ -433,6 +429,5 @@ export const useUserManagement = () => {
     isExporting,
     exportToPDF,
     formatRelativeTime,
-    toArabicDigits,
   };
 };
