@@ -312,7 +312,7 @@ const statusColorClass = computed(() => {
                             class="hover:opacity-80 transition-opacity">
                             <p dir="auto" class="text-sm font-bold text-slate-900">{{ report.citizenName }}</p>
                             <p class="text-xs text-slate-500">{{ $t('reports.details.citizenId') }}: #{{
-                                report.citizenUserId?.substring(0,8) || 'N/A' }}</p>
+                                report.citizenId || 'N/A' }}</p>
                         </NuxtLink>
                         <div v-else>
                             <p dir="auto" class="text-sm font-bold text-slate-900">Anonymous User</p>
