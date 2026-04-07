@@ -6,11 +6,6 @@ const reportId = route.params.id as string;
 const report = ref<any>(null);
 const loading = ref(true);
 
-// Media Modal State
-const isMediaModalOpen = ref(false)
-const selectedMediaUrl = ref('')
-const selectedMediaType = ref<'image' | 'video'>('image')
-
 const fetchReportDetails = async () => {
     loading.value = true;
     const res = await getReportById(reportId);
@@ -59,20 +54,6 @@ const getInitials = (name: any) => {
     return name[0].toUpperCase();
 }
 
-// Media Modal Handlers
-const openMediaModal = (url: string, type: 'image' | 'video') => {
-    selectedMediaUrl.value = url
-    selectedMediaType.value = type
-    isMediaModalOpen.value = true
-}
-
-const closeMediaModal = () => {
-    isMediaModalOpen.value = false
-    setTimeout(() => {
-        selectedMediaUrl.value = ''
-    }, 300)
-}
-
 // Compute status color
 const statusColorClass = computed(() => {
     if (!report.value) return 'bg-gray-100 text-gray-700 border-gray-200';
@@ -82,6 +63,40 @@ const statusColorClass = computed(() => {
     if (status === 'in progress' || status === 'assigned') return 'bg-blue-50 text-blue-700 border-blue-200';
     return 'bg-amber-50 text-amber-700 border-amber-200'; // Default/Pending
 });
+
+const isMediaModalOpen = ref(false)
+const currentIndex = ref(0)
+const slideDirection = ref('slide-left') // Tracks animation direction
+
+const allMedia = computed(() => {
+    if (!report.value) return [];
+    const images = (report.value.imagesUrls || []).map((url: string) => ({ url, type: 'image' }));
+    const videos = (report.value.videosUrls || []).map((url: string) => ({ url, type: 'video' }));
+    return [...images, ...videos];
+});
+
+const openMediaModal = (url: string) => {
+    const index = allMedia.value.findIndex(m => m.url === url);
+    currentIndex.value = index !== -1 ? index : 0;
+    slideDirection.value = 'slide-left'; // Default reset
+    isMediaModalOpen.value = true;
+}
+
+const closeMediaModal = () => {
+    isMediaModalOpen.value = false;
+}
+
+const nextMedia = () => {
+    if (allMedia.value.length === 0) return;
+    slideDirection.value = 'slide-left';
+    currentIndex.value = (currentIndex.value + 1) % allMedia.value.length;
+}
+
+const prevMedia = () => {
+    if (allMedia.value.length === 0) return;
+    slideDirection.value = 'slide-right';
+    currentIndex.value = (currentIndex.value - 1 + allMedia.value.length) % allMedia.value.length;
+}
 </script>
 
 <template>
@@ -174,14 +189,14 @@ const statusColorClass = computed(() => {
                     <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
                         <div v-for="(img, idx) in report.imagesUrls" :key="'img-' + idx"
                             class="aspect-square rounded-2xl overflow-hidden border border-gray-200 shadow-sm group cursor-pointer"
-                            @click="openMediaModal(img, 'image')">
+                            @click="openMediaModal(img)">
                             <img :src="img"
                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                         </div>
 
                         <div v-for="(vid, idx) in report.videosUrls" :key="'vid-' + idx"
                             class="relative aspect-square rounded-2xl overflow-hidden bg-slate-900 border border-gray-200 shadow-sm group cursor-pointer"
-                            @click="openMediaModal(vid, 'video')">
+                            @click="openMediaModal(vid)">
                             <video :src="vid"
                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80"
                                 muted playsinline preload="metadata"></video>
@@ -372,25 +387,111 @@ const statusColorClass = computed(() => {
         </div>
 
         <Teleport to="body">
-            <div v-if="isMediaModalOpen" class="fixed inset-0 z-[300] flex items-center justify-center p-4">
-                <div class="absolute inset-0 bg-slate-900/60 backdrop-blur-md" @click="closeMediaModal"></div>
+            <Transition name="modal-fade">
+                <div v-if="isMediaModalOpen"
+                    class="fixed inset-0 z-[300] flex items-center justify-center p-4 sm:p-8 overflow-hidden">
 
-                <div class="relative w-full max-w-5xl max-h-[90vh] flex flex-col items-center justify-center">
+                    <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-2xl transition-opacity duration-300"
+                        @click="closeMediaModal"></div>
+
                     <button @click="closeMediaModal"
-                        class="absolute -top-12 right-0 text-white/70 hover:text-white transition-colors bg-white/10 hover:bg-white/20 p-2 rounded-full backdrop-blur-md">
-                        <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
-                                d="M6 18L18 6M6 6l12 12">
-                            </path>
+                        class="absolute top-6 right-6 lg:top-8 lg:right-10 z-[320] group w-12 h-12 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/20 border border-white/10 backdrop-blur-xl text-white/60 hover:text-white transition-all duration-300 hover:scale-110 hover:rotate-90 active:scale-90 shadow-2xl">
+                        <svg class="w-5 h-5 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
                     </button>
 
-                    <img v-if="selectedMediaType === 'image'" :src="selectedMediaUrl"
-                        class="max-w-full max-h-[85vh] object-contain rounded-lg shadow-2xl" />
-                    <video v-else-if="selectedMediaType === 'video'" :src="selectedMediaUrl" controls autoplay
-                        class="max-w-full max-h-[85vh] w-full rounded-lg shadow-2xl bg-black"></video>
+                    <div class="absolute inset-y-0 left-4 lg:left-8 z-[310] hidden md:flex items-center">
+                        <button @click.stop="prevMedia"
+                            class="group w-14 h-14 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/20 border border-white/10 backdrop-blur-xl text-white/60 hover:text-white transition-all duration-300 hover:-translate-x-1 hover:scale-110 active:scale-95 shadow-2xl">
+                            <svg class="w-6 h-6 rtl:rotate-180 stroke-[2.5] group-hover:translate-x-0.5 transition-transform duration-300"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div class="absolute inset-y-0 right-4 lg:right-8 z-[310] hidden md:flex items-center">
+                        <button @click.stop="nextMedia"
+                            class="group w-14 h-14 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/20 border border-white/10 backdrop-blur-xl text-white/60 hover:text-white transition-all duration-300 hover:translate-x-1 hover:scale-110 active:scale-95 shadow-2xl">
+                            <svg class="w-6 h-6 rtl:rotate-180 stroke-[2.5] group-hover:-translate-x-0.5 transition-transform duration-300"
+                                fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                            </svg>
+                        </button>
+                    </div>
+
+                    <div
+                        class="relative w-full max-w-[90vw] lg:max-w-[85vw] h-[85vh] flex items-center justify-center select-none overflow-hidden">
+
+                        <div class="w-full h-full relative" v-if="allMedia.length > 0">
+                            <Transition :name="slideDirection">
+                                <div :key="allMedia[currentIndex].url"
+                                    class="absolute inset-0 flex items-center justify-center">
+
+                                    <template v-if="allMedia[currentIndex].type === 'image'">
+                                        <img :src="allMedia[currentIndex].url"
+                                            class="max-w-full max-h-full object-contain rounded-2xl shadow-[0_0_50px_rgba(0,0,0,0.5)] ring-1 ring-white/10" />
+                                    </template>
+
+                                    <template v-else>
+                                        <video :src="allMedia[currentIndex].url" controls autoplay
+                                            class="max-w-full max-h-full rounded-2xl shadow-[0_0_50px_rgba(0,0,0,0.5)] ring-1 ring-white/10 bg-black"></video>
+                                    </template>
+                                </div>
+                            </Transition>
+                        </div>
+
+                        <div v-if="allMedia.length > 0"
+                            class="absolute bottom-4 lg:bottom-0 left-1/2 -translate-x-1/2 px-6 py-2.5 bg-black/40 border border-white/10 backdrop-blur-xl rounded-full text-white/90 text-xs font-bold tracking-[0.2em] uppercase z-[310] flex items-center gap-3 shadow-2xl">
+                            <span>{{ String(currentIndex + 1).padStart(2, '0') }}</span>
+                            <div class="w-1 h-1 rounded-full bg-white/30"></div>
+                            <span class="text-white/50">{{ String(allMedia.length).padStart(2, '0') }}</span>
+                        </div>
+
+                    </div>
                 </div>
-            </div>
+            </Transition>
         </Teleport>
     </div>
 </template>
+
+<style scoped>
+/* Modal Overall Fade */
+.modal-fade-enter-active,
+.modal-fade-leave-active {
+  transition: opacity 0.4s ease;
+}
+.modal-fade-enter-from,
+.modal-fade-leave-to {
+  opacity: 0;
+}
+
+/* Slide Left Animation (Next) */
+.slide-left-enter-active,
+.slide-left-leave-active {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.slide-left-enter-from {
+  transform: translateX(100%);
+  opacity: 0;
+}
+.slide-left-leave-to {
+  transform: translateX(-100%);
+  opacity: 0;
+}
+
+/* Slide Right Animation (Prev) */
+.slide-right-enter-active,
+.slide-right-leave-active {
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+.slide-right-enter-from {
+  transform: translateX(-100%);
+  opacity: 0;
+}
+.slide-right-leave-to {
+  transform: translateX(100%);
+  opacity: 0;
+}
+</style>

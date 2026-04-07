@@ -82,7 +82,7 @@ export const useAreaDetails = () => {
     const res = await updateAreaStatus(areaId, { status: newStatus });
     if (res.success) {
       area.value.status = newStatus;
-      showMessage(res.data.value, "success");
+      showMessage(res.data, "success");
     } else {
       showMessage(res.err, "error");
     }
