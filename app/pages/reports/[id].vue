@@ -97,6 +97,49 @@ const prevMedia = () => {
     slideDirection.value = 'slide-right';
     currentIndex.value = (currentIndex.value - 1 + allMedia.value.length) % allMedia.value.length;
 }
+const { locale, locales } = useI18n();
+
+const isRtl = computed(() => {
+    const current = locales.value.find((l: any) => l.code === locale.value)
+    return current?.dir === 'rtl' || locale.value === 'ar'
+});
+
+// --- Swipe Logic for Mobile ---
+const touchStartX = ref(0);
+const touchEndX = ref(0);
+const swipeThreshold = 50; // Minimum pixel movement required to trigger a swipe
+
+const handleTouchStart = (e: TouchEvent) => {
+    // Only capture single touches
+    if (e.changedTouches.length === 1) {
+        touchStartX.value = e.changedTouches[0].screenX;
+    }
+};
+
+const handleTouchEnd = (e: TouchEvent) => {
+    if (e.changedTouches.length === 1) {
+        touchEndX.value = e.changedTouches[0].screenX;
+        processSwipe();
+    }
+};
+
+const processSwipe = () => {
+    // Only process if there are multiple items
+    if (allMedia.value.length <= 1) return;
+
+    const diffX = touchEndX.value - touchStartX.value;
+    
+    // Flip the logic if the user is in RTL mode so swiping feels natural
+    const directionMultiplier = isRtl.value ? -1 : 1;
+
+    if (diffX * directionMultiplier < -swipeThreshold) {
+        // Swiped Left
+        nextMedia();
+    } else if (diffX * directionMultiplier > swipeThreshold) {
+        // Swiped Right
+        prevMedia();
+    }
+};
 </script>
 
 <template>
@@ -364,7 +407,7 @@ const prevMedia = () => {
                             <div class="transition-opacity hover:opacity-80">
                                 <p dir="auto" class="text-sm font-bold text-slate-900">{{ report.workerName }}</p>
                                 <p class="text-xs font-medium text-blue-600">{{ $t('reports.details.currentlyAssigned')
-                                }}
+                                    }}
                                 </p>
                             </div>
                         </div>
@@ -417,63 +460,81 @@ const prevMedia = () => {
         <Teleport to="body">
             <Transition name="modal-fade">
                 <div v-if="isMediaModalOpen"
-                    class="fixed inset-0 z-[300] flex items-center justify-center p-4 sm:p-8 overflow-hidden">
+                    class="fixed inset-0 z-[300] flex items-center justify-center p-0 md:p-4 sm:p-8 overflow-hidden font-sans text-slate-800">
 
-                    <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-2xl transition-opacity duration-300"
+                    <div class="absolute inset-0 transition-opacity duration-300 bg-slate-950/90 backdrop-blur-2xl"
                         @click="closeMediaModal"></div>
 
                     <button @click="closeMediaModal"
-                        class="absolute top-6 right-6 lg:top-8 lg:right-10 z-[320] group w-12 h-12 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/20 border border-white/10 backdrop-blur-xl text-white/60 hover:text-white transition-all duration-300 hover:scale-110 hover:rotate-90 active:scale-90 shadow-2xl">
+                        class="absolute top-6 right-6 lg:top-8 lg:right-10 z-[320] group w-12 h-12 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 border border-white/10 backdrop-blur-xl text-white/70 hover:text-white transition-all duration-300 hover:scale-110 hover:rotate-90 active:scale-90 shadow-2xl">
                         <svg class="w-5 h-5 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
                     </button>
 
-                    <div class="absolute inset-y-0 left-4 lg:left-8 z-[310] hidden md:flex items-center">
+                    <div class="absolute inset-y-0 hidden md:flex items-center left-4 lg:left-8 z-[310]">
                         <button @click.stop="prevMedia" v-if="allMedia.length > 1"
-                            class="group w-14 h-14 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/20 border border-white/10 backdrop-blur-xl text-white/60 hover:text-white transition-all duration-300 hover:-translate-x-1 hover:scale-110 active:scale-95 shadow-2xl">
-                            <svg class="w-6 h-6 rtl:rotate-180 stroke-[2.5] group-hover:translate-x-0.5 transition-transform duration-300"
+                            class="group w-14 h-14 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 border border-white/10 backdrop-blur-xl text-white/70 hover:text-white transition-all duration-300 hover:-translate-x-1 hover:scale-110 active:scale-95 shadow-2xl">
+                            <svg class="w-6 h-6 rtl:rotate-180 stroke-[2.5] group-hover:-translate-x-0.5 transition-transform duration-300"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
                             </svg>
                         </button>
                     </div>
 
-                    <div class="absolute inset-y-0 right-4 lg:right-8 z-[310] hidden md:flex items-center">
+                    <div class="absolute inset-y-0 hidden md:flex items-center right-4 lg:right-8 z-[310]">
                         <button @click.stop="nextMedia" v-if="allMedia.length > 1"
-                            class="group w-14 h-14 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/20 border border-white/10 backdrop-blur-xl text-white/60 hover:text-white transition-all duration-300 hover:translate-x-1 hover:scale-110 active:scale-95 shadow-2xl">
-                            <svg class="w-6 h-6 rtl:rotate-180 stroke-[2.5] group-hover:-translate-x-0.5 transition-transform duration-300"
+                            class="group w-14 h-14 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 border border-white/10 backdrop-blur-xl text-white/70 hover:text-white transition-all duration-300 hover:translate-x-1 hover:scale-110 active:scale-95 shadow-2xl">
+                            <svg class="w-6 h-6 rtl:rotate-180 stroke-[2.5] group-hover:translate-x-0.5 transition-transform duration-300"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
                             </svg>
                         </button>
                     </div>
 
-                    <div
-                        class="relative w-full max-w-[90vw] lg:max-w-[85vw] h-[85vh] flex items-center justify-center select-none overflow-hidden">
+                    <div class="relative w-full h-full md:max-w-[90vw] lg:max-w-[85vw] md:h-[85vh] flex flex-col items-center justify-center select-none overflow-hidden pb-24 md:pb-0 touch-pan-y"
+                        @touchstart="handleTouchStart" @touchend="handleTouchEnd">
 
-                        <div class="w-full h-full relative" v-if="allMedia.length > 0">
+                        <div class="relative flex items-center justify-center w-full h-full" v-if="allMedia.length > 0">
                             <Transition :name="slideDirection">
                                 <div :key="allMedia[currentIndex].url"
-                                    class="absolute inset-0 flex items-center justify-center">
-
+                                    class="absolute inset-0 flex items-center justify-center p-2 md:p-0">
                                     <template v-if="allMedia[currentIndex].type === 'image'">
-                                        <img :src="allMedia[currentIndex].url"
-                                            class="max-w-full max-h-full object-contain rounded-2xl shadow-[0_0_50px_rgba(0,0,0,0.5)] ring-1 ring-white/10" />
+                                        <img :src="allMedia[currentIndex].url" draggable="false"
+                                            class="object-contain max-w-full max-h-full rounded-2xl shadow-[0_0_50px_rgba(0,0,0,0.5)] ring-1 ring-white/10 pointer-events-none" />
                                     </template>
-
                                     <template v-else>
-                                        <video :src="allMedia[currentIndex].url" controls autoplay
+                                        <video :src="allMedia[currentIndex].url" controls autoplay playsinline
                                             class="max-w-full max-h-full rounded-2xl shadow-[0_0_50px_rgba(0,0,0,0.5)] ring-1 ring-white/10 bg-black"></video>
                                     </template>
                                 </div>
                             </Transition>
                         </div>
 
+                        <div
+                            class="absolute inset-x-6 bottom-8 z-[310] flex md:hidden items-center justify-between pointer-events-none">
+                            <button @click.stop="prevMedia" v-if="allMedia.length > 1"
+                                class="flex items-center justify-center w-12 h-12 transition-all border rounded-full shadow-2xl pointer-events-auto group bg-white/10 hover:bg-white/20 border-white/10 backdrop-blur-xl text-white/80 hover:text-white active:scale-95">
+                                <svg class="w-6 h-6 rtl:rotate-180 stroke-[2.5]" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
+                                </svg>
+                            </button>
+                            <div v-else class="w-12 h-12"></div> <button @click.stop="nextMedia"
+                                v-if="allMedia.length > 1"
+                                class="flex items-center justify-center w-12 h-12 transition-all border rounded-full shadow-2xl pointer-events-auto group bg-white/10 hover:bg-white/20 border-white/10 backdrop-blur-xl text-white/80 hover:text-white active:scale-95">
+                                <svg class="w-6 h-6 rtl:rotate-180 stroke-[2.5]" fill="none" stroke="currentColor"
+                                    viewBox="0 0 24 24">
+                                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
+                                </svg>
+                            </button>
+                            <div v-else class="w-12 h-12"></div>
+                        </div>
+
                         <div v-if="allMedia.length > 0"
-                            class="absolute bottom-4 lg:bottom-0 left-1/2 -translate-x-1/2 px-6 py-2.5 bg-black/40 border border-white/10 backdrop-blur-xl rounded-full text-white/90 text-xs font-bold tracking-[0.2em] uppercase z-[310] flex items-center gap-3 shadow-2xl">
+                            class="absolute bottom-10 md:bottom-4 lg:bottom-0 left-1/2 -translate-x-1/2 px-5 py-2.5 bg-black/50 border border-white/10 backdrop-blur-xl rounded-full text-white/90 text-xs font-bold tracking-[0.2em] uppercase z-[310] flex items-center gap-3 shadow-2xl">
                             <span>{{ String(currentIndex + 1).padStart(2, '0') }}</span>
-                            <div class="w-1 h-1 rounded-full bg-white/30"></div>
+                            <div class="w-1.5 h-1.5 rounded-full bg-white/30"></div>
                             <span class="text-white/50">{{ String(allMedia.length).padStart(2, '0') }}</span>
                         </div>
 
