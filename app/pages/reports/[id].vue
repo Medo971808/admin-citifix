@@ -199,7 +199,7 @@ const processSwipe = () => {
                         </h2>
                         <span
                             :class="['px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest border whitespace-nowrap shrink-0', statusColorClass]">
-                            {{ report.status }}
+                            {{ $t('reports.index.filters.' + report.status.toLowerCase()) }}
                         </span>
                     </div>
 
@@ -252,10 +252,13 @@ const processSwipe = () => {
                 <div
                     class="bg-white rounded-3xl border border-gray-100 shadow-sm overflow-hidden flex flex-col h-[500px]">
                     <div class="px-8 py-5 border-b border-gray-100 bg-slate-50 flex items-center justify-between">
-                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">💬 Discussion Log</h3>
+                        <h3 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            💬 {{ $t('reports.details.discussion.title') }}
+                        </h3>
                         <span
                             class="text-xs font-bold text-slate-500 uppercase tracking-wide bg-slate-200 px-3 py-1 rounded-full">
-                            {{ report?.comments?.length || 0 }} Messages
+                            {{ $t('reports.details.discussion.messagesCount', { count: report?.comments?.length || 0 },
+                                report?.comments?.length || 0) }}
                         </span>
                     </div>
 
@@ -268,13 +271,13 @@ const processSwipe = () => {
                                     d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z">
                                 </path>
                             </svg>
-                            <p class="text-sm font-medium">No discussion yet.</p>
-                            <p class="text-xs mt-1">Comments between the worker and citizen will appear here.</p>
+                            <p class="text-sm font-medium">{{ $t('reports.details.discussion.emptyTitle') }}</p>
+                            <p class="text-xs mt-1">{{ $t('reports.details.discussion.emptySubtitle') }}</p>
                         </div>
 
                         <template v-else>
                             <div v-for="(comment, index) in report.comments" :key="comment.id || index" :class="[
-                                'flex gap-3 max-w-[95%]',
+                                'flex gap-3 max-w-[95%] ltr:px-7',
                                 comment.userRole === 'Worker' ? 'self-end flex-row-reverse ml-auto' : 'self-start mr-auto'
                             ]">
                                 <div :class="[
@@ -286,9 +289,10 @@ const processSwipe = () => {
                                     <span v-else>{{ getInitials(comment.userName || comment.userRole) }}</span>
                                 </div>
 
-                                <div class="flex flex-col">
+                                <div :class="['flex flex-col', comment.userRole === 'Worker' ? 'items-end'
+                                    : 'items-start']">
                                     <div class="flex items-baseline gap-2 mb-1"
-                                        :class="comment.userRole === 'Worker' ? 'justify-end' : ''">
+                                        :class="comment.userRole === 'Worker' ? 'justify-end rtl:flex-row-reverse' : 'rtl:flex-row-reverse'">
                                         <span class="text-xs font-bold text-slate-700">
                                             {{ comment.userName || comment.userRole }}
                                         </span>
@@ -297,9 +301,11 @@ const processSwipe = () => {
                                         </span>
                                     </div>
 
-                                    <div :class="[
-                                        'px-5 py-3 text-sm shadow-sm',
-                                        comment.userRole === 'Worker' ? 'bg-emerald-600 text-white rounded-2xl rounded-tr-sm' : 'bg-white border border-gray-100 text-slate-700 rounded-2xl rounded-tl-sm'
+                                    <div dir="auto" :class="[
+                                        'px-5 py-3 text-sm shadow-sm max-w-[75%]',
+                                        comment.userRole === 'Worker'
+                                            ? 'bg-emerald-600 text-white rounded-2xl ltr:rounded-tr-sm rtl:rounded-tl-sm'
+                                            : 'bg-white border border-gray-100 text-black rounded-2xl ltr:rounded-tl-sm rtl:rounded-tr-sm'
                                     ]">
                                         {{ comment.content }}
                                     </div>
@@ -400,7 +406,7 @@ const processSwipe = () => {
                             <div class="transition-opacity hover:opacity-80">
                                 <p dir="auto" class="text-sm font-bold text-slate-900">{{ report.workerName }}</p>
                                 <p class="text-xs font-medium text-blue-600">{{ $t('reports.details.currentlyAssigned')
-                                    }}
+                                }}
                                 </p>
                             </div>
                         </div>

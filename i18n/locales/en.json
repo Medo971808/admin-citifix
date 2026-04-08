@@ -557,7 +557,7 @@
       "filters": {
         "all": "All Reports",
         "pending": "Pending",
-        "inProgress": "In Progress",
+        "inprogress": "In Progress",
         "assigned": "Assigned",
         "resolved": "Resolved",
         "rejected": "Rejected"
@@ -597,6 +597,12 @@
       "description": "Issue Description",
       "images": "Attached Images",
       "noImages": "No images were attached to this report.",
+      "discussion": {
+        "title": "Discussion Log",
+        "messagesCount": "0 Messages | 1 Message | {count} Messages",
+        "emptyTitle": "No discussion yet.",
+        "emptySubtitle": "Comments between the worker and citizen will appear here."
+      },
       "actions": {
         "updateStatus": "Update Status",
         "deleteReport": "Delete Report"

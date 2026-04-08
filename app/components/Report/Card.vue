@@ -34,7 +34,7 @@ const formatDate = (dateString: string) => {
                             report.status.toLowerCase() === 'assigned' ? 'bg-indigo-500/90 text-white ring-indigo-400/30' :
                                 'bg-amber-500/90 text-white ring-amber-400/30'
             ]">
-                {{ report.status }}
+                {{ $t('reports.index.filters.' + report.status.toLowerCase()) }}
             </span>
 
             <div class="relative z-10 text-white w-full">

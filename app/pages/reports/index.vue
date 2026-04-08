@@ -8,7 +8,7 @@ const reports = ref<any>([])
 const viewMode = ref<'grid' | 'list'>('grid')
 
 // --- Filtering State ---
-const filters = ['all', 'pending', 'inProgress', 'assigned', 'resolved', 'rejected']
+const filters = ['all', 'pending', 'inprogress', 'assigned', 'resolved', 'rejected']
 const currentFilter = ref('all')
 
 // --- Search State & Logic ---

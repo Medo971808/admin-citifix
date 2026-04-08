@@ -44,7 +44,7 @@ const formatDate = (dateString: string) => {
                         report.status.toLowerCase() === 'critical' ? 'bg-red-50 text-red-600 border-red-200' :
                             'bg-amber-50 text-amber-600 border-amber-200'
                 ]">
-                    {{ report.status }}
+                    {{ $t('reports.index.filters.' + report.status.toLowerCase()) }}
                 </span>
                 <span class="text-xs text-slate-400 font-mono font-medium">#{{ report.id }}</span>
             </div>

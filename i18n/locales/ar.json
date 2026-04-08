@@ -555,7 +555,7 @@
       "filters": {
         "all": "جميع البلاغات",
         "pending": "قيد الانتظار",
-        "inProgress": "قيد التنفيذ",
+        "inprogress": "قيد التنفيذ",
         "assigned": "مُسند",
         "resolved": "تم الحل",
         "rejected": "مرفوض"
@@ -595,6 +595,12 @@
       "description": "وصف المشكلة",
       "images": "الصور المرفقة",
       "noImages": "لم يتم إرفاق صور بهذا البلاغ.",
+      "discussion": {
+        "title": "سجل المناقشة",
+        "messagesCount": "لا توجد رسائل | رسالة واحدة | {count} رسائل",
+        "emptyTitle": "لا توجد مناقشة بعد.",
+        "emptySubtitle": "ستظهر التعليقات بين العامل والمواطن هنا."
+      },
       "actions": {
         "updateStatus": "تحديث الحالة",
         "deleteReport": "حذف البلاغ"
