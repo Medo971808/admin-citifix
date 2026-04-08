@@ -104,19 +104,17 @@ const isRtl = computed(() => {
     return current?.dir === 'rtl' || locale.value === 'ar'
 });
 
-// --- Swipe Logic for Mobile ---
 const touchStartX = ref(0);
 const touchEndX = ref(0);
-const swipeThreshold = 50; // Minimum pixel movement required to trigger a swipe
+const swipeThreshold = 50;
 
-const handleTouchStart = (e: TouchEvent) => {
-    // Only capture single touches
+const handleTouchStart = (e: any) => {
     if (e.changedTouches.length === 1) {
         touchStartX.value = e.changedTouches[0].screenX;
     }
 };
 
-const handleTouchEnd = (e: TouchEvent) => {
+const handleTouchEnd = (e: any) => {
     if (e.changedTouches.length === 1) {
         touchEndX.value = e.changedTouches[0].screenX;
         processSwipe();
@@ -124,20 +122,15 @@ const handleTouchEnd = (e: TouchEvent) => {
 };
 
 const processSwipe = () => {
-    // Only process if there are multiple items
     if (allMedia.value.length <= 1) return;
 
     const diffX = touchEndX.value - touchStartX.value;
-    
-    // Flip the logic if the user is in RTL mode so swiping feels natural
     const directionMultiplier = isRtl.value ? -1 : 1;
 
     if (diffX * directionMultiplier < -swipeThreshold) {
-        // Swiped Left
-        nextMedia();
-    } else if (diffX * directionMultiplier > swipeThreshold) {
-        // Swiped Right
         prevMedia();
+    } else if (diffX * directionMultiplier > swipeThreshold) {
+        nextMedia();
     }
 };
 </script>
@@ -513,14 +506,14 @@ const processSwipe = () => {
 
                         <div
                             class="absolute inset-x-6 bottom-8 z-[310] flex md:hidden items-center justify-between pointer-events-none">
-                            <button @click.stop="prevMedia" v-if="allMedia.length > 1"
+                            <button @click.stop="nextMedia" v-if="allMedia.length > 1"
                                 class="flex items-center justify-center w-12 h-12 transition-all border rounded-full shadow-2xl pointer-events-auto group bg-white/10 hover:bg-white/20 border-white/10 backdrop-blur-xl text-white/80 hover:text-white active:scale-95">
                                 <svg class="w-6 h-6 rtl:rotate-180 stroke-[2.5]" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
                                 </svg>
                             </button>
-                            <div v-else class="w-12 h-12"></div> <button @click.stop="nextMedia"
+                            <div v-else class="w-12 h-12"></div> <button @click.stop="prevMedia"
                                 v-if="allMedia.length > 1"
                                 class="flex items-center justify-center w-12 h-12 transition-all border rounded-full shadow-2xl pointer-events-auto group bg-white/10 hover:bg-white/20 border-white/10 backdrop-blur-xl text-white/80 hover:text-white active:scale-95">
                                 <svg class="w-6 h-6 rtl:rotate-180 stroke-[2.5]" fill="none" stroke="currentColor"
