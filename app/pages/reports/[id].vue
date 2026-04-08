@@ -223,7 +223,7 @@ const prevMedia = () => {
                         </span>
                     </div>
 
-                    <div class="flex-1 overflow-y-auto p-8 bg-slate-50/50 space-y-6">
+                    <div class="flex-1 overflow-y-auto py-8 bg-slate-50/50 space-y-6">
                         <div v-if="!report?.comments || report.comments.length === 0"
                             class="h-full flex flex-col items-center justify-center text-center text-slate-400">
                             <svg class="w-10 h-10 mb-3 opacity-50" fill="none" stroke="currentColor"
@@ -238,7 +238,7 @@ const prevMedia = () => {
 
                         <template v-else>
                             <div v-for="(comment, index) in report.comments" :key="comment.id || index" :class="[
-                                'flex gap-3 max-w-[85%]',
+                                'flex gap-3 max-w-[95%]',
                                 comment.userRole === 'Worker' ? 'self-end flex-row-reverse ml-auto' : 'self-start mr-auto'
                             ]">
                                 <div :class="[
@@ -296,12 +296,12 @@ const prevMedia = () => {
                 <div class="text-white rounded-3xl p-6 shadow-sm" style="background-color: rgb(50, 50, 50)">
                     <h3 class="font-bold mb-4 pb-4 border-b border-slate-600">{{ $t('reports.details.info') }}</h3>
                     <div class="space-y-4">
-                        <div>
+                        <div @click="navigateTo(`/categories/${report.categoryId}`)" class="cursor-pointer">
                             <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">{{
                                 $t('reports.details.category') }}</p>
                             <p dir="auto" class="text-sm font-medium">{{ report.categoryName || 'N/A' }}</p>
                         </div>
-                        <div>
+                        <div @click="navigateTo(`/departments/${report.departmentId}`)" class="cursor-pointer">
                             <p class="text-[10px] text-gray-400 font-bold uppercase tracking-wider mb-1">{{
                                 $t('reports.details.department') }}</p>
                             <p dir="auto" class="text-sm font-medium">{{ report.departmentName || 'N/A' }}</p>
@@ -318,40 +318,68 @@ const prevMedia = () => {
                     <h3 class="font-bold text-slate-900 mb-4 pb-4 border-b border-slate-100">{{
                         $t('reports.details.reporter') }}
                     </h3>
-                    <div class="flex items-center gap-4">
-                        <div
-                            class="w-12 h-12 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center text-xl font-bold shrink-0">
-                            👤
+                    <div @click="navigateTo(`/user_management/${report.citizenUserId}`)"
+                        class="flex items-center justify-between rounded-2xl hover:bg-slate-50 hover:shadow-sm active:scale-[0.98]">
+                        <div class="flex items-center gap-4 cursor-pointer">
+                            <img v-if="report.citizenProfileImageUrl" :src="report.citizenProfileImageUrl"
+                                class="flex items-center justify-center flex-shrink-0 w-12 h-12 rounded-full object-cover">
+                            <div v-else
+                                class="flex items-center justify-center flex-shrink-0 w-12 h-12 font-bold text-blue-600 bg-blue-100 border border-blue-200 rounded-full">
+                                {{ getInitials(report.citizenName) }}
+                            </div>
+                            <div v-if="report.citizenName" class="hover:opacity-80 transition-opacity">
+                                <p dir="auto" class="text-sm font-bold text-slate-900">{{ report.citizenName }}</p>
+                                <p class="text-xs text-slate-500">{{ $t('reports.details.citizenId') }}: #{{
+                                    report.citizenId || 'N/A' }}</p>
+                            </div>
+                            <div v-else>
+                                <p dir="auto" class="text-sm font-bold text-slate-900">{{
+                                    $t('reports.details.anonymousUser') }}</p>
+                                <p class="text-xs text-slate-500">{{ $t('reports.details.identityProtected') }}</p>
+                            </div>
                         </div>
-                        <NuxtLink v-if="report.citizenName" :to="`/user_management/${report.citizenUserId}`"
-                            class="hover:opacity-80 transition-opacity">
-                            <p dir="auto" class="text-sm font-bold text-slate-900">{{ report.citizenName }}</p>
-                            <p class="text-xs text-slate-500">{{ $t('reports.details.citizenId') }}: #{{
-                                report.citizenId || 'N/A' }}</p>
-                        </NuxtLink>
-                        <div v-else>
-                            <p dir="auto" class="text-sm font-bold text-slate-900">Anonymous User</p>
-                            <p class="text-xs text-slate-500">Identity Protected</p>
+                        <div class="flex-shrink-0 text-slate-300">
+                            <svg class="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7">
+                                </path>
+                            </svg>
                         </div>
                     </div>
                 </div>
 
-                <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm">
-                    <h3 class="font-bold text-slate-900 mb-4 pb-4 border-b border-slate-100">Assigned Worker</h3>
-                    <div v-if="report.workerId" class="flex items-center gap-4">
-                        <div
-                            class="w-12 h-12 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold shrink-0 border border-blue-200">
-                            {{ getInitials(report.workerName) }}
+                <div class="p-6 bg-white border shadow-sm rounded-3xl border-gray-100">
+                    <h3 class="pb-4 mb-4 font-bold border-b text-slate-900 border-slate-100">
+                        {{ $t('reports.details.assignedWorker') }}
+                    </h3>
+
+                    <div @click="navigateTo(`/user_management/${report.workerUserId}`)" v-if="report.workerId"
+                        class="flex items-center justify-between rounded-2xl hover:bg-slate-50 hover:shadow-sm active:scale-[0.98]">
+                        <div class="flex items-center gap-4 cursor-pointer">
+                            <img v-if="report.workerProfileImageUrl" :src="report.workerProfileImageUrl"
+                                class="flex items-center justify-center flex-shrink-0 w-12 h-12 rounded-full object-cover">
+                            <div v-else
+                                class="flex items-center justify-center flex-shrink-0 w-12 h-12 font-bold text-blue-600 bg-blue-100 border border-blue-200 rounded-full">
+                                {{ getInitials(report.workerName) }}
+                            </div>
+                            <div class="transition-opacity hover:opacity-80">
+                                <p dir="auto" class="text-sm font-bold text-slate-900">{{ report.workerName }}</p>
+                                <p class="text-xs font-medium text-blue-600">{{ $t('reports.details.currentlyAssigned')
+                                }}
+                                </p>
+                            </div>
                         </div>
-                        <NuxtLink :to="`/user_management/${report.workerId}`"
-                            class="hover:opacity-80 transition-opacity">
-                            <p dir="auto" class="text-sm font-bold text-slate-900">{{ report.workerName }}</p>
-                            <p class="text-xs text-blue-600 font-medium">Currently Assigned</p>
-                        </NuxtLink>
+                        <div class="flex-shrink-0 text-slate-300">
+                            <svg class="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7">
+                                </path>
+                            </svg>
+                        </div>
                     </div>
-                    <div v-else class="text-center py-4 bg-slate-50 rounded-xl border border-dashed border-gray-300">
-                        <p class="text-sm text-slate-500 font-medium">No worker assigned</p>
+                    <div v-else class="py-4 text-center border border-dashed bg-slate-50 rounded-xl border-gray-300">
+                        <p class="text-sm font-medium text-slate-500">{{ $t('reports.details.noWorkerAssigned') }}</p>
                     </div>
+
+
                 </div>
 
                 <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm">
@@ -359,7 +387,7 @@ const prevMedia = () => {
                         $t('reports.details.location') }}
                     </h3>
                     <div class="space-y-4">
-                        <div>
+                        <div @click="navigateTo(`/areas/${report.areaId}`)" class="cursor-pointer">
                             <p class="text-[10px] text-slate-400 font-bold uppercase tracking-wider mb-1">{{
                                 $t('nav.areas') }}</p>
                             <p dir="auto"
@@ -394,7 +422,7 @@ const prevMedia = () => {
                     <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-2xl transition-opacity duration-300"
                         @click="closeMediaModal"></div>
 
-                    <button @click="closeMediaModal" v-if="allMedia.length > 1"
+                    <button @click="closeMediaModal"
                         class="absolute top-6 right-6 lg:top-8 lg:right-10 z-[320] group w-12 h-12 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/20 border border-white/10 backdrop-blur-xl text-white/60 hover:text-white transition-all duration-300 hover:scale-110 hover:rotate-90 active:scale-90 shadow-2xl">
                         <svg class="w-5 h-5 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
@@ -402,7 +430,7 @@ const prevMedia = () => {
                     </button>
 
                     <div class="absolute inset-y-0 left-4 lg:left-8 z-[310] hidden md:flex items-center">
-                        <button @click.stop="prevMedia"
+                        <button @click.stop="prevMedia" v-if="allMedia.length > 1"
                             class="group w-14 h-14 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/20 border border-white/10 backdrop-blur-xl text-white/60 hover:text-white transition-all duration-300 hover:-translate-x-1 hover:scale-110 active:scale-95 shadow-2xl">
                             <svg class="w-6 h-6 rtl:rotate-180 stroke-[2.5] group-hover:translate-x-0.5 transition-transform duration-300"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -460,38 +488,43 @@ const prevMedia = () => {
 /* Modal Overall Fade */
 .modal-fade-enter-active,
 .modal-fade-leave-active {
-  transition: opacity 0.4s ease;
+    transition: opacity 0.4s ease;
 }
+
 .modal-fade-enter-from,
 .modal-fade-leave-to {
-  opacity: 0;
+    opacity: 0;
 }
 
 /* Slide Left Animation (Next) */
 .slide-left-enter-active,
 .slide-left-leave-active {
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
 .slide-left-enter-from {
-  transform: translateX(100%);
-  opacity: 0;
+    transform: translateX(100%);
+    opacity: 0;
 }
+
 .slide-left-leave-to {
-  transform: translateX(-100%);
-  opacity: 0;
+    transform: translateX(-100%);
+    opacity: 0;
 }
 
 /* Slide Right Animation (Prev) */
 .slide-right-enter-active,
 .slide-right-leave-active {
-  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
 }
+
 .slide-right-enter-from {
-  transform: translateX(-100%);
-  opacity: 0;
+    transform: translateX(-100%);
+    opacity: 0;
 }
+
 .slide-right-leave-to {
-  transform: translateX(100%);
-  opacity: 0;
+    transform: translateX(100%);
+    opacity: 0;
 }
 </style>
