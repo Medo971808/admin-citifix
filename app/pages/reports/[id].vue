@@ -394,7 +394,7 @@ const prevMedia = () => {
                     <div class="absolute inset-0 bg-slate-950/80 backdrop-blur-2xl transition-opacity duration-300"
                         @click="closeMediaModal"></div>
 
-                    <button @click="closeMediaModal"
+                    <button @click="closeMediaModal" v-if="allMedia.length > 1"
                         class="absolute top-6 right-6 lg:top-8 lg:right-10 z-[320] group w-12 h-12 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/20 border border-white/10 backdrop-blur-xl text-white/60 hover:text-white transition-all duration-300 hover:scale-110 hover:rotate-90 active:scale-90 shadow-2xl">
                         <svg class="w-5 h-5 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
@@ -412,7 +412,7 @@ const prevMedia = () => {
                     </div>
 
                     <div class="absolute inset-y-0 right-4 lg:right-8 z-[310] hidden md:flex items-center">
-                        <button @click.stop="nextMedia"
+                        <button @click.stop="nextMedia" v-if="allMedia.length > 1"
                             class="group w-14 h-14 flex items-center justify-center rounded-full bg-white/5 hover:bg-white/20 border border-white/10 backdrop-blur-xl text-white/60 hover:text-white transition-all duration-300 hover:translate-x-1 hover:scale-110 active:scale-95 shadow-2xl">
                             <svg class="w-6 h-6 rtl:rotate-180 stroke-[2.5] group-hover:-translate-x-0.5 transition-transform duration-300"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
