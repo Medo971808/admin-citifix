@@ -89,7 +89,7 @@ const {
                         </div>
                         <input v-model="searchQuery" @input="handleSearch" type="text"
                             :placeholder="$t('areas.map.searchPlaceholder')"
-                            class="w-full pl-9 pr-8 py-2.5 bg-white/95 backdrop-blur-sm border border-gray-200 rounded-xl shadow-md focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm transition-all" />
+                            class="w-full pl-9 pr-8 py-2.5 bg-white/95 border border-gray-200 rounded-xl shadow-md focus:outline-none focus:ring-2 focus:ring-primary-500 text-sm transition-all" />
                         <button v-if="searchQuery" @click="clearSearch"
                             class="absolute inset-y-0 right-0 pr-3 flex items-center text-gray-400 hover:text-gray-600">
                             <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24"
@@ -139,7 +139,7 @@ const {
                 </div>
 
                 <div
-                    class="absolute bottom-4 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-[1000] bg-white/95 backdrop-blur-sm px-4 py-2.5 rounded-xl sm:rounded-full shadow-md border border-gray-100 text-xs sm:text-sm font-medium text-slate-700 pointer-events-none flex items-center justify-center gap-2 text-center">
+                    class="absolute bottom-4 left-4 right-4 sm:left-1/2 sm:right-auto sm:-translate-x-1/2 z-[1000] bg-white/95 px-4 py-2.5 rounded-xl sm:rounded-full shadow-md border border-gray-100 text-xs sm:text-sm font-medium text-slate-700 pointer-events-none flex items-center justify-center gap-2 text-center">
                     <span v-if="polygonPoints.length === 0">{{ $t('areas.map.instructions.step1') }}</span>
                     <span v-else-if="polygonPoints.length === 1">{{ $t('areas.map.instructions.step2') }}</span>
                     <span v-else-if="polygonPoints.length === 2">{{ $t('areas.map.instructions.step3') }}</span>

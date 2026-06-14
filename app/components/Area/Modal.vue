@@ -3,32 +3,33 @@ const props = defineProps<{
     isOpen: boolean;
     areaData?: {
         id?: string | number,
-        name: { en: string, ar: string },
+        nameEn: string,
+        nameAr: string,
+        descriptionEn:string,
+        descriptionAr:string,
         description: { en: string, ar: string }
-    }; // تم التعديل لدعم اللغتين
+    };
 }>();
 
 const emit = defineEmits(['close', 'save']);
 
-// تعديل الـ form ليكون جاهز لاستقبال اللغتين
 const form = ref({
     name: { en: '', ar: '' },
     description: { en: '', ar: '' }
 });
 
-// تحديث الـ watcher ليتعامل مع الهيكل الجديد للبيانات
 watch(() => props.isOpen, (newVal) => {
     if (newVal) {
         if (props.areaData) {
             form.value = {
                 name: {
-                    en: props.areaData.name?.en || '',
-                    ar: props.areaData.name?.ar || ''
+                    en: props.areaData.nameEn || '',
+                    ar: props.areaData.nameAr || ''
                 },
                 description: {
-                    en: props.areaData.description?.en || '',
-                    ar: props.areaData.description?.ar || ''
-                }
+                    en: props.areaData.descriptionEn || '',
+                    ar: props.areaData.descriptionAr || ''
+                },
             };
         } else {
             form.value = {
@@ -44,7 +45,6 @@ const closeModal = () => {
 };
 
 const handleSave = () => {
-    // إرسال البيانات بالتنسيق الجديد
     emit('save', { ...form.value, id: props.areaData?.id });
     closeModal();
 };
@@ -57,7 +57,7 @@ const handleSave = () => {
             leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-4">
 
             <div v-if="isOpen" @click.self="closeModal"
-                class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm overflow-y-auto">
+                class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/40 overflow-y-auto">
                 <div
                     class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden border border-gray-100 my-8">
 

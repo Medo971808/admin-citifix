@@ -31,7 +31,8 @@ const loadDepartments = async () => {
     try {
         const res = await getDepartmentById(id)
         department.value = res
-        visibleReportsCount.value = 6 // Reset pagination when reloading
+        visibleReportsCount.value = 6
+        console.log(department.value)
     } catch (error) {
         console.error("Failed to load department", error)
     }
@@ -326,7 +327,7 @@ const toggleDepartmentStatus = async (dept: any) => {
                 leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-4">
 
                 <div v-if="isDeleteModalOpen" @click.self="isDeleteModalOpen = false"
-                    class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+                    class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/40">
 
                     <div
                         class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100 text-center p-8">

@@ -426,7 +426,7 @@ const executeUnassignManager = async () => {
                 enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-200 ease-in"
                 leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-4">
                 <div v-if="isDeleteModalOpen" @click.self="isDeleteModalOpen = false"
-                    class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm">
+                    class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/40">
                     <div
                         class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100 text-center p-8">
                         <div
@@ -459,7 +459,7 @@ const executeUnassignManager = async () => {
                 enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-200 ease-in"
                 leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-4">
                 <div v-if="isUnassignManagerModalOpen" @click.self="isUnassignManagerModalOpen = false"
-                    class="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 bg-slate-900/40 backdrop-blur-sm">
+                    class="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 bg-slate-900/40">
                     <div
                         class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100 text-center p-6 sm:p-8">
                         <div
@@ -489,7 +489,7 @@ const executeUnassignManager = async () => {
                 enter-to-class="opacity-100 scale-100" leave-active-class="transition duration-200 ease-in"
                 leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
                 <div v-if="isManagerModalOpen" @click.self="isManagerModalOpen = false"
-                    class="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 bg-slate-900/40 backdrop-blur-sm">
+                    class="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 bg-slate-900/40">
                     <div
                         class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all border border-slate-100 flex flex-col max-h-[85vh] sm:max-h-[80vh]">
                         <div

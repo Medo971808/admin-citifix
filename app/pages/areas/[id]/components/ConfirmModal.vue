@@ -18,7 +18,7 @@ defineEmits(['close', 'confirm']);
             enter-to-class="opacity-100 translate-y-0" leave-active-class="transition duration-200 ease-in"
             leave-from-class="opacity-100 translate-y-0" leave-to-class="opacity-0 translate-y-4">
             <div v-if="isOpen" @click.self="$emit('close')"
-                class="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 bg-slate-900/40 backdrop-blur-sm">
+                class="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 bg-slate-900/40">
                 <div
                     class="bg-white rounded-3xl shadow-2xl w-full max-w-sm overflow-hidden border border-gray-100 text-center p-6 sm:p-8">
 

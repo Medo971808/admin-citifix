@@ -33,6 +33,7 @@ export default defineNuxtConfig({
       apiAdminManager: process.env.API_ADMIN_MANAGERS_URL,
       apiAdminReports: process.env.API_ADMIN_REPORTS_URL,
       apiAdminNotifications: process.env.API_ADMIN_NOTIFICATIONS_URL,
+      apiAdminDashboard: process.env.API_ADMIN_DASHBOARD_URL,
     },
   },
 

@@ -7,7 +7,7 @@ export interface CreateManagerInput {
 }
 
 export const useAdminManager = () => {
-  const accessToken = useState<string | null>("accessToken", () => null);
+  const { accessToken } = useAuth();
 
   const langCookie = useCookie<string>("i18n_redirected");
 

@@ -239,7 +239,7 @@ const processSwipe = () => {
                             <div
                                 class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/40 transition-colors">
                                 <div
-                                    class="w-12 h-12 bg-white/90 backdrop-blur-sm rounded-full flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform">
+                                    class="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform">
                                     <svg class="w-6 h-6 text-slate-800 ml-1" fill="currentColor" viewBox="0 0 20 20">
                                         <path d="M4 4l12 6-12 6V4z"></path>
                                     </svg>
@@ -461,11 +461,11 @@ const processSwipe = () => {
                 <div v-if="isMediaModalOpen"
                     class="fixed inset-0 z-[300] flex items-center justify-center p-0 md:p-4 sm:p-8 overflow-hidden font-sans text-slate-800">
 
-                    <div class="absolute inset-0 transition-opacity duration-300 bg-slate-950/90 backdrop-blur-2xl"
+                    <div class="absolute inset-0 transition-opacity duration-300 bg-slate-950/90"
                         @click="closeMediaModal"></div>
 
                     <button @click="closeMediaModal"
-                        class="absolute top-6 right-6 lg:top-8 lg:right-10 z-[320] group w-12 h-12 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 border border-white/10 backdrop-blur-xl text-white/70 hover:text-white transition-all duration-300 hover:scale-110 hover:rotate-90 active:scale-90 shadow-2xl">
+                        class="absolute top-6 right-6 lg:top-8 lg:right-10 z-[320] group w-12 h-12 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-white/70 hover:text-white transition-all duration-300 hover:scale-110 hover:rotate-90 active:scale-90 shadow-2xl">
                         <svg class="w-5 h-5 stroke-[2.5]" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                             <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12"></path>
                         </svg>
@@ -473,7 +473,7 @@ const processSwipe = () => {
 
                     <div class="absolute inset-y-0 hidden md:flex items-center left-4 lg:left-8 z-[310]">
                         <button @click.stop="prevMedia" v-if="allMedia.length > 1"
-                            class="group w-14 h-14 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 border border-white/10 backdrop-blur-xl text-white/70 hover:text-white transition-all duration-300 hover:-translate-x-1 hover:scale-110 active:scale-95 shadow-2xl">
+                            class="group w-14 h-14 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-white/70 hover:text-white transition-all duration-300 hover:-translate-x-1 hover:scale-110 active:scale-95 shadow-2xl">
                             <svg class="w-6 h-6 rtl:rotate-180 stroke-[2.5] group-hover:-translate-x-0.5 transition-transform duration-300"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
@@ -483,7 +483,7 @@ const processSwipe = () => {
 
                     <div class="absolute inset-y-0 hidden md:flex items-center right-4 lg:right-8 z-[310]">
                         <button @click.stop="nextMedia" v-if="allMedia.length > 1"
-                            class="group w-14 h-14 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 border border-white/10 backdrop-blur-xl text-white/70 hover:text-white transition-all duration-300 hover:translate-x-1 hover:scale-110 active:scale-95 shadow-2xl">
+                            class="group w-14 h-14 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-white/70 hover:text-white transition-all duration-300 hover:translate-x-1 hover:scale-110 active:scale-95 shadow-2xl">
                             <svg class="w-6 h-6 rtl:rotate-180 stroke-[2.5] group-hover:translate-x-0.5 transition-transform duration-300"
                                 fill="none" stroke="currentColor" viewBox="0 0 24 24">
                                 <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
@@ -513,7 +513,7 @@ const processSwipe = () => {
                         <div
                             class="absolute inset-x-6 bottom-8 z-[310] flex md:hidden items-center justify-between pointer-events-none">
                             <button @click.stop="nextMedia" v-if="allMedia.length > 1"
-                                class="flex items-center justify-center w-12 h-12 transition-all border rounded-full shadow-2xl pointer-events-auto group bg-white/10 hover:bg-white/20 border-white/10 backdrop-blur-xl text-white/80 hover:text-white active:scale-95">
+                                class="flex items-center justify-center w-12 h-12 transition-all border rounded-full shadow-2xl pointer-events-auto group bg-white/10 hover:bg-white/20 border-white/10 text-white/80 hover:text-white active:scale-95">
                                 <svg class="w-6 h-6 rtl:rotate-180 stroke-[2.5]" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M15 19l-7-7 7-7"></path>
@@ -521,7 +521,7 @@ const processSwipe = () => {
                             </button>
                             <div v-else class="w-12 h-12"></div> <button @click.stop="prevMedia"
                                 v-if="allMedia.length > 1"
-                                class="flex items-center justify-center w-12 h-12 transition-all border rounded-full shadow-2xl pointer-events-auto group bg-white/10 hover:bg-white/20 border-white/10 backdrop-blur-xl text-white/80 hover:text-white active:scale-95">
+                                class="flex items-center justify-center w-12 h-12 transition-all border rounded-full shadow-2xl pointer-events-auto group bg-white/10 hover:bg-white/20 border-white/10 text-white/80 hover:text-white active:scale-95">
                                 <svg class="w-6 h-6 rtl:rotate-180 stroke-[2.5]" fill="none" stroke="currentColor"
                                     viewBox="0 0 24 24">
                                     <path stroke-linecap="round" stroke-linejoin="round" d="M9 5l7 7-7 7"></path>
@@ -531,7 +531,7 @@ const processSwipe = () => {
                         </div>
 
                         <div v-if="allMedia.length > 0"
-                            class="absolute bottom-10 md:bottom-4 lg:bottom-0 left-1/2 -translate-x-1/2 px-5 py-2.5 bg-black/50 border border-white/10 backdrop-blur-xl rounded-full text-white/90 text-xs font-bold tracking-[0.2em] uppercase z-[310] flex items-center gap-3 shadow-2xl">
+                            class="absolute bottom-10 md:bottom-4 lg:bottom-0 left-1/2 -translate-x-1/2 px-5 py-2.5 bg-black/50 border border-white/10 rounded-full text-white/90 text-xs font-bold tracking-[0.2em] uppercase z-[310] flex items-center gap-3 shadow-2xl">
                             <span>{{ String(currentIndex + 1).padStart(2, '0') }}</span>
                             <div class="w-1.5 h-1.5 rounded-full bg-white/30"></div>
                             <span class="text-white/50">{{ String(allMedia.length).padStart(2, '0') }}</span>

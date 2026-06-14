@@ -17,7 +17,7 @@ defineEmits(['close', 'update:searchQuery', 'assign']);
             enter-to-class="opacity-100 scale-100" leave-active-class="transition duration-200 ease-in"
             leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
             <div v-if="isOpen" @click.self="$emit('close')"
-                class="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 bg-slate-900/40 backdrop-blur-sm">
+                class="fixed inset-0 z-[200] flex items-center justify-center p-4 sm:p-6 bg-slate-900/40">
                 <div
                     class="bg-white rounded-3xl shadow-2xl w-full max-w-md overflow-hidden transform transition-all border border-slate-100 flex flex-col max-h-[85vh] sm:max-h-[80vh]">
 

@@ -137,6 +137,7 @@ watch(() => route.path, () => {
 })
 
 const navItems = [
+    { icon: 'mdi-home', labelKey: 'nav.home', link: '/' },
     { icon: 'mdi-view-dashboard', labelKey: 'nav.dashboard', link: '/dashboard' },
     { icon: 'mdi-map', labelKey: 'nav.areas', link: '/areas' },
     { icon: 'mdi-domain', labelKey: 'nav.departments', link: '/departments' },

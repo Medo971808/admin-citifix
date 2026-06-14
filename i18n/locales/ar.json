@@ -4,6 +4,7 @@
     "subtitle": "لوحة تحكم الإدارة"
   },
   "nav": {
+    "home": "الرئيسية",
     "dashboard": "لوحة التحكم",
     "areas": "المناطق",
     "departments": "الأقسام",
@@ -99,94 +100,75 @@
 
   "dashboard": {
     "header": {
-      "title": "نظرة عامة على لوحة القيادة",
-      "subtitle": "مرحباً بعودتك، إليك ما يحدث في جميع أنحاء المدينة اليوم.",
-      "searchPlaceholder": "ابحث عن المناطق، المديرين، أو المشكلات..."
+      "title": "نظرة عامة على لوحة التحكم",
+      "subtitle": "مرحباً بعودتك، إليك ما يحدث في المدينة اليوم."
     },
     "actions": {
-      "exportReport": "تصدير البلاغ",
-      "addManager": "إضافة مدير",
+      "exportReport": "تصدير تقرير",
       "viewAll": "عرض الكل"
     },
     "metrics": {
       "managers": {
         "title": "إجمالي المديرين",
-        "subtitle": "نشطون في جميع المناطق"
+        "subtitle": "نشط في جميع المناطق"
       },
       "areas": {
         "title": "المناطق النشطة",
-        "subtitle": "تعمل بكامل طاقتها",
-        "noChange": "لا تغيير"
+        "subtitle": "تعمل بكامل طاقتها"
       },
       "issues": {
-        "title": "المشكلات المفتوحة",
+        "title": "المشاكل المفتوحة",
         "subtitle": "مقارنة بالأسبوع الماضي"
       },
       "resolved": {
-        "title": "تم حلها اليوم",
+        "title": "تم حله اليوم",
         "subtitle": "معدل كفاءة عالي"
       }
     },
     "map": {
-      "title": "النشاط المناطقي",
-      "standardIssues": "مشكلات عادية",
-      "criticalIssues": "حرجة / ذات أولوية عالية"
-    },
-    "recentActions": {
-      "title": "أحدث إجراءات المديرين",
-      "columns": {
-        "manager": "المدير",
-        "action": "الإجراء",
-        "time": "الوقت"
+      "loading":"تحميل الخريطة...",
+      "title": "نشاط المنطقة",
+      "showDetails": "عرض التفاصيل",
+      "reportStatus": {
+        "resolved": "تم الحل",
+        "pending": "قيد الانتظار",
+        "inprogress": "قيد التنفيذ",
+        "assigned": "مُعين",
+        "rejected": "مرفوض"
       }
     },
-    "dummyData": {
-      "areas": {
-        "north": "المنطقة الشمالية",
-        "south": "المنطقة الجنوبية",
-        "central": "المنطقة الوسطى",
-        "east": "المنطقة الشرقية"
-      },
-      "actions": {
-        "approved": "الموافقة على الإصلاح",
-        "flagged": "الإبلاغ عن مشكلة",
-        "assigned": "تعيين فريق",
-        "updated": "تحديث الحالة"
-      },
-      "status": {
-        "resolved": "تم الحل",
-        "critical": "حرج",
-        "pending": "قيد الانتظار",
-        "inProgress": "قيد التنفيذ"
-      },
-      "time": {
-        "minutesAgo": "منذ {0} دقيقة"
+    "recent": {
+      "title": "البلاغات الحديثة",
+      "untitled": "بلاغ بدون عنوان #{id}",
+      "empty": "لا توجد بلاغات حديثة.",
+      "columns": {
+        "reporterAndCategory": "المُبلِّغ والفئة",
+        "status": "الحالة",
+        "date": "التاريخ"
       }
     }
   },
 
   "home": {
     "welcome": {
-      "title": "مرحباً بعودتك، أيها المدير 👋",
-      "subtitle": "إليك ما يحدث اليوم في منصة سيتيفيكس.",
+      "title": "مرحباً بك مجدداً أيها المدير!",
+      "subtitle": "إليك نظرة عامة على الحالة الحالية للمنصة وأحدث الإنجازات.",
       "viewReports": "عرض البلاغات",
       "manageUsers": "إدارة المستخدمين"
     },
     "stats": {
       "totalUsers": "إجمالي المستخدمين",
-      "activeServices": "الخدمات النشطة",
-      "pendingRequests": "الطلبات المعلقة",
-      "needsAttention": "تحتاج إلى انتباه",
-      "userGrowth": "+12% هذا الشهر",
-      "serviceGrowth": "+5 جديدة اليوم"
+      "userGrowth": "نمو هذا الشهر",
+      "activeReports": "البلاغات النشطة",
+      "newToday": "جديد اليوم",
+      "pendingRequests": "البلاغات المعلقة",
+      "needsAttention": "بحاجة لاهتمام فوري"
     },
-    "activity": {
-      "title": "أحدث النشاطات",
-      "approved": "تمت الموافقة",
-      "pending": "قيد الانتظار",
-      "demoService": "طلب أحمد خدمة سباكة",
-      "demoUser": "تم تسجيل مستخدم جديد",
-      "hoursAgo": "منذ {0} ساعات"
+    "achievements": {
+      "title": "أبرز الإنجازات",
+      "error": "حدث خطأ أثناء تحميل الإنجازات الأخيرة.",
+      "empty": "لا توجد إنجازات حديثة. يجب على العمال إنجاز المزيد من المهام!",
+      "completedAt": "أُنجزت"
     }
   },
 

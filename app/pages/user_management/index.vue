@@ -86,7 +86,7 @@
 
         <div class="flex flex-1 overflow-hidden relative">
             <div v-if="isSidebarOpen" @click="isSidebarOpen = false"
-                class="fixed inset-0 bg-slate-900/40 z-[70] md:hidden backdrop-blur-sm"></div>
+                class="fixed inset-0 bg-slate-900/40 z-[70] md:hidden"></div>
 
             <aside :class="[
                 'bg-white border-r rtl:border-l rtl:border-r-0 border-gray-200 transition-all duration-300 flex flex-col overflow-y-auto overflow-x-hidden z-[70]',
@@ -219,11 +219,11 @@
 
                             <div v-if="isExportDropdownOpen"
                                 class="absolute right-0 left-0 sm:left-auto mt-2 w-full sm:w-48 bg-white border border-gray-100 rounded-lg shadow-xl z-30 overflow-hidden">
-                                <button @click="exportToPDF('filtered')"
+                                <button @click="exportToExcel('filtered')"
                                     class="w-full text-start px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-emerald-600 transition-colors border-b border-gray-100">
                                     {{ $t('users.exportFiltered') }}
                                 </button>
-                                <button @click="exportToPDF('all')"
+                                <button @click="exportToExcel('all')"
                                     class="w-full text-start px-4 py-3 text-sm font-medium text-gray-700 hover:bg-gray-50 hover:text-emerald-600 transition-colors">
                                     {{ $t('users.exportAll') }}
                                 </button>
@@ -368,7 +368,7 @@
                 enter-to-class="opacity-100" leave-active-class="transition duration-150 ease-in"
                 leave-from-class="opacity-100" leave-to-class="opacity-0">
                 <div v-if="isAddManagerOpen" class="fixed inset-0 z-[200] flex items-center justify-center p-4">
-                    <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-[2px]" @click="isAddManagerOpen = false">
+                    <div class="absolute inset-0 bg-slate-900/40" @click="isAddManagerOpen = false">
                     </div>
 
                     <div
@@ -547,6 +547,6 @@ const {
     currentPage, totalPages, totalCount,
 
     // Export & Utility variables
-    isExportDropdownOpen, isExporting, exportToPDF
+    isExportDropdownOpen, isExporting, exportToExcel
 } = useUserManagement()
 </script>

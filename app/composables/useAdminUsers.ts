@@ -1,7 +1,6 @@
 export const useAdminUsers = () => {
-  const accessToken = useState<string | null>("accessToken", () => null);
+  const { accessToken } = useAuth();
 
-  // جلب كوكي اللغة
   const langCookie = useCookie<string>("i18n_redirected");
 
   const { apiAdminUsers } = useRuntimeConfig().public;

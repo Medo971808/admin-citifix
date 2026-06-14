@@ -3,7 +3,6 @@
 @tailwind utilities;
 
 @layer base {
-  /* This controls the global font based on the HTML direction */
   html[dir="ltr"] {
     @apply font-english;
   }
@@ -12,8 +11,6 @@
     @apply font-arabic;
   }
 }
-
-/* REMOVED: The body font-family rule */
 
 html,
 body {

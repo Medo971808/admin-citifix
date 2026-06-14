@@ -116,7 +116,7 @@
 
         <Transition name="modal">
             <div v-if="isClearModalOpen" class="fixed inset-0 z-[200] flex items-center justify-center p-4">
-                <div class="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" @click="isClearModalOpen = false"></div>
+                <div class="absolute inset-0 bg-slate-900/40" @click="isClearModalOpen = false"></div>
 
                 <div
                     class="relative bg-white rounded-2xl shadow-2xl w-full max-w-md p-6 overflow-hidden transform transition-all">

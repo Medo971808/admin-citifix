@@ -94,56 +94,6 @@
                         </div>
                     </div>
 
-                    <div class="space-y-4">
-                        <h3 class="text-sm font-bold text-slate-700 uppercase tracking-wide">{{
-                            $t('settings.appearance.theme') }}</h3>
-                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
-                            <button @click="colorMode.preference = 'light'" :class="[
-                                'relative flex flex-col items-center p-4 border rounded-xl transition-all duration-200',
-                                colorMode.preference === 'light' ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500' : 'border-gray-200 hover:border-indigo-200 hover:bg-gray-50'
-                            ]">
-                                <div
-                                    class="w-full h-16 bg-gray-100 rounded-lg mb-3 border border-gray-200 flex items-center justify-center">
-                                    <v-icon class="text-yellow-500" size="large">mdi-white-balance-sunny</v-icon>
-                                </div>
-                                <span
-                                    :class="['font-bold', colorMode.preference === 'light' ? 'text-indigo-900' : 'text-slate-700']">
-                                    {{ $t('settings.appearance.light') }}
-                                </span>
-                            </button>
-
-                            <button @click="colorMode.preference = 'dark'" :class="[
-                                'relative flex flex-col items-center p-4 border rounded-xl transition-all duration-200',
-                                colorMode.preference === 'dark' ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500' : 'border-gray-200 hover:border-indigo-200 hover:bg-gray-50'
-                            ]">
-                                <div
-                                    class="w-full h-16 bg-slate-800 rounded-lg mb-3 border border-slate-700 flex items-center justify-center">
-                                    <v-icon class="text-indigo-300" size="large">mdi-moon-waning-crescent</v-icon>
-                                </div>
-                                <span
-                                    :class="['font-bold', colorMode.preference === 'dark' ? 'text-indigo-900' : 'text-slate-700']">
-                                    {{ $t('settings.appearance.dark') }}
-                                </span>
-                            </button>
-
-                            <button @click="colorMode.preference = 'system'" :class="[
-                                'relative flex flex-col items-center p-4 border rounded-xl transition-all duration-200',
-                                colorMode.preference === 'system' ? 'border-indigo-500 bg-indigo-50 ring-1 ring-indigo-500' : 'border-gray-200 hover:border-indigo-200 hover:bg-gray-50'
-                            ]">
-                                <div
-                                    class="w-full h-16 bg-gradient-to-r from-gray-100 to-slate-800 rounded-lg mb-3 border border-gray-300 flex items-center justify-center">
-                                    <v-icon class="text-gray-400" size="large">mdi-monitor</v-icon>
-                                </div>
-                                <span
-                                    :class="['font-bold', colorMode.preference === 'system' ? 'text-indigo-900' : 'text-slate-700']">
-                                    {{ $t('settings.appearance.system') }}
-                                </span>
-                            </button>
-                        </div>
-                    </div>
-
-                    <hr class="border-gray-100 my-6">
-
                     <div>
                         <div class="flex justify-between items-end mb-4">
                             <div>
@@ -186,7 +136,6 @@
 
 <script setup>
 const { locale, setLocale } = useI18n()
-const colorMode = useColorMode()
 const { fontSize } = useAppearance()
 
 const changeLanguage = (lang) => {

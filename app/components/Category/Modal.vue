@@ -3,8 +3,10 @@ const props = defineProps<{
     isOpen: boolean;
     initialData?: {
         id?: string | number;
-        name: { en: string, ar: string };
-        description: { en: string, ar: string };
+        nameEn: string,
+        nameAr: string,
+        descriptionEn:string,
+        descriptionAr:string,
         departmentId?: string | number;
     };
     currentdepartmentname?: any;
@@ -71,12 +73,12 @@ watch(() => props.isOpen, (newVal) => {
             form.value = {
                 id: props.initialData.id || null,
                 name: {
-                    en: props.initialData.name?.en || '',
-                    ar: props.initialData.name?.ar || ''
+                    en: props.initialData.nameEn || '',
+                    ar: props.initialData.nameAr || ''
                 },
                 description: {
-                    en: props.initialData.description?.en || '',
-                    ar: props.initialData.description?.ar || ''
+                    en: props.initialData.descriptionEn || '',
+                    ar: props.initialData.descriptionAr || ''
                 },
                 departmentId: resolvedDeptId,
             };
@@ -125,7 +127,7 @@ const handleSave = () => {
             leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
 
             <div v-if="isOpen" @click.self="closeModal"
-                class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm overflow-y-auto">
+                class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/40 overflow-y-auto">
 
                 <div
                     class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-visible transform transition-all border border-slate-100 my-8 flex flex-col max-h-[90vh]">

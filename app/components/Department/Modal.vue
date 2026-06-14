@@ -4,8 +4,10 @@ const props = defineProps<{
     initialData?: {
         id?: string | number;
         departmentId?: string | number;
-        name: { en: string, ar: string };
-        description: { en: string, ar: string };
+        nameEn: string,
+        nameAr: string,
+        descriptionEn:string,
+        descriptionAr:string,
     };
 }>();
 
@@ -24,12 +26,12 @@ watch(() => props.isOpen, (newVal) => {
             form.value = {
                 id: props.initialData.id || props.initialData.departmentId || null,
                 name: {
-                    en: props.initialData.name?.en || '',
-                    ar: props.initialData.name?.ar || ''
+                    en: props.initialData.nameEn || '',
+                    ar: props.initialData.nameAr || ''
                 },
                 description: {
-                    en: props.initialData.description?.en || '',
-                    ar: props.initialData.description?.ar || ''
+                    en: props.initialData.descriptionEn || '',
+                    ar: props.initialData.descriptionAr || ''
                 },
             };
         } else {
@@ -60,7 +62,7 @@ const handleSave = () => {
             leave-from-class="opacity-100 scale-100" leave-to-class="opacity-0 scale-95">
 
             <div v-if="isOpen" @click.self="closeModal"
-                class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/40 backdrop-blur-sm overflow-y-auto">
+                class="fixed inset-0 z-[200] flex items-center justify-center p-4 bg-slate-900/40 overflow-y-auto">
 
                 <div
                     class="bg-white rounded-3xl shadow-2xl w-full max-w-lg overflow-hidden transform transition-all border border-slate-100 my-8">

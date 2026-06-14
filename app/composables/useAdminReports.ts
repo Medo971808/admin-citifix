@@ -5,7 +5,7 @@ interface PaginatedReportsResponse {
 }
 
 export const useAdminReports = () => {
-  const accessToken = useState<string | null>("accessToken", () => null);
+  const { accessToken } = useAuth();
 
   const langCookie = useCookie<string>("i18n_redirected");
 

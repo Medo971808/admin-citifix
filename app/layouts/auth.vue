@@ -34,7 +34,7 @@
 
         <div class="w-full lg:w-1/2 flex flex-col min-h-screen bg-white">
 
-            <div class="flex justify-center pt-10 cursor-pointer" @click="navigateTo('/admin')">
+            <div class="flex justify-center pt-10 cursor-pointer" @click="navigateTo('/')">
                 <nuxt-img src="/citiFix.svg" alt="Admin Logo"
                     class="w-16 h-auto opacity-90 hover:opacity-100 transition" />
             </div>

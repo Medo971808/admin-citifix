@@ -1,15 +1,15 @@
-interface LoginInput {
+export interface LoginInput {
   email: string;
   password: string;
 }
 
-interface RefreshAndAccessToken {
+export interface RefreshAndAccessToken {
   accessToken: string;
   refreshToken: string;
   role: string;
 }
 
-interface User {
+export interface User {
   id: string;
   username: string;
   email: string;
@@ -17,44 +17,29 @@ interface User {
   fullName: string;
   nationalId: string;
   dateOfBirth: string;
-  age: 0;
+  age: number;
   phoneNumber: string;
   address: string;
-  verified: true;
+  verified: boolean;
   profileImage: string;
 }
 
 export const useAuth = () => {
-  const user = useState<any>("user", () => null);
+  const user = useState<User | undefined>("user", () => undefined);
 
-  // 1. Both tokens are now reactive states instead of cookies
-  const accessToken = useState<string | null>("accessToken", () => null);
-  const refreshToken = useState<string | null>("refreshToken", () => null);
-
-  // 2. Safely load from localStorage ONLY on the client
-  if (import.meta.client) {
-    accessToken.value = localStorage.getItem("accessToken");
-    refreshToken.value = localStorage.getItem("refreshToken");
-  }
-
-  // Helper function to keep State and LocalStorage perfectly synced
-  const syncTokens = (access: string | null, refresh: string | null) => {
-    accessToken.value = access;
-    refreshToken.value = refresh;
-
-    if (import.meta.client) {
-      if (access) localStorage.setItem("accessToken", access);
-      else localStorage.removeItem("accessToken");
-
-      if (refresh) localStorage.setItem("refreshToken", refresh);
-      else localStorage.removeItem("refreshToken");
-    }
-  };
+  const accessToken = useCookie<string | undefined>("citifix-access", {
+    maxAge: 60 * 58,
+    path: "/",
+  });
+  
+  const refreshToken = useCookie<string | undefined>("citifix-refresh", {
+    maxAge: 60 * 60 * 24 * 7,
+    path: "/",
+  });
 
   const langCookie = useCookie<string>("i18n_redirected");
   const { apiAuthUrl } = useRuntimeConfig().public;
 
-  // login
   const login = async (inputs: LoginInput) => {
     try {
       const data = await $fetch<RefreshAndAccessToken>(`${apiAuthUrl}/login`, {
@@ -75,8 +60,8 @@ export const useAuth = () => {
         };
       }
 
-      // Use helper to update state & localStorage together
-      syncTokens(data.accessToken, data.refreshToken);
+      accessToken.value = data.accessToken;
+      refreshToken.value = data.refreshToken;
 
       return { success: true };
     } catch (error: any) {
@@ -87,7 +72,6 @@ export const useAuth = () => {
     }
   };
 
-  // logout
   const logout = async () => {
     try {
       await $fetch(`${apiAuthUrl}/logout`, {
@@ -100,46 +84,59 @@ export const useAuth = () => {
           refreshToken: refreshToken.value,
         },
       });
-
-      // Wipe tokens and user data
-      syncTokens(null, null);
-      user.value = null;
+    } catch (error: any) {
+      console.warn("Logout API failed, but clearing local state anyway.");
+    } finally {
+      accessToken.value = undefined;
+      refreshToken.value = undefined;
+      user.value = undefined;
 
       return { success: true, message: "Logged out successfully" };
-    } catch (error: any) {
-      return {
-        success: false,
-        message: error.data?.errors?.[0] || "Logout failed",
-      };
     }
   };
 
-  // refreshUserToken
   const refreshUserToken = async () => {
-    try {
-      // Switched to $fetch for cleaner pure-CSR token management
-      const data = await $fetch<RefreshAndAccessToken>(
-        `${apiAuthUrl}/refresh-token`,
-        {
-          method: "POST",
-          body: {
-            refreshToken: refreshToken.value,
-          },
-        },
-      );
+    if (!refreshToken.value) return { success: false };
 
-      if (!data) return { success: false };
+    const nuxtApp = useNuxtApp() as any;
 
-      syncTokens(data.accessToken, data.refreshToken);
-
-      return { success: true, user: user.value };
-    } catch (error) {
-      return { success: false };
+    if (nuxtApp._refreshPromise) {
+      return nuxtApp._refreshPromise;
     }
+
+    nuxtApp._refreshPromise = (async () => {
+      try {
+        const data = await $fetch<RefreshAndAccessToken>(
+          `${apiAuthUrl}/refresh-token`,
+          {
+            method: "POST",
+            body: {
+              refreshToken: refreshToken.value,
+            },
+            retry: 0,
+          },
+        );
+
+        if (!data) return { success: false };
+
+        accessToken.value = data.accessToken;
+        refreshToken.value = data.refreshToken;
+
+        return { success: true, user: user.value };
+      } catch (error) {
+        user.value = undefined;
+        accessToken.value = undefined;
+        refreshToken.value = undefined;
+        return { success: false };
+      } finally {
+        nuxtApp._refreshPromise = null;
+      }
+    })();
+
+    return nuxtApp._refreshPromise;
   };
 
-  // getProfile
-  const getProfile = async () => {
+  const getProfile = async (force: boolean = false) => {
     try {
       const data = await $fetch<User>(`${apiAuthUrl}/profile`, {
         headers: {
@@ -152,8 +149,8 @@ export const useAuth = () => {
 
       return { success: true, user: user.value };
     } catch (error: any) {
-      user.value = null;
-      return { success: false };
+      user.value = undefined;
+      return { success: false, status: error.status };
     }
   };
 

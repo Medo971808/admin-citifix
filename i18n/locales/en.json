@@ -4,6 +4,7 @@
     "subtitle": "ADMIN DASHBOARD"
   },
   "nav": {
+    "home": "Home",
     "dashboard": "Dashboard",
     "areas": "Areas",
     "departments": "Departments",
@@ -99,38 +100,34 @@
 
   "home": {
     "welcome": {
-      "title": "Welcome back, Admin 👋",
-      "subtitle": "Here's what's happening today in CitiFix platform.",
+      "title": "Welcome Back, Admin!",
+      "subtitle": "Here is an overview of the platform's current status and latest achievements.",
       "viewReports": "View Reports",
       "manageUsers": "Manage Users"
     },
     "stats": {
       "totalUsers": "Total Users",
-      "activeServices": "Active Services",
-      "pendingRequests": "Pending Requests",
-      "needsAttention": "Needs attention",
-      "userGrowth": "+12% this month",
-      "serviceGrowth": "+5 new today"
+      "userGrowth": "growth this month",
+      "activeReports": "Active Reports",
+      "newToday": "new today",
+      "pendingRequests": "Pending Reports",
+      "needsAttention": "Needs immediate attention"
     },
-    "activity": {
-      "title": "Recent Activity",
-      "approved": "Approved",
-      "pending": "Pending",
-      "demoService": "Ahmed requested plumbing service",
-      "demoUser": "New user registered",
-      "hoursAgo": "{0} hours ago"
+    "achievements": {
+      "title": "Top Achievements",
+      "error": "Failed to load recent achievements.",
+      "empty": "No recent achievements found. Workers need to complete more tasks!",
+      "completedAt": "Completed"
     }
   },
 
   "dashboard": {
     "header": {
       "title": "Dashboard Overview",
-      "subtitle": "Welcome back, here's what's happening across the city today.",
-      "searchPlaceholder": "Search Areas, managers, or issues..."
+      "subtitle": "Welcome back, here's what's happening across the city today."
     },
     "actions": {
       "exportReport": "Export Report",
-      "addManager": "Add Manager",
       "viewAll": "View All"
     },
     "metrics": {
@@ -140,8 +137,7 @@
       },
       "areas": {
         "title": "Active Areas",
-        "subtitle": "Fully operational",
-        "noChange": "No change"
+        "subtitle": "Fully operational"
       },
       "issues": {
         "title": "Open Issues",
@@ -153,39 +149,25 @@
       }
     },
     "map": {
-      "title": "Areaal Activity",
-      "standardIssues": "Standard Issues",
-      "criticalIssues": "Critical / High Priority"
-    },
-    "recentActions": {
-      "title": "Recent Manager Actions",
-      "columns": {
-        "manager": "Manager",
-        "action": "Action",
-        "time": "Time"
+      "loading":"Loading Map...",
+      "title": "Area Activity",
+      "showDetails": "Show Details",
+      "reportStatus": {
+        "resolved": "Resolved",
+        "pending": "Pending",
+        "inprogress": "In Progress",
+        "assigned": "Assigned",
+        "rejected": "Rejected"
       }
     },
-    "dummyData": {
-      "areas": {
-        "north": "North Area",
-        "south": "South Area",
-        "central": "Central",
-        "east": "East Zone"
-      },
-      "actions": {
-        "approved": "Approved Repair",
-        "flagged": "Flagged Issue",
-        "assigned": "Assigned Team",
-        "updated": "Updated Status"
-      },
-      "status": {
-        "resolved": "Resolved",
-        "critical": "Critical",
-        "pending": "Pending",
-        "inProgress": "In Progress"
-      },
-      "time": {
-        "minutesAgo": "{0}m ago"
+    "recent": {
+      "title": "Recent Reports",
+      "untitled": "Untitled Report #{id}",
+      "empty": "No recent reports found.",
+      "columns": {
+        "reporterAndCategory": "Reporter & Category",
+        "status": "Status",
+        "date": "Date"
       }
     }
   },

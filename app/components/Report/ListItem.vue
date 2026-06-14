@@ -31,7 +31,7 @@ const formatDate = (dateString: string) => {
             </div>
 
             <div v-if="report.imagesUrls && report.imagesUrls.length > 1"
-                class="absolute bottom-1 right-1 bg-black/60 text-white text-[9px] font-bold px-1.5 py-0.5 rounded backdrop-blur-sm">
+                class="absolute bottom-1 right-1 bg-black/60 text-white text-[9px] font-bold px-1.5 py-0.5 rounded">
                 +{{ report.imagesUrls.length - 1 }}
             </div>
         </div>

@@ -220,11 +220,12 @@ export const useUserManagement = () => {
     isLoading.value = false;
   });
 
-  const exportToPDF = async (mode: "all" | "filtered") => {
+  const exportToExcel = async (mode: "all" | "filtered") => {
     isExportDropdownOpen.value = false;
     isExporting.value = true;
 
     try {
+      // 1. Fetching logic
       const roleToFetch =
         mode === "all" ? "" : selectedFilters.value.toLowerCase();
       const limit =
@@ -240,117 +241,83 @@ export const useUserManagement = () => {
         verified:
           mode === "all"
             ? undefined
-            : selectedVerification.value !== null
-              ? selectedVerification.value
-              : undefined,
+            : (selectedVerification.value ?? undefined),
         status:
-          mode === "all"
-            ? undefined
-            : selectedStatus.value !== null
-              ? selectedStatus.value
-              : undefined,
+          mode === "all" ? undefined : (selectedStatus.value ?? undefined),
         page: 1,
         pageSize: limit,
       });
 
       if (!res.success || !res.users) {
-        alert("Failed to fetch the complete user list for export.");
-        isExporting.value = false;
+        alert("Failed to fetch the user list for export.");
         return;
       }
 
-      const doc = new jsPDF();
-      doc.setFontSize(22);
-      doc.setTextColor(5, 150, 105);
-      doc.setFont("helvetica", "bold");
-      doc.text(t("CitiFix User Directory"), 14, 22);
+      const rows = res.users
+        .map(
+          (u: any) => `
+      <tr>
+        <td>${u.fullName || ""}</td>
+        <td>${u.email || ""}</td>
+        <td>${u.address || "-"}</td>
+        <td>${u.verified ? "Verified" : "Unverified"}</td>
+        <td>${u.isActive !== false ? "Active" : "Inactive"}</td>
+        <td>${u.role || ""}</td>
+      </tr>`,
+        )
+        .join("");
 
-      doc.setFontSize(10);
-      doc.setTextColor(100, 100, 100);
-      doc.setFont("helvetica", "normal");
-      doc.text(
-        `${t("Generated on:")} ${new Date().toLocaleDateString()}`,
-        14,
-        30,
-      );
+      const isRtl = locale.value === "ar";
+      const tableHtml = `
+      <html xmlns:o="urn:schemas-microsoft-com:office:office" xmlns:x="urn:schemas-microsoft-com:office:excel" xmlns="http://www.w3.org/TR/REC-html40">
+      <head>
+        <meta charset="UTF-8">
+        <style>
+          table { border-collapse: collapse; width: 100%; direction: ${isRtl ? "rtl" : "ltr"}; }
+          th { background-color: #059669; color: #ffffff; font-weight: bold; padding: 10px; text-align: center; }
+          td { border: 1px solid #e2e8f0; padding: 8px; text-align: ${isRtl ? "right" : "left"}; }
+        </style>
+      </head>
+      <body>
+        <table>
+          <thead>
+            <tr>
+              <th style="width: 250px;">Name</th>
+              <th style="width: 300px;">Email</th>
+              <th style="width: 200px;">Area</th>
+              <th style="width: 150px;">Verification</th>
+              <th style="width: 150px;">Status</th>
+              <th style="width: 150px;">Role</th>
+            </tr>
+          </thead>
+          <tbody>${rows}</tbody>
+        </table>
+      </body>
+      </html>`;
 
-      doc.setFontSize(10);
-      doc.setTextColor(5, 150, 105);
-      let filterText =
-        mode === "all"
-          ? t("Filter: All Users")
-          : t(`Filter: ${selectedFilters.value}`);
-      if (searchQuery.value && mode !== "all") {
-        filterText += ` | Search: "${searchQuery.value}"`;
-      }
-      doc.text(filterText, 14, 35);
-
-      const tableColumns = [
-        "Name",
-        "Email",
-        "Area",
-        "Verification",
-        "Status",
-        "Role",
-      ];
-      const tableRows = res.users.map((u: any) => [
-        u.fullName,
-        u.email,
-        u.address || "-",
-        u.verified ? "Verified" : "Unverified",
-        u.isActive !== false ? "Active" : "Inactive",
-        u.role,
-      ]);
-
-      autoTable(doc, {
-        head: [tableColumns],
-        body: tableRows,
-        startY: 42,
-        theme: "grid",
-        columnStyles: {
-          0: { cellWidth: 40 },
-          1: { cellWidth: 50 },
-          2: { cellWidth: 30 },
-          3: { cellWidth: 25 },
-          4: { cellWidth: 22 },
-          5: { cellWidth: 23 },
-        },
-        headStyles: {
-          fillColor: [5, 150, 105],
-          textColor: [255, 255, 255],
-          fontStyle: "bold",
-        },
-        styles: {
-          fontSize: 7.5,
-          cellPadding: 4,
-          textColor: [50, 50, 50],
-        },
-        alternateRowStyles: {
-          fillColor: [248, 250, 252],
-        },
-        didDrawPage: function (data) {
-          const pageStr = "Page " + (doc.internal as any).getNumberOfPages();
-          doc.setFontSize(8);
-          doc.setTextColor(150, 150, 150);
-          doc.text(
-            pageStr,
-            (data.settings.margin as any).left,
-            doc.internal.pageSize.getHeight() - 10,
-          );
-        },
+      const blob = new Blob(["\uFEFF" + tableHtml], {
+        type: "application/vnd.ms-excel",
       });
+      const url = URL.createObjectURL(blob);
 
-      let finalY = (doc as any).lastAutoTable.finalY + 15;
-      if (finalY > doc.internal.pageSize.getHeight() - 40) doc.addPage();
+      const link = document.createElement("a");
+      link.href = url;
 
       const filename =
         mode === "all"
-          ? "citifix_all_users.pdf"
-          : `citifix_${selectedFilters.value.toLowerCase()}.pdf`;
-      doc.save(filename);
+          ? "citifix_all_users.xls"
+          : `citifix_${selectedFilters.value.toLowerCase()}.xls`;
+
+      link.setAttribute("download", filename);
+      document.body.appendChild(link);
+      link.click();
+
+      // 5. Cleanup
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
     } catch (error) {
-      console.error("Failed to generate PDF", error);
-      alert("There was an error generating the PDF.");
+      console.error("Failed to generate Excel", error);
+      alert("There was an error generating the Excel file.");
     } finally {
       isExporting.value = false;
     }
@@ -427,7 +394,7 @@ export const useUserManagement = () => {
     // Export & Helpers
     isExportDropdownOpen,
     isExporting,
-    exportToPDF,
+    exportToExcel,
     formatRelativeTime,
   };
 };

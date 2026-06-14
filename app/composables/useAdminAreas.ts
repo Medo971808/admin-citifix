@@ -29,9 +29,8 @@ interface GetAllAreas {
 }
 
 export const useAdminAreas = () => {
-  const accessToken = useState<string | null>("accessToken", () => null);
+  const { accessToken } = useAuth();
 
-  // جلب كوكي اللغة
   const langCookie = useCookie<string>("i18n_redirected");
 
   const { apiAdminAreas } = useRuntimeConfig().public;
@@ -42,8 +41,8 @@ export const useAdminAreas = () => {
       const data = await $fetch(apiAdminAreas, {
         method: "POST",
         headers: {
-            "Accept-Language": langCookie.value || "en",
-            Authorization: `Bearer ${accessToken.value}`,
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
         },
         body: payload,
       });
@@ -71,8 +70,8 @@ export const useAdminAreas = () => {
           searchQuery,
         },
         headers: {
-            "Accept-Language": langCookie.value || "en",
-            Authorization: `Bearer ${accessToken.value}`,
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
         },
       });
 
@@ -94,8 +93,8 @@ export const useAdminAreas = () => {
       const data = await $fetch(`${apiAdminAreas}/${areaId}`, {
         method: "GET",
         headers: {
-            "Accept-Language": langCookie.value || "en",
-            Authorization: `Bearer ${accessToken.value}`,
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
         },
       });
       return { success: true, area: data };
@@ -112,8 +111,8 @@ export const useAdminAreas = () => {
       const data = await $fetch(`${apiAdminAreas}/${id}`, {
         method: "PUT",
         headers: {
-            "Accept-Language": langCookie.value || "en",
-            Authorization: `Bearer ${accessToken.value}`,
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
         },
         body: bodyData,
       });
@@ -130,8 +129,8 @@ export const useAdminAreas = () => {
       const data = await $fetch(`${apiAdminAreas}/${areaId}`, {
         method: "DELETE",
         headers: {
-            "Accept-Language": langCookie.value || "en",
-            Authorization: `Bearer ${accessToken.value}`,
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
         },
       });
       return { success: true, data };
@@ -152,8 +151,8 @@ export const useAdminAreas = () => {
         method: "GET",
         query: { page, pageSize },
         headers: {
-            "Accept-Language": langCookie.value || "en",
-            Authorization: `Bearer ${accessToken.value}`,
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
         },
       });
 
@@ -181,7 +180,7 @@ export const useAdminAreas = () => {
           headers: {
             "Accept-Language": langCookie.value || "en",
             Authorization: `Bearer ${accessToken.value}`,
-        },
+          },
         },
       );
       return { success: true, department: data };
@@ -201,7 +200,7 @@ export const useAdminAreas = () => {
           headers: {
             "Accept-Language": langCookie.value || "en",
             Authorization: `Bearer ${accessToken.value}`,
-        },
+          },
           body: {
             boundaries: inputs.boundaries,
           },
@@ -209,7 +208,7 @@ export const useAdminAreas = () => {
       );
       return { success: true, data };
     } catch (err: any) {
-      const backendMessage = err.data?.error
+      const backendMessage = err.data?.error;
       return { success: false, err: backendMessage };
     }
   };
@@ -220,8 +219,8 @@ export const useAdminAreas = () => {
       const data = await $fetch(`${apiAdminAreas}/${areaId}/reports/count`, {
         method: "GET",
         headers: {
-            "Accept-Language": langCookie.value || "en",
-            Authorization: `Bearer ${accessToken.value}`,
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
         },
       });
       return { success: true, count: data };
@@ -236,8 +235,8 @@ export const useAdminAreas = () => {
       const data = await $fetch(`${apiAdminAreas}/${areaId}/managers/count`, {
         method: "GET",
         headers: {
-            "Accept-Language": langCookie.value || "en",
-            Authorization: `Bearer ${accessToken.value}`,
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
         },
       });
       return { success: true, count: data };
@@ -256,7 +255,7 @@ export const useAdminAreas = () => {
           headers: {
             "Accept-Language": langCookie.value || "en",
             Authorization: `Bearer ${accessToken.value}`,
-        },
+          },
         },
       );
       return { success: true, count: data };
@@ -275,8 +274,8 @@ export const useAdminAreas = () => {
       const data = await $fetch(`${apiAdminAreas}/${areaId}/status`, {
         method: "PATCH",
         headers: {
-            "Accept-Language": langCookie.value || "en",
-            Authorization: `Bearer ${accessToken.value}`,
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
         },
         body: payload,
       });
@@ -300,7 +299,7 @@ export const useAdminAreas = () => {
           headers: {
             "Accept-Language": langCookie.value || "en",
             Authorization: `Bearer ${accessToken.value}`,
-        },
+          },
           body: payload,
         },
       );
@@ -317,8 +316,8 @@ export const useAdminAreas = () => {
       const data = await $fetch(`${apiAdminAreas}/list`, {
         method: "GET",
         headers: {
-            "Accept-Language": langCookie.value || "en",
-            Authorization: `Bearer ${accessToken.value}`,
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
         },
       });
       return { success: true, areas: data };
