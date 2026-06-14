@@ -66,19 +66,21 @@ const statusColorClass = computed(() => {
 
 const isMediaModalOpen = ref(false)
 const currentIndex = ref(0)
-const slideDirection = ref('slide-left') // Tracks animation direction
+const slideDirection = ref('slide-left') 
 
+// Add completion images to the global media pool so the modal handles them
 const allMedia = computed(() => {
     if (!report.value) return [];
     const images = (report.value.imagesUrls || []).map((url: string) => ({ url, type: 'image' }));
     const videos = (report.value.videosUrls || []).map((url: string) => ({ url, type: 'video' }));
-    return [...images, ...videos];
+    const completionImages = (report.value.completion?.imageUrls || []).map((url: string) => ({ url, type: 'image' }));
+    return [...images, ...videos, ...completionImages];
 });
 
 const openMediaModal = (url: string) => {
     const index = allMedia.value.findIndex(m => m.url === url);
     currentIndex.value = index !== -1 ? index : 0;
-    slideDirection.value = 'slide-left'; // Default reset
+    slideDirection.value = 'slide-left'; 
     isMediaModalOpen.value = true;
 }
 
@@ -97,6 +99,7 @@ const prevMedia = () => {
     slideDirection.value = 'slide-right';
     currentIndex.value = (currentIndex.value - 1 + allMedia.value.length) % allMedia.value.length;
 }
+
 const { locale, locales } = useI18n();
 
 const isRtl = computed(() => {
@@ -244,6 +247,37 @@ const processSwipe = () => {
                                         <path d="M4 4l12 6-12 6V4z"></path>
                                     </svg>
                                 </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div v-if="report.completion" class="bg-white rounded-3xl p-8 border border-emerald-100 shadow-sm relative overflow-hidden">
+                    <div class="absolute top-0 left-0 rtl:left-auto rtl:right-0 w-full h-1.5 bg-gradient-to-r rtl:bg-gradient-to-l from-emerald-400 to-emerald-600"></div>
+
+                    <h3 class="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
+                        ✅ {{ $t('reports.details.completion.title') }}
+                    </h3>
+
+                    <div v-if="report.completion.note" class="mb-6">
+                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">{{ $t('reports.details.completion.note') }}</h4>
+                        <p dir="auto" class="text-emerald-900 text-base leading-relaxed bg-emerald-50/50 p-6 rounded-2xl border border-emerald-100/50 whitespace-pre-wrap">
+                            {{ report.completion.note }}
+                        </p>
+                    </div>
+
+                    <div v-if="report.completion.imageUrls?.length > 0">
+                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                            📸 {{ $t('reports.details.completion.images') }}
+                            <span class="text-xs font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">
+                                {{ report.completion.imageUrls.length }}
+                            </span>
+                        </h4>
+                        <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                            <div v-for="(img, idx) in report.completion.imageUrls" :key="'comp-img-' + idx"
+                                class="aspect-square rounded-2xl overflow-hidden border border-emerald-100 shadow-sm group cursor-pointer"
+                                @click="openMediaModal(img)">
+                                <img :src="img" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                             </div>
                         </div>
                     </div>

@@ -101,23 +101,31 @@
   "home": {
     "welcome": {
       "title": "Welcome Back, Admin!",
-      "subtitle": "Here is an overview of the platform's current status and latest achievements.",
+      "subtitle": "Here's what's happening across the city today.",
       "viewReports": "View Reports",
       "manageUsers": "Manage Users"
     },
     "stats": {
       "totalUsers": "Total Users",
-      "userGrowth": "growth this month",
+      "userGrowth": "vs last month",
       "activeReports": "Active Reports",
       "newToday": "new today",
-      "pendingRequests": "Pending Reports",
-      "needsAttention": "Needs immediate attention"
+      "pendingRequests": "Pending Requests",
+      "needsAttention": "Needs attention"
     },
     "achievements": {
       "title": "Top Achievements",
-      "error": "Failed to load recent achievements.",
-      "empty": "No recent achievements found. Workers need to complete more tasks!",
-      "completedAt": "Completed"
+      "addButton": "Add Achievement",
+      "error": "Failed to load achievements",
+      "empty": "No top achievements have been featured yet.",
+      "completedAt": "Completed",
+      "modal": {
+        "title": "Select Top Achievement",
+        "subtitle": "Choose a completed report to feature on the dashboard.",
+        "loading": "Loading achievements...",
+        "empty": "No available achievements to add.",
+        "selectButton": "Select"
+      }
     }
   },
 
@@ -149,7 +157,7 @@
       }
     },
     "map": {
-      "loading":"Loading Map...",
+      "loading": "Loading Map...",
       "title": "Area Activity",
       "showDetails": "Show Details",
       "reportStatus": {
@@ -596,6 +604,11 @@
         "confirm": "Yes, Delete",
         "deleting": "Deleting..."
       }
+    },
+    "completion": {
+      "title": "Completion Details",
+      "note": "Resolution Note",
+      "images": "Completion Media"
     }
   },
 
