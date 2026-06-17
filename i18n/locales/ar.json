@@ -593,7 +593,11 @@
       },
       "actions": {
         "updateStatus": "تحديث الحالة",
-        "deleteReport": "حذف البلاغ"
+        "deleteReport": "حذف البلاغ",
+        "deleteConfirmTitle": "حذف البلاغ",
+        "deleteConfirmText": "هل أنت متأكد أنك تريد حذف هذا البلاغ؟ لا يمكن التراجع عن هذا الإجراء.",
+        "btnCancel": "إلغاء",
+        "btnConfirmDelete": "نعم، احذف"
       },
       "deleteModal": {
         "title": "حذف البلاغ؟",

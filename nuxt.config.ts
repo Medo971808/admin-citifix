@@ -35,6 +35,7 @@ export default defineNuxtConfig({
       apiAdminNotifications: process.env.API_ADMIN_NOTIFICATIONS_URL,
       apiAdminDashboard: process.env.API_ADMIN_DASHBOARD_URL,
       apiAdminAchivements: process.env.API_ADMIN_ACHIVEMENTS_URL,
+      apiUrl: process.env.API_URL,
     },
   },
 

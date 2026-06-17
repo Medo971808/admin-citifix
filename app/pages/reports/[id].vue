@@ -1,6 +1,36 @@
 <script setup lang="ts">
 const route = useRoute();
-const { getReportById } = useAdminReports();
+const { getReportById, deleteReport } = useAdminReports();
+
+const snackbar = ref({
+    show: false,
+    message: '',
+    color: 'success'
+})
+
+const showMessage = (msg: string, color: 'success' | 'error' = 'success') => {
+    snackbar.value.message = msg
+    snackbar.value.color = color
+    snackbar.value.show = true
+}
+
+const showDeleteConfirm = ref(false)
+const deleteLoading = ref(false)
+
+const handleDeleteReport = async () => {
+    deleteLoading.value = true
+    const res = await deleteReport(reportId)
+
+    if (res.success) {
+        showDeleteConfirm.value = false
+        navigateTo('/reports')
+    } else {
+        showMessage(res.message, 'error')
+        showDeleteConfirm.value = false
+    }
+
+    deleteLoading.value = false
+}
 
 const reportId = route.params.id as string;
 const report = ref<any>(null);
@@ -66,7 +96,7 @@ const statusColorClass = computed(() => {
 
 const isMediaModalOpen = ref(false)
 const currentIndex = ref(0)
-const slideDirection = ref('slide-left') 
+const slideDirection = ref('slide-left')
 
 // Add completion images to the global media pool so the modal handles them
 const allMedia = computed(() => {
@@ -80,7 +110,7 @@ const allMedia = computed(() => {
 const openMediaModal = (url: string) => {
     const index = allMedia.value.findIndex(m => m.url === url);
     currentIndex.value = index !== -1 ? index : 0;
-    slideDirection.value = 'slide-left'; 
+    slideDirection.value = 'slide-left';
     isMediaModalOpen.value = true;
 }
 
@@ -142,7 +172,7 @@ const processSwipe = () => {
     <div class="min-h-screen bg-white p-6 lg:p-10 font-sans w-full pb-20">
 
         <div class="mb-8 flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div>
+            <div class="w-full">
                 <div class="text-xs font-semibold text-gray-400 mb-2 tracking-wide uppercase">
                     <NuxtLink to="/">{{ $t('common.home') }}</NuxtLink>
                     <span class="mx-1">></span>
@@ -150,7 +180,7 @@ const processSwipe = () => {
                     <span class="mx-1">></span>
                     <span class="text-emerald-600 pointer-events-none">{{ report?.title || 'Loading...' }}</span>
                 </div>
-                <div class="flex items-center gap-3">
+                <div class="flex items-center gap-3 w-full">
                     <button @click="$router.back()"
                         class="p-2 bg-white border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors text-gray-500">
                         <svg class="w-5 h-5 rtl:rotate-180" fill="none" stroke="currentColor" viewBox="0 0 24 24">
@@ -158,9 +188,23 @@ const processSwipe = () => {
                                 d="M10 19l-7-7m0 0l7-7m-7 7h18" />
                         </svg>
                     </button>
-                    <div>
-                        <h1 class="text-2xl font-bold text-slate-900">{{ $t('reports.details.title') }}</h1>
-                        <p class="text-sm text-gray-500">{{ $t('reports.details.subtitle') }}</p>
+                    <div class="flex items-center justify-between w-full">
+                        <div>
+                            <h1 class="text-2xl font-bold text-slate-900">{{ $t('reports.details.title') }}</h1>
+                            <p class="text-sm text-gray-500">{{ $t('reports.details.subtitle') }}</p>
+                        </div>
+
+                        <button @click="showDeleteConfirm = true"
+                            class="flex items-center gap-2 px-5 py-2.5 text-sm font-semibold border border-slate-200 text-red-600 rounded-xl hover:bg-rose-50 hover:border-rose-200 active:scale-95 disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-300">
+                            <svg class="w-4 h-4 animate-spin" fill="none" stroke="currentColor" v-if="deleteLoading"
+                                viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                    d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15">
+                                </path>
+                            </svg>
+                            <v-icon>mdi-delete</v-icon>
+                            {{ $t('reports.details.actions.deleteReport') }}
+                        </button>
                     </div>
                 </div>
             </div>
@@ -197,11 +241,11 @@ const processSwipe = () => {
                     </div>
 
                     <div class="flex justify-between items-start gap-4 mb-6">
-                        <h2 dir="auto" class="text-2xl lg:text-3xl font-black text-slate-900 leading-tight">
+                        <h2 dir="auto" class="text-2xl lg:text-3xl font-[#000000] text-slate-900 leading-tight">
                             {{ report.title || $t('reports.card.untitled') }}
                         </h2>
                         <span
-                            :class="['px-3 py-1.5 rounded-lg text-[11px] font-black uppercase tracking-widest border whitespace-nowrap shrink-0', statusColorClass]">
+                            :class="['px-3 py-1.5 rounded-lg text-[11px] font-[#000000] uppercase tracking-widest border whitespace-nowrap shrink-0', statusColorClass]">
                             {{ $t('reports.index.filters.' + report.status.toLowerCase()) }}
                         </span>
                     </div>
@@ -240,7 +284,7 @@ const processSwipe = () => {
                                 class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500 opacity-80"
                                 muted playsinline preload="metadata"></video>
                             <div
-                                class="absolute inset-0 flex items-center justify-center bg-black/20 group-hover:bg-black/40 transition-colors">
+                                class="absolute inset-0 flex items-center justify-center bg-[#000000]/20 group-hover:bg-[#000000]/40 transition-colors">
                                 <div
                                     class="w-12 h-12 bg-white/90 rounded-full flex items-center justify-center shadow-lg transform group-hover:scale-110 transition-transform">
                                     <svg class="w-6 h-6 text-slate-800 ml-1" fill="currentColor" viewBox="0 0 20 20">
@@ -252,22 +296,28 @@ const processSwipe = () => {
                     </div>
                 </div>
 
-                <div v-if="report.completion" class="bg-white rounded-3xl p-8 border border-emerald-100 shadow-sm relative overflow-hidden">
-                    <div class="absolute top-0 left-0 rtl:left-auto rtl:right-0 w-full h-1.5 bg-gradient-to-r rtl:bg-gradient-to-l from-emerald-400 to-emerald-600"></div>
+                <div v-if="report.completion"
+                    class="bg-white rounded-3xl p-8 border border-emerald-100 shadow-sm relative overflow-hidden">
+                    <div
+                        class="absolute top-0 left-0 rtl:left-auto rtl:right-0 w-full h-1.5 bg-gradient-to-r rtl:bg-gradient-to-l from-emerald-400 to-emerald-600">
+                    </div>
 
                     <h3 class="text-xl font-bold text-slate-900 mb-6 flex items-center gap-2">
                         ✅ {{ $t('reports.details.completion.title') }}
                     </h3>
 
                     <div v-if="report.completion.note" class="mb-6">
-                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">{{ $t('reports.details.completion.note') }}</h4>
-                        <p dir="auto" class="text-emerald-900 text-base leading-relaxed bg-emerald-50/50 p-6 rounded-2xl border border-emerald-100/50 whitespace-pre-wrap">
+                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">{{
+                            $t('reports.details.completion.note') }}</h4>
+                        <p dir="auto"
+                            class="text-emerald-900 text-base leading-relaxed bg-emerald-50/50 p-6 rounded-2xl border border-emerald-100/50 whitespace-pre-wrap">
                             {{ report.completion.note }}
                         </p>
                     </div>
 
                     <div v-if="report.completion.imageUrls?.length > 0">
-                        <h4 class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-2">
+                        <h4
+                            class="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3 flex items-center gap-2">
                             📸 {{ $t('reports.details.completion.images') }}
                             <span class="text-xs font-bold bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full">
                                 {{ report.completion.imageUrls.length }}
@@ -277,7 +327,8 @@ const processSwipe = () => {
                             <div v-for="(img, idx) in report.completion.imageUrls" :key="'comp-img-' + idx"
                                 class="aspect-square rounded-2xl overflow-hidden border border-emerald-100 shadow-sm group cursor-pointer"
                                 @click="openMediaModal(img)">
-                                <img :src="img" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
+                                <img :src="img"
+                                    class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500" />
                             </div>
                         </div>
                     </div>
@@ -339,7 +390,7 @@ const processSwipe = () => {
                                         'px-5 py-3 text-sm shadow-sm max-w-[75%]',
                                         comment.userRole === 'Worker'
                                             ? 'bg-emerald-600 text-white rounded-2xl ltr:rounded-tr-sm rtl:rounded-tl-sm'
-                                            : 'bg-white border border-gray-100 text-black rounded-2xl ltr:rounded-tl-sm rtl:rounded-tr-sm'
+                                            : 'bg-white border border-gray-100 text-[#000000] rounded-2xl ltr:rounded-tl-sm rtl:rounded-tr-sm'
                                     ]">
                                         {{ comment.content }}
                                     </div>
@@ -490,13 +541,15 @@ const processSwipe = () => {
             </div>
         </div>
 
+        <!-- Show Media -->
         <Teleport to="body">
             <Transition name="modal-fade">
                 <div v-if="isMediaModalOpen"
                     class="fixed inset-0 z-[300] flex items-center justify-center p-0 md:p-4 sm:p-8 overflow-hidden font-sans text-slate-800">
 
                     <div class="absolute inset-0 transition-opacity duration-300 bg-slate-950/90"
-                        @click="closeMediaModal"></div>
+                        @click="closeMediaModal">
+                    </div>
 
                     <button @click="closeMediaModal"
                         class="absolute top-6 right-6 lg:top-8 lg:right-10 z-[320] group w-12 h-12 flex items-center justify-center rounded-full bg-white/10 hover:bg-white/20 border border-white/10 text-white/70 hover:text-white transition-all duration-300 hover:scale-110 hover:rotate-90 active:scale-90 shadow-2xl">
@@ -538,7 +591,7 @@ const processSwipe = () => {
                                     </template>
                                     <template v-else>
                                         <video :src="allMedia[currentIndex].url" controls autoplay playsinline
-                                            class="max-w-full max-h-full rounded-2xl shadow-[0_0_50px_rgba(0,0,0,0.5)] ring-1 ring-white/10 bg-black"></video>
+                                            class="max-w-full max-h-full rounded-2xl shadow-[0_0_50px_rgba(0,0,0,0.5)] ring-1 ring-white/10 bg-[#000000]"></video>
                                     </template>
                                 </div>
                             </Transition>
@@ -565,7 +618,7 @@ const processSwipe = () => {
                         </div>
 
                         <div v-if="allMedia.length > 0"
-                            class="absolute bottom-10 md:bottom-4 lg:bottom-0 left-1/2 -translate-x-1/2 px-5 py-2.5 bg-black/50 border border-white/10 rounded-full text-white/90 text-xs font-bold tracking-[0.2em] uppercase z-[310] flex items-center gap-3 shadow-2xl">
+                            class="absolute bottom-10 md:bottom-4 lg:bottom-0 left-1/2 -translate-x-1/2 px-5 py-2.5 bg-[#000000]/50 border border-white/10 rounded-full text-white/90 text-xs font-bold tracking-[0.2em] uppercase z-[310] flex items-center gap-3 shadow-2xl">
                             <span>{{ String(currentIndex + 1).padStart(2, '0') }}</span>
                             <div class="w-1.5 h-1.5 rounded-full bg-white/30"></div>
                             <span class="text-white/50">{{ String(allMedia.length).padStart(2, '0') }}</span>
@@ -575,6 +628,49 @@ const processSwipe = () => {
                 </div>
             </Transition>
         </Teleport>
+
+        <!-- Show Message -->
+        <v-snackbar v-model="snackbar.show" :color="snackbar.color" :timeout="3000" location="top" elevation="24">
+            <div class="flex items-center gap-2 font-medium">
+                <v-icon v-if="snackbar.color === 'success'" icon="mdi-check-circle"></v-icon>
+                <v-icon v-else icon="mdi-alert-circle"></v-icon>
+                {{ snackbar.message }}
+            </div>
+            <template v-slot:actions>
+                <button @click="snackbar.show = false" class="p-1 rounded-full hover:bg-[#FFFFFF]/20 transition-colors">
+                    <v-icon icon="mdi-close" size="small"></v-icon>
+                </button>
+            </template>
+        </v-snackbar>
+
+        <v-dialog v-model="showDeleteConfirm" max-width="400">
+            <v-card class="p-2 text-center shadow-xl rounded-[1.5rem] transition-colors duration-300">
+                <div
+                    class="w-16 h-16 mx-auto mt-6 bg-rose-50 text-rose-500 border border-rose-100 rounded-2xl flex items-center justify-center mb-4 transition-colors duration-300">
+                    <v-icon size="36">mdi-alert-circle-outline</v-icon>
+                </div>
+
+                <h3 class="text-xl font-extrabold text-slate-800 mb-2 transition-colors duration-300">
+                    {{ $t('reports.details.actions.deleteConfirmTitle') }}
+                </h3>
+                <p
+                    class="text-sm font-medium text-slate-500 mb-8 px-6 leading-relaxed transition-colors duration-300">
+                    {{ $t('reports.details.actions.deleteConfirmText') }}
+                </p>
+
+                <div class="flex items-center justify-center gap-3 mb-4 px-6">
+                    <v-btn flex-1 variant="text" color="#64748b" height="48" class="font-bold rounded-xl"
+                        @click="showDeleteConfirm = false">
+                        {{ $t('reports.details.actions.btnCancel') }}
+                    </v-btn>
+                    <v-btn flex-1 color="#e11d48" variant="flat" height="48"
+                        class="font-bold rounded-xl text-white shadow-md hover:shadow-lg transition-all hover:-translate-y-0.5"
+                        :loading="deleteLoading" @click="handleDeleteReport">
+                        {{ $t('reports.details.actions.btnConfirmDelete') }}
+                    </v-btn>
+                </div>
+            </v-card>
+        </v-dialog>
     </div>
 </template>
 

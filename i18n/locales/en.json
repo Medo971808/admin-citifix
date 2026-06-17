@@ -595,7 +595,11 @@
       },
       "actions": {
         "updateStatus": "Update Status",
-        "deleteReport": "Delete Report"
+        "deleteReport": "Delete Report",
+        "deleteConfirmTitle": "Delete Report",
+        "deleteConfirmText": "Are you sure you want to delete this report? This action cannot be undone.",
+        "btnCancel": "Cancel",
+        "btnConfirmDelete": "Yes, Delete"
       },
       "deleteModal": {
         "title": "Delete Report?",

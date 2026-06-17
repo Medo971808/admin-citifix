@@ -11,6 +11,9 @@ export const useAdminReports = () => {
 
   const { apiAdminReports } = useRuntimeConfig().public;
 
+  const { apiUrl } = useRuntimeConfig().public;
+  const baseUrl = apiUrl;
+
   const getAllReports = async (
     params: {
       page?: number;
@@ -227,6 +230,25 @@ export const useAdminReports = () => {
     }
   };
 
+  const deleteReport = async (reportId: number | string) => {
+    try {
+      const data = await $fetch(`${baseUrl}/Reports/${reportId}`, {
+        method: "DELETE",
+        headers: {
+          "Accept-Language": langCookie.value || "en",
+          Authorization: `Bearer ${accessToken.value}`,
+        },
+      });
+      return { success: true, data };
+    } catch (error: any) {
+      return {
+        success: false,
+        message:
+          error.data?.errors?.[0] || error.message || "Failed to delete report",
+      };
+    }
+  };
+
   return {
     getAllReports,
     getReportById,
@@ -235,5 +257,6 @@ export const useAdminReports = () => {
     getReportsByCitizen,
     getReportsByAreaAndDepartment,
     getReportsByCategory,
+    deleteReport,
   };
 };
