@@ -607,12 +607,15 @@
         "consequence": "? This action cannot be undone.",
         "confirm": "Yes, Delete",
         "deleting": "Deleting..."
+      },
+      "timeline": {
+        "title": "Job Timeline"
+      },
+      "completion": {
+        "title": "Completion Details",
+        "note": "Resolution Note",
+        "images": "Completion Media"
       }
-    },
-    "completion": {
-      "title": "Completion Details",
-      "note": "Resolution Note",
-      "images": "Completion Media"
     }
   },
 

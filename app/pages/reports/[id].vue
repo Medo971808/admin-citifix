@@ -63,6 +63,14 @@ const formatDate = (dateString: string) => {
     })
 }
 
+const getTimelineStatusColor = (status: string, isOuter: boolean) => {
+    const s = status.toLowerCase();
+    if (s === 'resolved') return isOuter ? 'bg-emerald-100' : 'bg-emerald-500'
+    if (s === 'inprogress') return isOuter ? 'bg-blue-100' : 'bg-blue-500'
+    if (s === 'assigned') return isOuter ? 'bg-indigo-100' : 'bg-indigo-500'
+    return isOuter ? 'bg-amber-100' : 'bg-[#FF7A00]'
+}
+
 const formatTime = (dateString: string) => {
     if (!dateString) return ''
     const safeDateString = dateString.endsWith('Z') ? dateString : `${dateString}Z`
@@ -441,6 +449,32 @@ const processSwipe = () => {
                     </div>
                 </div>
 
+                <div v-if="report.timeline?.length"
+                    class="bg-[#FFFFFF] rounded-3xl p-6 border border-slate-200 shadow-sm transition-colors duration-300">
+                    <h3 class="font-bold text-slate-900 mb-6 transition-colors duration-300">
+                        ⏱️ {{ $t('reports.details.timeline.title') }}
+                    </h3>
+
+                    <div
+                        class="relative border-l-2 rtl:border-l-0 rtl:border-r-2 border-slate-200 ml-3 rtl:ml-0 rtl:mr-3 space-y-6 transition-colors duration-300">
+                        <div v-for="(event, idx) in report.timeline" :key="'tl-' + idx"
+                            class="relative pl-6 rtl:pl-0 rtl:pr-6">
+                            <span
+                                :class="['absolute -left-[9px] rtl:-left-auto rtl:-right-[9px] top-1 w-4 h-4 rounded-full border-2 border-white flex items-center justify-center transition-colors', getTimelineStatusColor(event.status, true)]">
+                                <span
+                                    :class="['w-1.5 h-1.5 rounded-full', getTimelineStatusColor(event.status, false)]"></span>
+                            </span>
+                            <p
+                                class="text-[10px] text-slate-400 font-bold mb-0.5 transition-colors">
+                                {{ formatDate(event.date) }}
+                            </p>
+                            <p class="text-sm font-bold text-slate-700 transition-colors">
+                                {{ $t(`reports.index.filters.${event.status.toLowerCase()}`) }}
+                            </p>
+                        </div>
+                    </div>
+                </div>
+
                 <div class="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm">
                     <h3 class="font-bold text-slate-900 mb-4 pb-4 border-b border-slate-100">{{
                         $t('reports.details.reporter') }}
@@ -653,8 +687,7 @@ const processSwipe = () => {
                 <h3 class="text-xl font-extrabold text-slate-800 mb-2 transition-colors duration-300">
                     {{ $t('reports.details.actions.deleteConfirmTitle') }}
                 </h3>
-                <p
-                    class="text-sm font-medium text-slate-500 mb-8 px-6 leading-relaxed transition-colors duration-300">
+                <p class="text-sm font-medium text-slate-500 mb-8 px-6 leading-relaxed transition-colors duration-300">
                     {{ $t('reports.details.actions.deleteConfirmText') }}
                 </p>
 
