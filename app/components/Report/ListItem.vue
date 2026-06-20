@@ -9,6 +9,8 @@ interface Report {
     areaName: string;
     createdAt: string;
     imagesUrls?: string[];
+    videosUrls?: string[];
+    displayImage?: string;
 }
 
 defineProps<{ report: Report }>();
@@ -24,10 +26,15 @@ const formatDate = (dateString: string) => {
         class="group cursor-pointer bg-white rounded-2xl p-4 flex items-center gap-6 border border-slate-200/60 shadow-sm hover:shadow-md hover:border-amber-200 transition-all duration-300">
 
         <div class="w-20 h-20 shrink-0 rounded-xl overflow-hidden bg-slate-100 border border-slate-200 relative">
-            <img v-if="report.imagesUrls?.[0]" :src="report.imagesUrls[0] || '/images/img-1.jpg'" alt="Report image"
+            <img v-if="report.displayImage" :src="report.displayImage" alt="Report image"
                 class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-500" />
             <div v-else class="w-full h-full flex items-center justify-center text-slate-400 text-2xl">
                 📄
+            </div>
+
+            <div v-if="report.videosUrls?.length && !report.imagesUrls?.length" 
+                 class="absolute inset-0 flex items-center justify-center z-0 bg-black/20">
+                <v-icon color="white" size="24" class="drop-shadow-md opacity-80 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300">mdi-play-circle</v-icon>
             </div>
 
             <div v-if="report.imagesUrls && report.imagesUrls.length > 1"

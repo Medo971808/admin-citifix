@@ -9,6 +9,8 @@ interface Report {
     areaName: string;
     createdAt: string;
     imagesUrls?: string[];
+    videosUrls?: string[];
+    displayImage?: string;
 }
 
 defineProps<{ report: Report }>();
@@ -24,10 +26,15 @@ const formatDate = (dateString: string) => {
         class="group relative cursor-pointer bg-white rounded-3xl overflow-hidden flex flex-col h-full border border-slate-200/60 shadow-sm hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.05)] hover:border-amber-200 transition-all duration-300 hover:-translate-y-1">
 
         <div class="h-44 bg-cover bg-center relative flex items-end p-6"
-            :style="`background-image: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(50,50,50,0.9)), url(${report.imagesUrls?.[0] || '/images/img-1.jpg'})`">
+            :style="`background-image: linear-gradient(to bottom, rgba(0,0,0,0.1), rgba(50,50,50,0.9)), url(${report.displayImage || '/images/img-1.jpg'})`">
+
+            <div v-if="report.videosUrls?.length && !report.imagesUrls?.length" 
+                 class="absolute inset-0 flex items-center justify-center z-0">
+                <v-icon color="white" size="48" class="drop-shadow-lg opacity-70 group-hover:opacity-100 group-hover:scale-110 transition-all duration-300">mdi-play-circle</v-icon>
+            </div>
 
             <span :class="[
-                'absolute top-4 end-4 text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider backdrop-blur-md shadow-sm ring-1',
+                'absolute top-4 end-4 text-[10px] font-bold px-2.5 py-1 rounded-md uppercase tracking-wider backdrop-blur-md shadow-sm ring-1 z-10',
                 report.status.toLowerCase() === 'resolved' ? 'bg-emerald-500/90 text-white ring-emerald-400/30' :
                     report.status.toLowerCase() === 'rejected' ? 'bg-red-500/90 text-white ring-red-400/30' :
                         report.status.toLowerCase() === 'in progress' ? 'bg-blue-500/90 text-white ring-blue-400/30' :
@@ -66,6 +73,7 @@ const formatDate = (dateString: string) => {
             </p>
 
             <div class="pt-5 border-t border-slate-100 flex justify-between items-center mt-auto">
+                
                 <div v-if="report.imagesUrls?.length" class="flex -space-x-2.5 rtl:space-x-reverse">
                     <div v-for="(img, i) in report.imagesUrls.slice(0, 5)" :key="i"
                         class="w-8 h-8 rounded-full border-2 border-white bg-slate-200 overflow-hidden shadow-sm group-hover:-translate-y-0.5 transition-transform"
@@ -76,6 +84,9 @@ const formatDate = (dateString: string) => {
                         class="w-8 h-8 rounded-full border-2 border-white bg-slate-50 flex items-center justify-center text-[10px] font-bold text-slate-500 shadow-sm z-10">
                         +{{ report.imagesUrls.length - 5 }}
                     </div>
+                </div>
+                <div v-else-if="report.videosUrls?.length" class="flex items-center gap-1.5 text-xs text-slate-500 font-bold bg-slate-100 px-2.5 py-1 rounded-md">
+                    <v-icon size="14" class="text-blue-500">mdi-video-outline</v-icon> Video
                 </div>
                 <div v-else class="text-xs text-slate-400 italic">{{ $t('reports.card.noImages') }}</div>
 
