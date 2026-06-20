@@ -194,7 +194,7 @@ export const useAdminDepartment = () => {
       );
 
       return { success: true, data };
-    } catch (err) {
+    } catch (err: any) {
       return { success: false, err };
     }
   };

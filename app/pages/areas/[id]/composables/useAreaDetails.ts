@@ -307,7 +307,7 @@ export const useAreaDetails = () => {
       await fetchAllData();
       showMessage(res.data as any, "success");
     } else {
-      showMessage(res.err as any, "error");
+      showMessage(res.err?.data?.error, "error");
     }
     unassigningDeptId.value = null;
   };
