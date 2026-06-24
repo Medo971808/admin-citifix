@@ -29,7 +29,7 @@ export const useAdminManager = () => {
         },
         body: {
           ...payload,
-          frontendBaseUrl: "https://citifix.netlify.app",
+          frontendBaseUrl: "https://citifix-du.vercel.app",
         },
       });
       return { success: true, data };
